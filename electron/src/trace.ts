@@ -96,9 +96,17 @@ export function gridSize(image: ImageSource, corners: Point[], bed: number, bend
     let best = 0.12,
       count = 0
     for (let k = 3; k <= Math.min(limit, n / 4, size / 3); k++) {
-      let alignment = 0
-      for (let i = 1; i < n; i++) alignment += edges[i] * Math.cos((2 * Math.PI * i * k) / n)
-      const score = alignment / total
+      let aligned = 0,
+        shifted = 0
+      for (let i = 1; i < n; i++) {
+        if (!edges[i]) continue
+        const angle = (2 * Math.PI * i * k) / n
+        aligned += edges[i] * Math.cos(angle)
+        shifted += edges[i] * Math.sin(angle)
+      }
+      // On a small scan a one-pixel crop error can be a quarter of a cell.
+      // Blend periodicity with alignment so half-cell offsets still score zero.
+      const score = (Math.hypot(aligned, shifted) + aligned) / (2 * total)
       if (score > best * (count ? 1.08 : 1)) {
         best = score
         count = k
@@ -246,10 +254,17 @@ export function dimensions([a, b, c, d]: Point[]) {
   return [(length(a, b) + length(c, d)) / 2, (length(a, d) + length(b, c)) / 2]
 }
 
-function padded(image: ImageSource, corners: Point[], dx: number, dy: number) {
+function padded(
+  image: ImageSource,
+  corners: Point[],
+  left: number,
+  top: number,
+  right = left,
+  bottom = top,
+) {
   return corners.map(({ x, y }, i) => ({
-    x: Math.max(0, Math.min(image.width, x + (i === 0 || i === 3 ? -dx : dx))),
-    y: Math.max(0, Math.min(image.height, y + (i < 2 ? -dy : dy))),
+    x: Math.max(0, Math.min(image.width, x + (i === 0 || i === 3 ? -left : right))),
+    y: Math.max(0, Math.min(image.height, y + (i < 2 ? -top : bottom))),
   }))
 }
 
@@ -266,8 +281,8 @@ export function gridChoices(image: ImageSource, corners: Point[], bed: number, b
   return choices
 }
 
-// Fit opposing edges independently of the page's perspective. A dark rule
-// should have lighter paper on both sides. Do not chase ink on a blank crop.
+// A crop can be shifted as well as too wide or narrow. Fit each pair of
+// edges together, limiting the search to less than half a cell on each side.
 export function snapGrid(
   image: ImageSource,
   corners: Point[],
@@ -276,31 +291,44 @@ export function snapGrid(
   bend = 0,
 ) {
   const size = dimensions(corners)
-  function offset(horizontal: boolean, count: number) {
+  function offsets(horizontal: boolean, count: number) {
     const reach = Math.min(6, Math.floor((size[horizontal ? 0 : 1] / count) * 0.45))
-    const stride = Math.max(1, Math.ceil(count / 100))
+    const stride = Math.max(1, Math.ceil(count / 64))
     let best = 0,
-      shift = 0
-    for (let step = -reach; step <= reach; step++) {
-      const crop = horizontal ? padded(image, corners, step, 0) : padded(image, corners, 0, step)
-      if (!validCrop(crop)) continue
-      const sample = sampler(image, crop, bend)
-      const at = (t: number, f: number) =>
-        light(image.data, horizontal ? sample(t, f) : sample(f, t))
-      let score = 0
-      for (let k = 1; k < count; k += stride)
-        for (let l = 0; l < 64; l++) {
-          const f = (l + 0.5) / 64
-          score += Math.min(at((k - 0.2) / count, f), at((k + 0.2) / count, f)) - at(k / count, f)
+      distance = 0,
+      shift = [0, 0]
+    for (let start = -reach; start <= reach; start++)
+      for (let end = -reach; end <= reach; end++) {
+        const crop = horizontal
+          ? padded(image, corners, start, 0, end, 0)
+          : padded(image, corners, 0, start, 0, end)
+        if (!validCrop(crop)) continue
+        const sample = sampler(image, crop, bend)
+        const at = (t: number, f: number) =>
+          light(image.data, horizontal ? sample(t, f) : sample(f, t))
+        let score = 0
+        for (let k = 1; k < count; k += stride)
+          for (let l = 0; l < 32; l++) {
+            const f = (l + 0.5) / 32
+            // A gray rule looks dark on paper and light on filled cells.
+            // Ignore ordinary color changes between adjacent cells.
+            const a = at((k - 0.3) / count, f),
+              b = at((k + 0.3) / count, f)
+            const line = at(k / count, f)
+            score += Math.max(0, Math.min(a, b) - line, line - Math.max(a, b))
+          }
+        const move = Math.max(Math.abs(start), Math.abs(end))
+        if (score > best || (score === best && move < distance)) {
+          best = score
+          distance = move
+          shift = [start, end]
         }
-      if (score > best || (score === best && Math.abs(step) < Math.abs(shift))) {
-        best = score
-        shift = step
       }
-    }
     return shift
   }
-  const adjusted = padded(image, corners, offset(true, width), offset(false, height))
+  const [left, right] = offsets(true, width)
+  const [top, bottom] = offsets(false, height)
+  const adjusted = padded(image, corners, left, top, right, bottom)
   return validCrop(adjusted) ? adjusted : corners
 }
 

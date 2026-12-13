@@ -119,6 +119,28 @@ test('simple grids avoid pixel harmonics and snap opposing margins to dark rules
     crop,
   )
 })
+test('a one-pixel shift of a narrow gray grid preserves all 68 passes of 391', () => {
+  const { masks } = require('./flower.cjs')
+  // Simulate a small printed chart with non-integer cell spacing. Gray rules
+  // are brighter than the ink and darker than the paper.
+  const scan = raster(57, 306, (x, y) => {
+    const u = ((x + 0.5 - 6) * 8) / 45
+    const v = ((y + 0.5 - 6) * 68) / 294
+    if (Math.abs(u - Math.round(u)) < 0.1 || Math.abs(v - Math.round(v)) < 0.12) return 0x828282
+    if (u < 0 || v < 0 || u >= 8 || v >= 68) return 0xdcdcdc
+    return (masks[67 - Math.floor(v)] >> Math.floor(u)) & 1 ? 0x323232 : 0xdcdcdc
+  })
+  for (const crop of [rectangle(5, 5, 45, 294), rectangle(6, 7, 44, 293)]) {
+    assert.deepEqual(gridSize(scan, crop, 200), [8, 68])
+    const aligned = snapGrid(scan, crop, 8, 68)
+    assert.deepEqual(aligned, rectangle(6, 6, 45, 294))
+    const { rows } = trace(scan, aligned, 8, 68, 'blocks', 2, 155)
+    assert.deepEqual(
+      rows.reverse().map((row) => row.reduce((bits, bit, x) => bits | (bit << x), 0)),
+      masks,
+    )
+  }
+})
 test('color edges survive an equal-brightness two-ink print', () => {
   const img = raster(120, 120, (x, y) =>
     (((x / 12) | 0) + ((y / 12) | 0)) % 2 ? 0x407060 : 0xa04060,

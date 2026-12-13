@@ -48,6 +48,11 @@ async function main() {
     await win.click('#tourNext')
     assert.ok(await win.isVisible('#tourSpot'))
     await win.click('#tourSkip')
+    if (process.env.TRACE_IMAGES) {
+      await traceImages(win, process.env.TRACE_IMAGES)
+      assert.equal(errors.length, 0)
+      return
+    }
     if (process.env.BENCH_PREVIEW) {
       console.log(
         await win.evaluate(() => {
@@ -496,21 +501,7 @@ async function traceImage(win) {
   await win.click('#useTrace')
   await win.waitForFunction(() => document.getElementById('name').textContent === 'Big grid')
   assert.match(await win.innerText('#size'), /12 stitches × 6 rows/)
-  const exported = () =>
-    win.evaluate(() => {
-      let url
-      const click = HTMLAnchorElement.prototype.click
-      HTMLAnchorElement.prototype.click = function () {
-        url = this.href
-      }
-      try {
-        document.getElementById('save').click()
-      } finally {
-        HTMLAnchorElement.prototype.click = click
-      }
-      return url
-    })
-  assert.equal(await exported(), expected)
+  assert.equal(await exported(win), expected)
   async function editPixels() {
     await win.click('#edit')
     await win.click('#pixelEdit')
@@ -565,19 +556,19 @@ async function traceImage(win) {
   await win.click('#traceRedo')
   assert.equal(await canvas.evaluate((c) => c.toDataURL()), painted)
   await win.click('#trace [data-trace-cancel]')
-  assert.equal(await exported(), expected)
+  assert.equal(await exported(win), expected)
   await editPixels()
   await win.mouse.click(x(2), y, { button: 'right' })
   await win.mouse.click(x(0), y)
   const single = await canvas.evaluate((c) => c.toDataURL())
   assert.notEqual(single, expected)
   await win.click('#useTrace')
-  assert.equal(await exported(), single)
+  assert.equal(await exported(win), single)
   await win.click('#edit')
   await win.click('#undo')
-  assert.equal(await exported(), expected)
+  assert.equal(await exported(win), expected)
   await win.click('#redo')
-  assert.equal(await exported(), single)
+  assert.equal(await exported(win), single)
   await win.click('#editor .primary')
   await open()
   assert.ok(await win.isVisible('#traceMode'))
@@ -656,4 +647,45 @@ async function guidedTour(win, shot) {
   await win.click('#focus')
   await win.uncheck('#largeText')
   await win.setViewportSize({ width: 1390, height: 920 })
+}
+
+function exported(win) {
+  return win.evaluate(() => {
+    let url
+    const click = HTMLAnchorElement.prototype.click
+    HTMLAnchorElement.prototype.click = function () {
+      url = this.href
+    }
+    try {
+      document.getElementById('save').click()
+    } finally {
+      HTMLAnchorElement.prototype.click = click
+    }
+    return url
+  })
+}
+
+// Optional local collection. Keep the input files and rendered images out of the repository.
+async function traceImages(win, dir) {
+  const names = fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.jpe?g$/i.test(entry.name))
+    .map((entry) => entry.name)
+    .sort()
+  assert.ok(names.length, 'No JPEGs found in TRACE_IMAGES')
+  for (const name of names) {
+    await win.setInputFiles('#file', path.resolve(dir, name))
+    await win.waitForSelector('#trace[open]')
+    const expected = await win.locator('#traceOutput').evaluate((canvas) => canvas.toDataURL())
+    await win.click('#useTrace')
+    await win.waitForFunction(
+      (title) => document.getElementById('name').textContent === title,
+      path.parse(name).name,
+    )
+    assert.ok(
+      expected.startsWith('data:image/png;base64,') && (await exported(win)) === expected,
+      'Export differs from trace preview for ' + name,
+    )
+  }
+  console.log(names.length, 'JPEGs traced and exported with matching previews')
 }
