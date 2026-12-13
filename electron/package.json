@@ -11,6 +11,7 @@
     "test": "npm run build && node test/knitting.test.cjs && node test/trace.test.cjs",
     "start": "npm run build && electron .",
     "package": "npm run build && electron-builder --publish never",
+    "benchmark:trace": "electron --ozone-platform=headless --disable-gpu test/trace-benchmark.cjs",
     "benchmark": "npm run build && node --expose-gc test/benchmark.cjs",
     "smoke": "node test/smoke.cjs",
     "test:physical": "npm run build && node test/physical.cjs",

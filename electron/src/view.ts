@@ -739,7 +739,7 @@ async function load(file?: File | string, traceFile = false) {
     }
     const image = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
     const next = tracing
-      ? await traceDialog(canvas, image, file.name + ' · ' + w + ' × ' + h, bed)
+      ? await traceDialog(canvas, image, file.name + ' · ' + w + ' × ' + h, bed, traceFile)
       : Array.from({ length: h }, (_, r) =>
           Array.from({ length: w }, (_, x) => {
             const k = ((h - 1 - r) * w + x) * 4

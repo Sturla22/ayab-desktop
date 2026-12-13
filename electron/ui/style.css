@@ -1624,3 +1624,138 @@ dialog button:not(.primary):enabled:hover,
 #tourSkip {
   background: transparent;
 }
+
+#paintTools,
+#traceStages[hidden] {
+  display: none;
+}
+#trace.painting {
+  grid-template-rows: auto auto minmax(190px, 1fr) auto;
+}
+#trace.painting #paintTools {
+  display: flex;
+  background: #f1f6f6;
+  border-radius: 10px;
+  padding: 6px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#paintTools label {
+  padding: 0 6px;
+}
+#paintTools button:enabled {
+  background: white;
+  border: 1px solid #c9dbd9;
+}
+#paintTools button[aria-pressed='true'] {
+  color: white;
+  background: var(--green);
+}
+#areaOutline {
+  position: absolute;
+  pointer-events: none;
+  outline: 3px dashed #e87923;
+  box-shadow: 0 0 0 4px #fff;
+}
+#traceStages {
+  display: flex;
+  gap: 3px;
+  border-radius: 10px;
+  padding: 3px;
+  background: #ecf3f3;
+}
+#trace #traceStages button {
+  background: transparent;
+  color: var(--muted);
+}
+#trace #traceStages button[aria-current='step'] {
+  background: var(--green);
+  color: white;
+}
+#trace:not(.painting) #traceName {
+  max-width: 14vw;
+}
+@media (max-width: 1240px) {
+  #traceName,
+  #trace:not(:has(#traceStages[hidden])) .traceTitle h2,
+  #trace:not(:has(#traceStages[hidden])) .traceTitle > svg {
+    display: none;
+  }
+  #trace #traceStages button {
+    padding: 0 8px;
+  }
+}
+
+#chooseTools,
+#knitPreview {
+  display: none;
+}
+#trace.choosing {
+  grid-template-rows: auto auto minmax(190px, 1fr) auto;
+}
+#trace.choosing #chooseTools {
+  display: flex;
+  align-items: center;
+  background: var(--soft);
+  padding: 6px 14px;
+  border-radius: 10px;
+}
+#trace.choosing #regionList {
+  width: 18rem;
+  margin: 0;
+}
+#trace.choosing .traceControls,
+#trace.choosing .traceTools,
+#trace.choosing .tracePair section:last-child,
+#trace.choosing .tracePair section:first-child > .line,
+#trace.choosing .traceHint,
+#trace.choosing #useTrace,
+#trace.choosing #expandPaint,
+#trace.finishing .traceControls,
+#trace.finishing .traceTools,
+#trace.finishing .tracePair,
+#trace.finishing #expandPaint {
+  display: none;
+}
+#trace.choosing .tracePair {
+  grid-template-columns: 1fr;
+}
+#trace.choosing .tracePair section {
+  grid-template-rows: minmax(0, 1fr);
+}
+#trace.choosing #tracePhoto {
+  cursor: pointer;
+}
+#trace.finishing {
+  grid-template-rows: auto minmax(190px, 1fr) auto;
+}
+#trace.finishing #knitPreview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 22px;
+  overflow: auto;
+}
+#knitSample {
+  object-fit: contain;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+}
+#knitPalette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#knitPalette span {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+#knitPalette span::before {
+  content: '';
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--yarn);
+  border: 1px solid #849695;
+}

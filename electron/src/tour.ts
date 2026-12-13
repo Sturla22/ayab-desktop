@@ -7,7 +7,7 @@ const steps = [
   {
     target: '#open, #browse',
     title: 'Start with a pattern',
-    tip: 'Use Open image for a pattern with one pixel per stitch. Choose Trace for a photo or printed chart, or Library for a practice swatch.',
+    tip: 'Open a stitch-sized image or try a swatch from Library. For a photo, use Trace to choose a chart, adjust the grid, correct stitches and preview the knit.',
   },
   {
     target: '#edit, #save',

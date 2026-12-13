@@ -1,3 +1,5 @@
+import { chartCorners, detectCharts, Region } from './detect'
+import { draw } from './fabric'
 import { stitchEditor } from './stitch-editor'
 import { checkRepeat, Correction, extractRepeat, findRepeat } from './trace-repeat'
 import {
@@ -6,6 +8,8 @@ import {
   cellAt,
   dimensions,
   fabricSize,
+  followFabric,
+  Weave,
   snapGrid,
   symbolPalette,
   Chart,
@@ -29,6 +33,7 @@ export function traceDialog(
   image: ImageData,
   name: string,
   bed: number,
+  guide = false,
 ): Promise<number[][] | undefined> {
   const editor = stitchEditor(name)
   const { options } = editor
@@ -74,6 +79,7 @@ export function traceDialog(
     learned = false,
     repeats = false
   let examples: Point[] = []
+  let uncertain: Correction[] = []
   let issues: Correction[] = []
   let issue = 0
   let snapped: Point[] | undefined
@@ -82,6 +88,11 @@ export function traceDialog(
   const bend = () => (mode.value === 'fabric' ? 0 : curve.valueAsNumber / 100)
   const gaugeRatio = () => gaugeY.valueAsNumber / gaugeX.valueAsNumber
   const gaugeValid = () => gaugeX.validity.valid && gaugeY.validity.valid
+  const dialog = element('trace')
+  const regionList = element<HTMLSelectElement>('regionList')
+  let regions: Region[] | undefined
+  let weave: Weave | undefined
+  const choosing = () => dialog.classList.contains('choosing')
   const activeIssue = () => issues[issue]
   function tools() {
     const symbols = mode.value === 'symbols',
@@ -94,8 +105,14 @@ export function traceDialog(
     button('traceRepeats').ariaPressed = String(repeats)
     button('traceAdjust').disabled = !!tile
     button('traceRepeats').disabled = learning || apply.disabled
-    button('expandPaint').disabled = learning || apply.disabled || !!activeIssue()
-    button('traceLearn').hidden = !symbols
+    button('expandPaint').disabled = learning || apply.disabled || !!activeIssue() || !!tile
+    button('chooseStage').disabled = learning || !!activeIssue() || !!tile
+    button('correctStage').disabled = button('expandPaint').disabled
+    button('knitStage').disabled = apply.disabled || !!activeIssue()
+    button('traceLearn').hidden = card
+    button('traceSuggest').hidden = !learning
+    button('traceUncertain').hidden = learning || !uncertain.length || apply.disabled
+    button('traceUncertain').textContent = 'Review ' + uncertain.length
     button('traceLearn').disabled = apply.disabled && !learning
     button('traceLearn').textContent = learning ? 'Cancel key' : learned ? 'Reset key' : 'Learn key'
     button('traceClassify').hidden = !learning
@@ -106,7 +123,9 @@ export function traceDialog(
     element('tracePaperLabel').hidden = fabric
     element('traceBendLabel').hidden = fabric || learning
     element('bendValue').textContent = curve.value + '%'
-    element('traceGauge').hidden = !fabric
+    button('followFabric').ariaPressed = String(!!weave)
+    button('followFabric').disabled = apply.disabled
+    element('traceGauge').hidden = !fabric || learning
     element('traceInvertLabel').hidden =
       element('traceFirstLabel').hidden =
       button('traceTrim').hidden =
@@ -142,11 +161,13 @@ export function traceDialog(
   }
   const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
   function proportions() {
+    weave = undefined
     const [cw, ch] = dimensions(corners)
     const ratio = (ch / cw) * (mode.value === 'fabric' && gaugeValid() ? gaugeRatio() : 1)
     height.value = String(clamp(Math.round(width.valueAsNumber * ratio), 1, 2000))
   }
   function full() {
+    weave = undefined
     trim = false
     first.value = '1'
     curve.value = '0'
@@ -184,12 +205,31 @@ export function traceDialog(
     c.clearRect(0, 0, photo.width, photo.height)
     c.imageSmoothingEnabled = ratio < 1
     c.drawImage(source, x, y, w * ratio, h * ratio)
+    if (choosing()) {
+      c.font = 'bold 17px DM'
+      c.textAlign = 'center'
+      regions?.forEach((r, i) => {
+        const left = x + r.x * ratio,
+          top = y + r.y * ratio
+        c.lineWidth = 4
+        c.strokeStyle = 'white'
+        c.strokeRect(left, top, r.w * ratio, r.h * ratio)
+        c.lineWidth = 2
+        c.strokeStyle = '#006d63'
+        c.strokeRect(left, top, r.w * ratio, r.h * ratio)
+        c.fillStyle = '#006d63'
+        c.fillRect(left, top, 28, 26)
+        c.fillStyle = 'white'
+        c.fillText(String(i + 1), left + 14, top + 19)
+      })
+      return
+    }
     const polygon = new Path2D()
     const screen = (p: Point) => ({ x: p.x * ratio + x, y: p.y * ratio + y })
     const points = corners.map(screen)
-    const map = project(points, bend())
+    const map = project(points, bend(), weave)
     function path(shape: Path2D, v: number, reverse = false) {
-      const n = bend() ? 32 : 1
+      const n = bend() || weave ? 32 : 1
       for (let i = 0; i <= n; i++) {
         const p = map(reverse ? 1 - i / n : i / n, v)
         shape.lineTo(p.x, p.y)
@@ -212,9 +252,12 @@ export function traceDialog(
       }
       const cols = width.valueAsNumber,
         rows = height.valueAsNumber
-      for (let i = 1; i < cols; i++) line(map(i / cols, 0), map(i / cols, 1))
+      const vertical = weave ? Math.min(64, rows) : 1
+      for (let i = 1; i < cols; i++)
+        for (let j = 0; j < vertical; j++)
+          line(map(i / cols, j / vertical), map(i / cols, (j + 1) / vertical))
       for (let i = 1; i < rows; i++) {
-        const steps = bend() ? 24 : 1
+        const steps = bend() || weave ? 24 : 1
         for (let j = 0; j < steps; j++)
           line(map(j / steps, i / rows), map((j + 1) / steps, i / rows))
       }
@@ -296,6 +339,7 @@ export function traceDialog(
   }
   function update(note = '', keepSnap = false) {
     if (!keepSnap) snapped = undefined
+    if (mode.value !== 'fabric') weave = undefined
     stopReview()
     learning = learned = false
     examples = []
@@ -322,7 +366,8 @@ export function traceDialog(
       message.textContent = 'Enter a positive stitch and row gauge.'
       return
     }
-    chart = readChart()
+    uncertain = []
+    chart = readChart(undefined, uncertain)
     if (mode.value === 'card') {
       const card = cardPattern(chart.rows, trim, first.valueAsNumber || 1)
       first.max = String(card.rows.length)
@@ -348,7 +393,7 @@ export function traceDialog(
         ? 'Check the symbols against the printed key. Select a yarn to change its color or paint cells.'
         : 'Choose a yarn and paint to correct stitches. Adjusting the crop or settings resets edits.')
   }
-  function readChart(templates?: Point[], uncertain?: Correction[]) {
+  function readChart(templates?: Point[], flagged?: Correction[], suggest?: Point[]) {
     return trace(
       image,
       corners,
@@ -359,11 +404,17 @@ export function traceDialog(
       cutoff.valueAsNumber,
       {
         bend: bend(),
+        weave,
         normalize: paper.checked && mode.value !== 'fabric',
         invert: invert.checked,
         colorInk: ink.checked && ['art', 'blocks'].includes(mode.value),
         templates,
-        onAmbiguous: (x, y, yarn) => uncertain?.push({ x, y, yarn }),
+        suggest,
+        onAmbiguous: flagged
+          ? (x, y, yarn) => {
+              if (flagged.length < 500) flagged.push({ x, y, yarn })
+            }
+          : undefined,
       },
     )
   }
@@ -388,7 +439,7 @@ export function traceDialog(
       'Click an example for yarn 1 on the original. The preview stays binary until you apply the key.'
   }
   function teach(p: Point) {
-    const cell = cellAt(corners, bend(), width.valueAsNumber, height.valueAsNumber, p)
+    const cell = cellAt(corners, bend(), width.valueAsNumber, height.valueAsNumber, p, weave)
     if (!cell) return
     const brush = editor.brush
     if (examples.some((v, i) => i !== brush && v.x === cell.x && v.y === cell.y)) {
@@ -407,12 +458,33 @@ export function traceDialog(
   }
   on('traceLearn', () => {
     if (learning || learned) {
-      if (!['2', '4'].includes(colors.value)) colors.value = '4'
+      if (mode.value === 'symbols' && !['2', '4'].includes(colors.value)) colors.value = '4'
       update()
     } else startLearning()
   })
+  on('traceSuggest', () => {
+    const points: Point[] = []
+    const auto = readChart(undefined, undefined, points)
+    if (chart.colors.some((_, i) => !points[i])) {
+      message.textContent =
+        'Too few distinct samples. Choose examples by hand or reduce the yarn count.'
+      return
+    }
+    examples = points
+    if (mode.value !== 'symbols') chart.colors = auto.colors
+    tools()
+    showChart(0)
+    message.textContent =
+      'Check the outlined samples. Choose a yarn and click a different example, or apply the key.'
+  })
+  on('traceUncertain', () => {
+    issues = uncertain.filter((p) => chart.rows[p.y][p.x] !== p.yarn)
+    uncertain = []
+    issue = 0
+    review()
+  })
   on('traceClassify', () => {
-    const uncertain: Correction[] = []
+    uncertain = []
     const mapped = readChart(examples, uncertain)
     if (examples.some(({ x, y }, i) => mapped.rows[y][x] !== i)) {
       message.textContent =
@@ -420,6 +492,7 @@ export function traceDialog(
       return
     }
     chart.rows = mapped.rows
+    if (mode.value !== 'symbols') chart.colors = mapped.colors
     learning = false
     learned = true
     apply.disabled = false
@@ -428,6 +501,7 @@ export function traceDialog(
     message.textContent = 'Key applied. Check unusual marks and paint any corrections.'
     if (uncertain.length) {
       issues = uncertain
+      uncertain = []
       issue = 0
       review()
     }
@@ -447,6 +521,23 @@ export function traceDialog(
         ? 'Original crop restored.'
         : 'Check the grid overlay. Revert snap restores the previous crop.',
       true,
+    )
+  })
+  on('followFabric', () => {
+    if (weave) {
+      weave = undefined
+      update('Straight grid restored.')
+      return
+    }
+    weave = followFabric(image, corners, width.valueAsNumber, height.valueAsNumber)
+    if (!weave) {
+      message.textContent =
+        'No stable loop texture found. Try a smaller flat section and check the stitch count.'
+      return
+    }
+    grid.checked = true
+    update(
+      'Grid follows the fabric texture. Check the curves against the photo. Press Follow stitches again to undo.',
     )
   })
   on('fitGauge', () => {
@@ -532,7 +623,7 @@ export function traceDialog(
       ? 'Matching stitches are outlined in green. Accept yarn ' +
         (yarn + 1) +
         ' or keep this stitch.'
-      : 'Two symbols look similar. Compare the green examples. Accept yarn ' +
+      : 'Check the highlighted stitch against the original. Accept yarn ' +
         (yarn + 1) +
         ' or keep the current yarn.'
   }
@@ -589,6 +680,14 @@ export function traceDialog(
     'pointerdown',
     (e) => {
       if (e.button !== 0) return
+      if (choosing()) {
+        const { x, y } = pointer(e)
+        const index = regions!.findIndex(
+          (r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h,
+        )
+        if (index >= 0) chooseRegion(index)
+        return
+      }
       if (tile) return
       if (learning) {
         teach(pointer(e))
@@ -617,6 +716,7 @@ export function traceDialog(
     // A single screen pixel can span several source pixels on a full book page.
     if (!dragged && distance(p, anchor) * layout().ratio < (corner < 0 ? 2 : 0.25)) return
     dragged = true
+    weave = undefined
     // Keep the user's grab offset so a wide handle never pulls the corner off its line.
     if (corner >= 0)
       corners[corner] = {
@@ -704,64 +804,164 @@ export function traceDialog(
     },
     options,
   )
-  for (const el of [height, cutoff, colors]) el.addEventListener('input', () => update(), options)
-  button('findGrid').addEventListener(
-    'click',
+  height.addEventListener(
+    'input',
     () => {
-      if (!validCrop(corners)) return
-      const fabric = mode.value === 'fabric',
-        card = mode.value === 'card'
-      if ((card && !width.validity.valid) || (fabric && !gaugeValid())) return
-      const choices = fabric || card ? [] : gridChoices(image, corners, bed, bend())
-      const [cols, rows] = fabric
-        ? fabricSize(image, corners, bed, gaugeRatio())
-        : card
-          ? [
-              width.valueAsNumber,
-              cardRows(image, corners, width.valueAsNumber, bend(), invert.checked),
-            ]
-          : (choices[0] ?? [])
-      if (!cols || !rows) {
-        message.textContent = fabric
-          ? 'No regular knit texture found. Enter the width and use Fit rows.'
-          : card
-            ? 'No clear hole spacing. Crop to the active columns and enter the row count.'
-            : 'No clear grid. Tighten the crop to the outside edges or enter the stitch and row counts.'
-        return
-      }
-      if (mode.value === 'art') {
-        mode.value = 'blocks'
-        colors.value = '2'
-        cutoff.value = '155'
-      }
-      first.value = '1'
-      width.value = String(cols)
-      height.value = String(rows)
-      grid.checked = true
-      update(
-        'Estimated ' +
-          cols +
-          ' stitches by ' +
-          rows +
-          ' rows. ' +
-          (choices.length > 1
-            ? 'Nearby crops also suggest ' +
-              choices
-                .slice(1)
-                .map((size) => size.join(' × '))
-                .join(' or ') +
-              '. Check the overlay.'
-            : 'Check the grid against the original.'),
-      )
+      weave = undefined
     },
     options,
   )
+  for (const el of [height, cutoff, colors]) el.addEventListener('input', () => update(), options)
+  function findGrid() {
+    if (!validCrop(corners)) return
+    const fabric = mode.value === 'fabric',
+      card = mode.value === 'card'
+    if ((card && !width.validity.valid) || (fabric && !gaugeValid())) return
+    const choices = fabric || card ? [] : gridChoices(image, corners, bed, bend())
+    const [cols, rows] = fabric
+      ? fabricSize(image, corners, bed, gaugeRatio())
+      : card
+        ? [
+            width.valueAsNumber,
+            cardRows(image, corners, width.valueAsNumber, bend(), invert.checked),
+          ]
+        : (choices[0] ?? [])
+    if (!cols || !rows) {
+      message.textContent = fabric
+        ? 'No regular knit texture found. Enter the width and use Fit rows.'
+        : card
+          ? 'No clear hole spacing. Crop to the active columns and enter the row count.'
+          : 'No clear grid. Tighten the crop to the outside edges or enter the stitch and row counts.'
+      return
+    }
+    if (mode.value === 'art') {
+      mode.value = 'blocks'
+      colors.value = '2'
+      cutoff.value = '155'
+    }
+    first.value = '1'
+    weave = undefined
+    width.value = String(cols)
+    height.value = String(rows)
+    grid.checked = true
+    update(
+      'Estimated ' +
+        cols +
+        ' stitches by ' +
+        rows +
+        ' rows. ' +
+        (choices.length > 1
+          ? 'Nearby crops also suggest ' +
+            choices
+              .slice(1)
+              .map((size) => size.join(' × '))
+              .join(' or ') +
+            '. Check the overlay.'
+          : 'Check the grid against the original.'),
+    )
+    return true
+  }
+  on('findGrid', findGrid)
+  function stage(name: 'choose' | 'adjust' | 'correct' | 'knit') {
+    editor.setPainting(name === 'correct')
+    for (const id of ['choose', 'adjust', 'correct', 'knit'])
+      button(id + 'Stage').ariaCurrent = id === name ? 'step' : null
+    dialog.classList.toggle('choosing', name === 'choose')
+    dialog.classList.toggle('finishing', name === 'knit')
+    if (name === 'choose') {
+      focus = undefined
+      regions ??= detectCharts(image)
+      regionList.replaceChildren(
+        new Option(regions.length ? 'Select a chart…' : 'No charts found', ''),
+      )
+      regions.forEach((r, i) =>
+        regionList.add(
+          new Option('Chart ' + (i + 1) + ' · ' + r.w + ' × ' + r.h + ' px', String(i)),
+        ),
+      )
+      regionList.disabled = !regions.length
+      message.textContent = regions.length
+        ? 'Select a numbered region or crop by hand. Choosing a new region replaces your edits.'
+        : 'Choose Crop by hand to trace a photograph or a single design.'
+      resize()
+    }
+    if (name === 'adjust') {
+      message.textContent =
+        'Check the grid against the original. Adjust the corners or counts before correcting stitches.'
+      resize()
+    }
+    if (name === 'knit') {
+      const sample = element<HTMLCanvasElement>('knitSample')
+      const w = output.width,
+        h = output.height
+      const used = new Set<number>()
+      chart.rows.forEach((row) => row.forEach((id) => used.add(id)))
+      const palette = element('knitPalette')
+      palette.replaceChildren()
+      for (const id of [...used].sort((a, b) => a - b)) {
+        const yarn = document.createElement('span')
+        yarn.style.setProperty('--yarn', chart.colors[id])
+        yarn.textContent = 'Yarn ' + (id + 1) + ' · ' + chart.colors[id]
+        palette.append(yarn)
+      }
+      element('knitSummary').textContent =
+        w + ' stitches × ' + h + ' rows · ' + used.size + ' yarns'
+      draw(
+        sample,
+        { width: w, height: h, rows: [...chart.rows].reverse(), colors: chart.colors },
+        true,
+        Math.min(1100 / w, 850 / h),
+      )
+      message.textContent =
+        'Check the colors and orientation. This preview does not start a machine.'
+    }
+  }
+  function chooseRegion(index: number) {
+    const r = regions![index]
+    corners = chartCorners(image, r)
+    curve.value = '0'
+    paper.checked = ink.checked = false
+    mode.value = 'blocks'
+    cutoff.value = '155'
+    colors.value = '2'
+    width.value = String(Math.min(bed, 80, r.w))
+    proportions()
+    stage('adjust')
+    update()
+    if (findGrid()) {
+      button('snapGrid').click()
+      message.textContent =
+        'Estimated ' +
+        width.value +
+        ' × ' +
+        height.value +
+        '. Check the grid against the photo. Revert snap restores the crop.'
+    }
+    focus = [...corners]
+    drawSource()
+  }
+  regionList.addEventListener(
+    'change',
+    () => {
+      if (regionList.value) chooseRegion(Number(regionList.value))
+    },
+    options,
+  )
+  on('chooseStage', () => stage('choose'))
+  on('manualCrop', () => stage('adjust'))
+  on('adjustStage', () => stage('adjust'))
+  on('correctStage', () => stage('correct'))
+  on('backToEdit', () => stage(tile ? 'adjust' : 'correct'))
+  on('knitStage', () => stage('knit'))
+  on('expandPaint', () => stage(dialog.classList.contains('painting') ? 'adjust' : 'correct'))
   full()
   const observer = new ResizeObserver(resize)
   observer.observe(photo.parentElement!)
   update()
+  stage(guide && !small ? 'choose' : 'adjust')
   return editor.result.finally(() => {
     observer.disconnect()
+    element<HTMLCanvasElement>('knitSample').width = 1
     photo.width = 1
   })
 }

@@ -191,6 +191,15 @@ export function rgb(n: number) {
   return '#' + n.toString(16).padStart(6, '0')
 }
 
+export function colorDistance(a: number, b: number, printed: boolean) {
+  const r = (a >> 16) - (b >> 16)
+  const g = ((a >> 8) & 255) - ((b >> 8) & 255)
+  const blue = (a & 255) - (b & 255)
+  // Emphasize ink color over shadows on a printed page.
+  const chroma = printed ? (r - g) ** 2 + (g - blue) ** 2 + (blue - r) ** 2 : 0
+  return r * r + g * g + blue * blue + chroma
+}
+
 // Preserve flat artwork exactly. For photos reduce the weighted color histogram
 // before assigning yarn numbers, so their order is independent of mirroring.
 export function indexPixels(pixels: number[][], limit: number, printed = false) {
@@ -213,14 +222,7 @@ export function indexPixels(pixels: number[][], limit: number, printed = false) 
     }),
   )
   if (values.length <= limit) return { colors: values.map(rgb), rows }
-  const dist = (a: number, b: number) => {
-    const r = (a >> 16) - (b >> 16)
-    const g = ((a >> 8) & 255) - ((b >> 8) & 255)
-    const blue = (a & 255) - (b & 255)
-    // Emphasize ink color over shadows on a printed page.
-    const chroma = printed ? (r - g) ** 2 + (g - blue) ** 2 + (blue - r) ** 2 : 0
-    return r * r + g * g + blue * blue + chroma
-  }
+  const dist = (a: number, b: number) => colorDistance(a, b, printed)
   let palette: number[] = []
   const nearest = new Uint32Array(values.length).fill(1e6)
   while (palette.length < limit) {

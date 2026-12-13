@@ -34,23 +34,27 @@ Image reduction can give different palette choices from Qt, especially on photog
 
 Click **Trace** to use any supported image. **Open image**, drop and paste also start tracing for JPEGs and oversized images. Stitch-sized PNGs still open directly. Processing runs locally. Large photos are sampled at up to 3,072 pixels on the longest side.
 
-1. Drag a rectangle around the pattern. Leave out captions and row numbers. Include at least three copies to check a repeat. Move the four handles to the outside edges and use **Zoom to crop** for finer adjustments.
+The guide lets you revisit any available step. **Choose** opens first for large images loaded with **Trace**. Other imports start on **Adjust**. **Correct** opens the full stitch editor and **Knit** previews the fabric without connecting to a controller.
+
+1. Select a numbered chart on the page or in the list. The app looks for separate areas of ink, tries to straighten solid frames and estimates the grid. Check the overlay before continuing. Faint grids, tilted pages, decorative borders and captions can confuse it. **Crop by hand** returns to the current crop. Drag a rectangle around the pattern. Leave out captions and row numbers. Include at least three copies to check a repeat. Move the four handles to the outside edges and use **Zoom to crop** for finer adjustments.
 2. Choose a source and check the overlay against the original.
    - **Printed blocks** samples the middle of each cell. **Find grid** estimates the stitch and row counts and reports alternatives if nearby crops disagree. Enter them yourself for faint grids or charts over 256 rows. For two inks with similar brightness choose **Separate by color**.
-   - **Chart symbols** recognizes blank, dot, cross and fill. With two yarns all marks use the same yarn. To teach different symbols, finish aligning the chart, choose the yarn count and press **Learn key**. Teaching starts automatically for three, five or six yarns. Click one example cell *inside the chart* per yarn, including the background. Use the yarn buttons to replace examples, then **Apply key**. For close matches, compare the highlighted cell with the green examples and accept the alternative yarn or keep the current one.
+   - **Chart symbols** recognizes blank, dot, cross and fill. With two yarns all marks use the same yarn. To teach different symbols, finish aligning the chart, choose the yarn count and press **Learn key**. Teaching starts automatically for three, five or six yarns. Choose **Suggest key** for a starting set of examples, or click one example cell *inside the chart* per yarn, including the background. Use the yarn buttons to replace examples, then **Apply key**. For close matches, compare the highlighted cell with the green examples and accept the alternative yarn or keep the current one.
    - **Punchcard** starts at 24 × 60. Exclude side holes, set the active width and try **Count rows**. Select **Light holes** for a dark card on light backing. **Trim joins** removes pairs of fully punched rows at the ends. Check for intentional solid rows. Set **First row from bottom** on the remaining card to rotate the starting row.
-   - **Knitted fabric** uses a flat crop and your measured stitches and rows per 10 cm. Try **Find stitches** for a texture estimate or enter a known width and press **Fit rows**. Folds, seams and pattern stripes can mislead the estimate.
+   - **Knitted fabric** uses a flat crop and your measured stitches and rows per 10 cm. Try **Find stitches** for a texture estimate or enter a known width and press **Fit rows**. Once the counts are right, try **Follow stitches** to curve the grid along visible loops. Press again to restore straight lines. This is experimental. It needs a regular texture with at least four image pixels per stitch along the measured axis. Folds, seams and stripes can mislead the estimate. Try a smaller crop if the grid drifts. Check repeated motifs and correct the stitches before knitting.
    - **Artwork** averages the area of each stitch. Set the width and adjust the row count for your gauge.
 3. For paper, try **Even lighting** for shadows and **Page curve** for bowed rows. Adjust **Ink threshold** where available. On ruled charts, set the counts first, then use **Snap to grid** to adjust each crop edge independently by up to six image pixels. This helps when a small chart is shifted by a pixel or two. Compare the overlay and **Revert snap** if necessary. Finish these adjustments before teaching or painting. Retracing resets the key and edits.
-4. Select a yarn to paint corrections or use the square picker to change its color. **Undo** reverses a brush stroke or an accepted suggestion.
+4. For printed blocks, artwork and fabric, **Learn key → Suggest key** picks examples closest to each color cluster. Replace any example by selecting a yarn and clicking the original, then **Apply key**. **Review** steps through up to 500 uncertain stitches near a threshold or between yarns. A taught key opens review automatically when needed. **Accept** applies the alternative and **Keep** leaves the cell alone. Select **Done** to stop reviewing. Select a yarn to paint corrections or use the square picker to change its color. **Undo** reverses a brush stroke or an accepted suggestion.
 5. Optionally open **Repeats**. **Find repeat** suggests a width and height, or enter your own. **Check stitches** compares matching positions across copies. It highlights a difference on both views when at least three samples are available and two thirds agree. Choose **Accept** or **Keep** for each. Intentional variations and errors repeated in every copy need your judgment. **Extract tile** previews the lower-left repeat. **Restore chart** returns to the full design.
-6. Select **Use pattern** or **Use tile**, then **Export PNG**. Each stitch becomes one pixel. Tracing clears mirroring and switches two-color-only modes to multicolor slip when the result needs more yarns. Cancel leaves the current design unchanged.
+6. Check the size, colors and orientation in **Knit**. Printed pass charts such as Brother 391 are binary needle selections. Their margin numbers and yarn sequence are not inferred. Select **Use pattern** or **Use tile**, then **Export PNG**. Each stitch becomes one pixel. Tracing clears mirroring and switches two-color-only modes to multicolor slip when the result needs more yarns. Cancel leaves the current design unchanged.
 
 ## Edit individual stitches
 
 Open **Edit → Edit pixels** to paint an existing design, including a stitch-sized PNG. The same controls are available under **Paint** in Trace.
 
 - Select a yarn below the canvas. Click a pixel or drag to draw a continuous stroke. Right-click or Alt-click a pixel to pick its yarn. The square color picker recolors every stitch of the selected yarn. **+ Yarn** appears when the palette has room under the yarn limit.
+- In **Correct** or **Edit pixels**, **Select** a motif by clicking its opposite corners, dragging across it, or using arrows and Space twice. **Copy** and **Move** take the top left destination. Move fills vacated stitches with yarn 1. **Tile design** repeats the selection across the whole chart, including partial copies along the edges.
+- **Repeat strokes** paints matching positions at the selection's spacing. **Mirror left/right** and **Mirror top/bottom** reflect strokes across the design. Each stroke or placement takes one undo. **Clear selection** leaves the stitches intact.
 - Zoom in with **+**. **Grid** shows cell boundaries when the stitches are large enough. Use **Ctrl+Z** and **Ctrl+Y** or the arrow buttons to undo and redo strokes. Grid lines and review markers never appear in the PNG.
 - The editor works on the base pattern with its current yarn colors, before mirroring, placement and repeats. **Cancel** discards the session. **Apply edits** commits the yarn-colored image as one undoable image edit and clears row notes and yarn assignments. Check the yarn order before knitting. **Export PNG** saves a copy of the resulting chart.
 
@@ -88,6 +92,28 @@ npm start
 Run `npm run smoke` after building to exercise the Electron window with Playwright. On Linux the tests run headlessly by default. Use `AYAB_HEADLESS=0 npm run smoke` to watch them. Set `SHOT_DIR` to an existing directory to save screenshots. Run `npm run package` to build for the current platform. The result is in the versioned folder under `release/`. The Python build freezes the existing converters and flash tools. End users do not need Python.
 
 To check a local collection of JPEGs after building, run `TRACE_IMAGES=/path/to/folder npm run smoke` on Linux or set `$env:TRACE_IMAGES` in PowerShell before running `npm run smoke`. This runs the album check in place of the regular smoke suite. It imports each JPEG in the folder, applies the default trace and checks that the PNG export matches the preview. No images are saved by the test. Check the grid and yarn assignments separately against a known pattern.
+
+### Measure tracing accuracy privately
+
+After `npm run build`, run `npm run benchmark:trace -- /path/to/cases.json`. Keep the manifest, photos and output outside the checkout. Each case points to a local opaque JPEG or PNG relative to the manifest. Use coordinates at the image's native resolution. For comparison with the app, use images up to 3,072 pixels on the long side.
+
+```json
+[
+  {
+    "id": "small-grid",
+    "split": "validation",
+    "file": "scan.png",
+    "crop": [20, 30, 100, 80],
+    "size": [5, 4],
+    "rows": ["01010", "10101", "01010", "10101"],
+    "repeat": [2, 2]
+  }
+]
+```
+
+- Supply a crop as left, top, width and height or four coordinate pairs clockwise from the top left. Size is stitches and rows. Optional rows are zero-based yarn numbers in image order, top first. For the 8 × 68 reference in the tests use `"reference": "391"` instead of rows. Optional settings include `mode`, `colors`, `cutoff`, `gauge` (rows per stitch) and trace `options`. Defaults are printed blocks, two yarns and threshold 155.
+- Each JSON result scores the manual crop and, if a proposal overlaps at least 75% by intersection over union, the closest detected region. This simulates a person picking a numbered chart. Check `correctSize` first. Repeat and stitch comparisons use the reference dimensions to separate sampling errors from size errors. Corrections count mismatching cells before manual edits. Compare the same yarn order across runs.
+- Time in milliseconds covers detection and scoring the proposed crop after decoding. Memory is the running peak RSS of the benchmark process. Keep development and unseen validation cases separate. A successful album export alone says nothing about recognition accuracy.
 
 The TypeScript planner and serial controller are independent of the UI. Tests compare the 68 yarn and needle selections for pattern 391 against the Qt reference and exercise CRC, SLIP framing, retry, wrap and completion handling. Electron builds use separate prerelease tags so the Qt stable update feed stays independent.
 

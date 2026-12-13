@@ -180,6 +180,9 @@ test('teaching the key separates plus, slash and cross in the chosen yarn order'
   const c = trace(img, rectangle(0, 0, 120, 20), 6, 1, 'symbols', 3, 140, {
     templates: [2, 0, 1].map((x) => ({ x, y: 0 })),
   })
+  const examples = []
+  trace(img, rectangle(0, 0, 120, 20), 6, 1, 'symbols', 3, 140, { suggest: examples })
+  assert.deepEqual(examples.map((p) => p.x).sort(), [0, 1, 2])
   assert.deepEqual(c.rows, [[1, 2, 0, 1, 2, 0]])
   assert.equal(c.colors.length, 3)
 })
@@ -258,5 +261,121 @@ test('find both repeat axes, suggest outliers, respect ties and extract from the
       [0, 0, 0, 0],
     ]),
     [4, 2],
+  )
+})
+
+test('finds two separate printed charts and declines a blank page', () => {
+  const { detectCharts } = require('../dist/detect')
+  const page = raster(300, 200, (x, y) => {
+    if (y < 30 || y >= 150 || !((x >= 20 && x < 100) || (x >= 160 && x < 260))) return 0xffffff
+    return x % 10 === 0 || y % 10 === 0 ? 0 : 0xc8c8c8
+  })
+  const regions = detectCharts(page)
+  assert.deepEqual(regions, [
+    { x: 20, y: 30, w: 80, h: 120 },
+    { x: 160, y: 30, w: 100, h: 120 },
+  ])
+  for (const { x, y, w, h } of regions)
+    assert.deepEqual(gridSize(page, rectangle(x, y, w, h), 200), [w / 10, h / 10])
+  assert.deepEqual(detectCharts(raster(300, 200, () => 0xffffff)), [])
+})
+
+test('use a continuous frame and its paper margin only when all four sides agree', () => {
+  const { chartCorners } = require('../dist/detect')
+  const page = raster(200, 200, (x, y) => {
+    const d = Math.min(x, y, 199 - x, 199 - y)
+    return d < 5 || d >= 10 ? 0 : 0xffffff
+  })
+  const r = { x: 0, y: 0, w: 200, h: 200 }
+  const crop = chartCorners(page, r)
+  for (const [i, pt] of rectangle(10, 10, 180, 180).entries())
+    assert.ok(Math.hypot(pt.x - crop[i].x, pt.y - crop[i].y) < 0.01)
+  assert.deepEqual(
+    chartCorners(
+      raster(200, 200, () => 0xffffff),
+      r,
+    ),
+    rectangle(0, 0, 200, 200),
+  )
+})
+test('selection moves read the original, reject clipping, and tile with the selected origin', () => {
+  const { selection, placement, paintTargets } = require('../dist/stitch-tools')
+  const rows = [[0, 1, 2, 3, 4]]
+  const area = selection({ x: 2, y: 0 }, { x: 1, y: 0 })
+  const changed = (operation, x) => {
+    const next = [...rows[0]]
+    for (const cell of placement(rows, area, { x, y: 0 }, operation)) {
+      assert.equal(next[cell.x], cell.before)
+      next[cell.x] = cell.after
+    }
+    return next
+  }
+  assert.deepEqual(changed('move', 2), [0, 0, 1, 2, 4])
+  assert.deepEqual(changed('copy', 2), [0, 1, 1, 2, 4])
+  assert.deepEqual(changed('move', 4), rows[0])
+  assert.deepEqual(changed('tile', 1), [2, 1, 2, 1, 2])
+  assert.deepEqual(paintTargets({ x: 2, y: 0 }, 5, 3, true, true), [
+    { x: 2, y: 0 },
+    { x: 2, y: 2 },
+  ])
+  assert.deepEqual(paintTargets({ x: 3, y: 0 }, 5, 1, false, false, area), [
+    { x: 1, y: 0 },
+    { x: 3, y: 0 },
+  ])
+})
+test('key suggestions provide distinct symbol and ink examples and flag ambiguous cells', () => {
+  const crop = rectangle(0, 0, 80, 20)
+  const image = raster(80, 20, (x, y) =>
+    x < 20 ? 0xffffff : x < 40 ? 0 : x < 60 ? 0xffffff : 0x808080,
+  )
+  for (const mode of ['blocks', 'symbols']) {
+    const suggest = []
+    trace(image, crop, 4, 1, mode, 2, 128, { suggest })
+    assert.deepEqual(suggest, [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+    ])
+    const flagged = []
+    const result = trace(image, crop, 4, 1, mode, 2, 128, {
+      templates: suggest,
+      onAmbiguous: (...args) => flagged.push(args),
+    })
+    assert.deepEqual(result.rows, [[0, 1, 0, 0]])
+    if (mode === 'blocks') assert.deepEqual(flagged, [[3, 0, 1]])
+  }
+  const issues = []
+  trace(image, crop, 4, 1, 'blocks', 2, 128, { onAmbiguous: (...args) => issues.push(args) })
+  assert.deepEqual(issues, [[3, 0, 1]])
+})
+test('follow a bowed stitch texture and reject a featureless crop', () => {
+  const { followFabric, cellAt } = require('../dist/trace')
+  const crop = rectangle(0, 0, 392, 192)
+  const image = raster(392, 192, (x, y) => {
+    const v = (y + 0.5) / 12 - 0.8 * Math.sin((Math.PI * (x + 0.5)) / 392)
+    const yarn = (Math.floor(v) + Math.floor(x / 14)) % 2 ? 180 : 70
+    return Math.round(yarn + 35 * Math.cos(2 * Math.PI * v)) * 0x010101
+  })
+  const weave = followFabric(image, crop, 28, 16)
+  assert.ok(weave)
+  function errors(warp) {
+    const { rows, colors } = trace(image, crop, 28, 16, 'fabric', 2, 128, { weave: warp })
+    return rows
+      .flatMap((row, y) =>
+        row.map((id, x) => Number(colors[id] > '#808080' !== Boolean((x + y) % 2))),
+      )
+      .reduce((a, b) => a + b, 0)
+  }
+  assert.ok(errors() > 100)
+  assert.ok(errors(weave) < 10)
+  const point = project(crop, 0, weave)(14.5 / 28, 7.5 / 16)
+  assert.deepEqual(cellAt(crop, 0, 28, 16, point, weave), { x: 14, y: 7 })
+  assert.equal(
+    followFabric(
+      raster(392, 192, () => 0x777777),
+      crop,
+      28,
+      16,
+    ),
+    undefined,
   )
 })

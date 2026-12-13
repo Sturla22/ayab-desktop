@@ -420,13 +420,93 @@ async function traceImage(win) {
     await win.waitForSelector('#trace[open]')
   }
   const previous = await win.innerText('#name')
-  await open()
+  // Enter through Trace, select a printed grid and inspect one weak cell.
+  const pagePng = await win.evaluate(() => {
+    const c = document.createElement('canvas')
+    c.width = 300
+    c.height = 200
+    const ctx = c.getContext('2d')
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0, 0, c.width, c.height)
+    ctx.fillStyle = 'black'
+    ctx.fillRect(20, 30, 100, 120)
+    for (let y = 0; y < 12; y++)
+      for (let x = 0; x < 10; x++) {
+        ctx.fillStyle = x === 2 && y === 3 ? '#999' : '#ccc'
+        ctx.fillRect(21 + x * 10, 31 + y * 10, 9, 9)
+      }
+    return c.toDataURL().split(',')[1]
+  })
+  const chooser = win.waitForEvent('filechooser')
+  await win.click('#traceFile')
+  await (
+    await chooser
+  ).setFiles({ name: 'Page.png', mimeType: 'image/png', buffer: Buffer.from(pagePng, 'base64') })
+  await win.selectOption('#regionList', '0')
+  assert.equal(await win.innerText('#traceSize'), '10 × 12')
+  await win.click('#traceUncertain')
+  assert.equal(await win.innerText('#reviewCount'), '1 of 1')
+  await win.click('#traceAccept')
+  await win.click('#traceUndo')
+  await win.keyboard.press('Escape')
+  const reopen = win.waitForEvent('filechooser')
+  await win.click('#open')
+  await (
+    await reopen
+  ).setFiles({ name: 'Big grid.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') })
+  await win.waitForSelector('#trace[open]')
   await win.click('#trace [data-trace-cancel]')
   await win.waitForSelector('#trace', { state: 'hidden' })
   assert.equal(await win.innerText('#name'), previous)
   await open()
+  await win.click('#chooseStage')
+  assert.ok(await win.isVisible('#regionList'))
+  await win.click('#manualCrop')
   await win.click('#findGrid')
   assert.equal(await win.innerText('#traceSize'), '12 × 6', await win.innerText('#trace'))
+  await win.click('#traceLearn')
+  await win.click('#traceSuggest')
+  assert.equal(await win.locator('#traceYarns [data-learned]').count(), 2)
+  await win.click('#traceClassify')
+  assert.equal(await win.innerText('#traceLearn'), 'Reset key')
+  await win.click('#traceLearn')
+  await win.click('#correctStage')
+  const canvas = win.locator('#traceOutput')
+  const stitch = async (x, y) => {
+    const box = await canvas.boundingBox()
+    await win.mouse.click(
+      box.x + (box.width * (x + 0.5)) / 12,
+      box.y + (box.height * (y + 0.5)) / 6,
+    )
+  }
+  const black = () =>
+    canvas.evaluate(
+      (c) =>
+        c
+          .getContext('2d')
+          .getImageData(0, 0, 12, 6)
+          .data.filter((v, i) => i % 4 === 0 && v === 0).length,
+    )
+  assert.equal(await black(), 36)
+  await win.check('#reflectX')
+  await win.check('#reflectY')
+  await stitch(0, 0)
+  assert.equal(await black(), 38)
+  await win.click('#traceUndo')
+  assert.equal(await black(), 36)
+  await win.click('#selectArea')
+  await stitch(0, 0)
+  await stitch(2, 0)
+  await win.click('#copyArea')
+  await stitch(3, 0)
+  assert.equal(await black(), 35)
+  await win.click('#traceUndo')
+  assert.equal(await black(), 36)
+  await win.click('#knitStage')
+  assert.ok(await win.isVisible('#knitSample'))
+  assert.match(await win.innerText('#knitSummary'), /12 stitches × 6 rows/)
+  await win.click('#backToEdit')
+  await win.click('#adjustStage')
   await win.click('#expandPaint')
   assert.ok(await win.isHidden('#tracePhoto'))
   assert.ok(await win.isVisible('#traceOutput'))
@@ -510,7 +590,6 @@ async function traceImage(win) {
     assert.ok(await win.isVisible('#pixelLines'))
   }
   await editPixels()
-  const canvas = win.locator('#traceOutput')
   assert.equal(await canvas.evaluate((c) => c.toDataURL()), expected)
   await win.click('#pixelFill')
   await win.click('#pixelFit')

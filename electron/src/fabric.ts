@@ -58,7 +58,7 @@ let tiles: HTMLCanvasElement[][] = []
 
 export function draw(
   canvas: HTMLCanvasElement,
-  job: Job,
+  job: Pick<Job, 'rows' | 'colors' | 'width' | 'height'>,
   fabric: boolean,
   scale: number,
   aspect = 1,

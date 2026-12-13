@@ -1,3 +1,4 @@
+import { paintTargets, placement, selection, Selection } from './stitch-tools'
 import type { Chart, Point } from './trace'
 import type { Pattern } from './pattern'
 
@@ -29,6 +30,109 @@ export function stitchEditor(name: string, direct = false) {
     zoom = 1
   let last: Point | undefined
   let stroke: Stroke | undefined
+  const check = (id: string) => el(id) as HTMLInputElement
+  const linked = check('linkTiles'),
+    mirrorX = check('reflectX'),
+    mirrorY = check('reflectY')
+  const outline = el('areaOutline')
+  const hint = el('traceMessage')
+  let operation: 'select' | 'copy' | 'move' | undefined
+  let anchor: Point | undefined, area: Selection | undefined
+  function select(region?: Selection) {
+    area = region
+    operation = anchor = undefined
+    button('selectArea').ariaPressed = 'false'
+    linked.checked = false
+    linked.disabled = !area
+    for (const id of ['copyArea', 'moveArea', 'tileArea', 'clearArea']) button(id).disabled = !area
+    outline.hidden = !area
+    if (area)
+      Object.assign(outline.style, {
+        left: (100 * area.x) / output.width + '%',
+        top: (100 * area.y) / output.height + '%',
+        width: (100 * area.w) / output.width + '%',
+        height: (100 * area.h) / output.height + '%',
+      })
+  }
+  function clearTools() {
+    select()
+    mirrorX.checked = mirrorY.checked = false
+  }
+  clearTools()
+  el('traceStages').hidden = direct
+  button('clearArea').addEventListener(
+    'click',
+    () => {
+      select()
+      hint.textContent = 'Selection cleared.'
+    },
+    options,
+  )
+  button('selectArea').addEventListener(
+    'click',
+    () => {
+      const active = operation === 'select'
+      select()
+      if (!active) operation = 'select'
+      button('selectArea').ariaPressed = String(!active)
+      hint.textContent = active
+        ? 'Select a yarn to paint.'
+        : 'Click two opposite corners, or drag across the motif. Select again to cancel.'
+    },
+    options,
+  )
+  for (const op of ['copy', 'move'] as const)
+    button(op + 'Area').addEventListener(
+      'click',
+      () => {
+        operation = op
+        hint.textContent =
+          'Choose the top left destination. ' +
+          (op === 'move' ? 'The old area will use yarn 1. ' : '') +
+          'Clear selection cancels.'
+      },
+      options,
+    )
+  function place(op: 'copy' | 'move' | 'tile', p: Point) {
+    if (!area) return
+    if (op !== 'tile' && (p.x + area.w > output.width || p.y + area.h > output.height)) {
+      hint.textContent = 'The motif would not fit. Pick a destination further left or higher.'
+      return
+    }
+    const changes = placement(chart.rows, area, p, op)
+    if (changes.length) {
+      editor.beforeEdit()
+      for (const edit of changes) paint(edit.x, edit.y, edit.after)
+      record(changes)
+    }
+    select(op === 'tile' ? area : { ...area, ...p })
+    hint.textContent = changes.length
+      ? 'Motif applied. Undo restores the previous stitches.'
+      : 'These stitches already match.'
+  }
+  button('tileArea').addEventListener(
+    'click',
+    () => {
+      if (area) place('tile', area)
+    },
+    options,
+  )
+  function pick(p: Point) {
+    if (operation === 'select') {
+      if (!anchor) {
+        anchor = p
+        hint.textContent = 'Now choose the opposite corner.'
+      } else {
+        select(selection(anchor, p))
+        hint.textContent =
+          area!.w +
+          ' × ' +
+          area!.h +
+          ' selected. Copy or move it, tile the whole design, or repeat strokes at this spacing.'
+      }
+    } else if (operation) place(operation, p)
+  }
+  dialog.classList.remove('choosing', 'finishing')
   dialog.classList.toggle('painting', direct)
   el('traceName').textContent = name
   el('traceTitle').textContent = direct ? 'Edit pixels' : 'Trace a pattern'
@@ -40,18 +144,16 @@ export function stitchEditor(name: string, direct = false) {
   expand.hidden = direct
   expand.ariaPressed = 'false'
   expand.textContent = 'Enlarge painting'
-  expand.addEventListener(
-    'click',
-    () => {
-      const large = dialog.classList.toggle('painting')
-      expand.ariaPressed = String(large)
-      expand.textContent = large ? 'Show original' : 'Enlarge painting'
-      el('traceMessage').textContent = large
-        ? 'Click or drag to paint. Use arrow keys to move, 1–6 to select a yarn and Space to paint.'
-        : 'Compare the stitches with the original. Changing the crop or settings resets edits.'
-    },
-    options,
-  )
+  function setPainting(large: boolean) {
+    if (dialog.classList.contains('painting') === large) return
+    dialog.classList.toggle('painting', large)
+    if (!large) clearTools()
+    expand.ariaPressed = String(large)
+    expand.textContent = large ? 'Show original' : 'Enlarge painting'
+    if (large)
+      hint.textContent =
+        'Click or drag to paint. Use arrow keys to move, 1–6 to select a yarn and Space to paint.'
+  }
   const cursor = el('pixelCursor'),
     position = el('pixelPosition')
   let selected: Point | undefined
@@ -98,9 +200,13 @@ export function stitchEditor(name: string, direct = false) {
       else if (e.key === 'ArrowLeft') moveTo({ x: Math.max(0, x - 1), y })
       else if (e.key === 'ArrowRight') moveTo({ x: Math.min(output.width - 1, x + 1), y })
       else if (e.key === ' ' || e.key === 'Enter') {
-        if (chart.rows[y][x] !== brush) {
+        if (operation) pick({ x, y })
+        else {
           editor.beforeEdit()
-          correct(x, y, brush)
+          last = undefined
+          stroke = []
+          draw({ x, y })
+          last = stroke = undefined
         }
         moveTo({ x, y })
       } else if (/^[1-6]$/.test(e.key) && Number(e.key) <= chart.colors.length)
@@ -172,7 +278,7 @@ export function stitchEditor(name: string, direct = false) {
       b.ariaPressed = String(brush === i)
       b.append(dot, display.symbols ? ['Blank', 'Dot', 'Cross', 'Fill'][i] : String(i + 1))
       if (display.examples?.[i]) b.dataset.learned = 'yes'
-      b.title = (display.examples ? 'Teach symbol for yarn ' : 'Paint with yarn ') + b.textContent
+      b.title = (display.examples ? 'Teach example for yarn ' : 'Paint with yarn ') + b.textContent
       b.onclick = () => {
         brush = i
         for (const swatch of yarns.querySelectorAll('button[aria-pressed]'))
@@ -210,6 +316,7 @@ export function stitchEditor(name: string, direct = false) {
     redo.disabled = !!display.locked || !future.length
   }
   function reset() {
+    clearTools()
     past.length = future.length = 0
     last = stroke = undefined
     pointAt()
@@ -249,6 +356,7 @@ export function stitchEditor(name: string, direct = false) {
   function history(reverse: boolean) {
     const edits = (reverse ? past : future).pop()
     if (!edits) return
+    select()
     editor.beforeEdit()
     last = stroke = undefined
     for (const { x, y, before, after } of edits) paint(x, y, reverse ? before : after)
@@ -288,11 +396,20 @@ export function stitchEditor(name: string, direct = false) {
     for (let k = 1; k <= steps; k++) {
       const x = from.x + Math.round((k * dx) / steps),
         y = from.y + Math.round((k * dy) / steps)
-      const before = chart.rows[y][x]
-      if (before === brush) continue
-      if (!stroke.length) record(stroke)
-      stroke.push({ x, y, before, after: brush })
-      paint(x, y, brush)
+      for (const target of paintTargets(
+        { x, y },
+        output.width,
+        output.height,
+        mirrorX.checked,
+        mirrorY.checked,
+        linked.checked ? area : undefined,
+      )) {
+        const before = chart.rows[target.y][target.x]
+        if (before === brush) continue
+        if (!stroke.length) record(stroke)
+        stroke.push({ ...target, before, after: brush })
+        paint(target.x, target.y, brush)
+      }
     }
     last = p
   }
@@ -309,6 +426,12 @@ export function stitchEditor(name: string, direct = false) {
         return
       }
       if (e.button !== 0) return
+      if (operation) {
+        const start = operation === 'select' && !anchor
+        pick(p)
+        if (start) output.setPointerCapture(e.pointerId)
+        return
+      }
       editor.beforeEdit()
       output.setPointerCapture(e.pointerId)
       last = undefined
@@ -331,7 +454,10 @@ export function stitchEditor(name: string, direct = false) {
     'pointerup',
     (e) => {
       const p = cell(e)
-      if (output.hasPointerCapture(e.pointerId)) draw(p)
+      if (output.hasPointerCapture(e.pointerId)) {
+        if (anchor && p && (p.x !== anchor.x || p.y !== anchor.y)) pick(p)
+        else draw(p)
+      }
       if (!display.locked) pointAt(p)
     },
     options,
@@ -374,6 +500,7 @@ export function stitchEditor(name: string, direct = false) {
   })
   const editor = {
     result,
+    setPainting,
     options,
     show,
     reset,

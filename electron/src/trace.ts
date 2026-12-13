@@ -1,14 +1,17 @@
-import { indexPixels } from './pattern'
+import { colorDistance, indexPixels, rgb } from './pattern'
 
 export type Point = { x: number; y: number }
 export type ImageSource = Pick<ImageData, 'width' | 'height' | 'data'>
 export type TraceMode = 'art' | 'blocks' | 'symbols' | 'card' | 'fabric'
+export type Weave = { x: number[]; y: number[] }
 export type TraceOptions = {
+  weave?: Weave
   bend?: number
   normalize?: boolean
   invert?: boolean
   colorInk?: boolean
   templates?: Point[]
+  suggest?: Point[]
   onAmbiguous?: (x: number, y: number, alternative: number) => void
 }
 
@@ -29,9 +32,14 @@ export function validCrop(corners: Point[]) {
   })
 }
 
+function shiftAt(offsets: number[], t: number) {
+  const index = Math.min(1, Math.max(0, t)) * (offsets.length - 1)
+  const a = Math.floor(index)
+  return offsets[a] + (index - a) * (offsets[Math.ceil(index)] - offsets[a])
+}
 // Map the unit square onto the four outside corners of a photographed chart.
 // The preview grid and the sampler must use exactly the same perspective.
-export function project([a, b, c, d]: Point[], bend = 0) {
+export function project([a, b, c, d]: Point[], bend = 0, weave?: Weave) {
   const dx = b.x - c.x,
     dy = b.y - c.y,
     ex = d.x - c.x,
@@ -42,6 +50,11 @@ export function project([a, b, c, d]: Point[], bend = 0) {
   const g = (sx * ey - sy * ex) / det,
     h = (dx * sy - dy * sx) / det
   return (u: number, v: number) => {
+    if (weave) {
+      const dx = shiftAt(weave.x, v)
+      v += shiftAt(weave.y, u)
+      u += dx
+    }
     v += bend * 4 * u * (1 - u)
     const scale = 1 + g * u + h * v
     return {
@@ -51,8 +64,8 @@ export function project([a, b, c, d]: Point[], bend = 0) {
   }
 }
 
-function sampler(image: ImageSource, corners: Point[], bend = 0) {
-  const map = project(corners, bend)
+function sampler(image: ImageSource, corners: Point[], bend = 0, weave?: Weave) {
+  const map = project(corners, bend, weave)
   return (u: number, v: number) => {
     const { x, y } = map(u, v)
     const col = Math.max(0, Math.min(image.width - 1, Math.floor(x)))
@@ -128,13 +141,14 @@ export function trace(
   cutoff: number,
   options: TraceOptions = {},
 ): Chart {
-  const sample = sampler(image, corners, options.bend),
+  const sample = sampler(image, corners, options.bend, options.weave),
     data = image.data
   const symbols = mode === 'symbols'
   const gain = options.normalize ? paperGain(image, sample) : () => 1
   const card = mode === 'card'
-  const binary = colors === 2 && !options.colorInk && mode !== 'fabric'
-  const templates = options.templates?.map(({ x, y }) => glyph(x, y))
+  const binary =
+    colors === 2 && !options.colorInk && mode !== 'fabric' && !options.templates && !options.suggest
+  const templates = symbols ? options.templates?.map(({ x, y }) => glyph(x, y)) : undefined
   function glyph(x: number, y: number) {
     const bits = new Uint8Array(49)
     const scale = gain((x + 0.5) / width, (y + 0.5) / height)
@@ -146,6 +160,44 @@ export function trace(
       bits[k] = Number(light(data, p) * scale < cutoff)
     }
     return bits
+  }
+  if (symbols && options.suggest) {
+    // Sample at most 4096 cells. Choose frequent, distinct representatives
+    // before asking the user to associate the marks with yarns.
+    const marks = new Map<
+      string,
+      { at: Point; bits: Uint8Array; count: number; distance: number }
+    >()
+    const stride = Math.max(1, (width * height) / 4096)
+    for (let i = 0; i < width * height; i += stride) {
+      const x = Math.floor(i) % width,
+        y = Math.floor(i / width)
+      const bits = glyph(x, y)
+      const key = bits.join('')
+      const seen = marks.get(key)
+      if (seen) seen.count++
+      else marks.set(key, { at: { x, y }, bits, count: 1, distance: 49 })
+    }
+    const choices: Point[] = []
+    while (choices.length < colors) {
+      let best = 0,
+        choice
+      for (const mark of marks.values()) {
+        const score = mark.distance * Math.sqrt(mark.count)
+        if (score > best) {
+          best = score
+          choice = mark
+        }
+      }
+      if (!choice) break
+      choices.push(choice.at)
+      for (const mark of marks.values()) {
+        let d = 0
+        for (let i = 0; i < 49; i++) d += choice.bits[i] ^ mark.bits[i]
+        mark.distance = Math.min(mark.distance, d)
+      }
+    }
+    options.suggest.push(...choices)
   }
   // Stay inside printed cells. For continuous artwork average the whole patch.
   const steps = symbols ? 7 : mode === 'blocks' ? 3 : 5
@@ -229,7 +281,11 @@ export function trace(
       const spread = radius / ink - (sumX * sumX + sumY * sumY) / (ink * ink)
       return spread > 2.6 ? 2 : 1
     }
-    if (binary) return (3 * red + 6 * green + blue) * scale < cutoff * 10 * total ? 1 : 0
+    if (binary) {
+      const diff = ((3 * red + 6 * green + blue) * scale) / (10 * total) - cutoff
+      if (Math.abs(diff) < 12) options.onAmbiguous?.(x, y, diff < 0 ? 0 : 1)
+      return diff < 0 ? 1 : 0
+    }
     red = Math.min(255 * total, red * scale)
     green = Math.min(255 * total, green * scale)
     blue = Math.min(255 * total, blue * scale)
@@ -244,7 +300,40 @@ export function trace(
   if (templates?.length) return { rows, colors: symbolPalette.slice(0, colors) }
   if (binary || card) return { rows, colors: ['#ffffff', '#000000'] }
   if (symbols) return { rows, colors: symbolPalette.slice(0, 4) }
-  return indexPixels(rows, colors, mode === 'blocks')
+  const result = options.templates
+    ? { colors: options.templates.map((p) => rgb(rows[p.y][p.x])), rows }
+    : indexPixels(rows, colors, mode === 'blocks')
+  if (!options.templates && !options.suggest && !options.onAmbiguous) return result
+  const palette = result.colors.map((c) => parseInt(c.slice(1), 16))
+  const closest = palette.map(() => Infinity)
+  rows.forEach((row, y) =>
+    row.forEach((pixel, x) => {
+      let first = Infinity,
+        second = Infinity,
+        choice = 0,
+        alternative = 0
+      palette.forEach((c, i) => {
+        const d = colorDistance(pixel, c, mode === 'blocks')
+        if (d < first) {
+          second = first
+          alternative = choice
+          first = d
+          choice = i
+        } else if (d < second) {
+          second = d
+          alternative = i
+        }
+      })
+      if (options.templates) result.rows[y][x] = choice
+      if (options.suggest && first < closest[choice]) {
+        options.suggest[choice] = { x, y }
+        closest[choice] = first
+      }
+      if (first > 0 && first >= second * 0.75 && choice === result.rows[y][x])
+        options.onAmbiguous?.(x, y, alternative)
+    }),
+  )
+  return result
 }
 
 export const symbolPalette = ['#ffffff', '#33866e', '#e6a928', '#54332f', '#5560ad', '#cb5470']
@@ -446,9 +535,82 @@ export function fabricSize(image: ImageSource, corners: Point[], bed: number, ga
   return [0, 0]
 }
 
+// Measure how the phase of the repeating loop texture changes across strips.
+// Remove the linear trend already covered by the four manually placed corners.
+export function followFabric(
+  image: ImageSource,
+  corners: Point[],
+  width: number,
+  height: number,
+): Weave | undefined {
+  const sample = sampler(image, corners)
+  const size = dimensions(corners)
+  function axis(horizontal: boolean, count: number, across: number) {
+    if (count < 4 || across < 4 || size[horizontal ? 0 : 1] / count < 4) return
+    const strips = Math.min(64, across)
+    const phase: number[] = []
+    const tau = Math.PI * 2
+    let strong = 0
+    for (let strip = 0; strip < strips; strip++) {
+      let cos = 0,
+        sin = 0,
+        energy = 0
+      for (let j = 0; j < 5; j++) {
+        const f = (strip + (j + 0.5) / 5) / strips
+        let prev = 0
+        for (let k = 0; k < count; k++) {
+          for (let i = 0; i < 8; i++) {
+            const t = (k + (i + 0.5) / 8) / count
+            const value = light(image.data, horizontal ? sample(t, f) : sample(f, t))
+            if (i || k) {
+              const change = Math.max(-50, Math.min(50, value - prev))
+              cos += change * Math.cos((tau * i) / 8)
+              sin += change * Math.sin((tau * i) / 8)
+              energy += Math.abs(change)
+            }
+            prev = value
+          }
+        }
+      }
+      // A short run is more likely to look periodic by chance.
+      const coherence = Math.max(0.09, 0.4 / Math.sqrt(count))
+      const good = energy > count * 20 && Math.hypot(cos, sin) > energy * coherence
+      if (good) strong++
+      const last = phase.at(-1) ?? 0
+      const angle = Math.atan2(sin, cos) / tau
+      phase.push(good ? angle + Math.round(last - angle) : last)
+    }
+    if (strong < strips * 0.7) return
+    const offsets = phase.map((v, i) => {
+      const baseline = phase[0] + ((phase[strips - 1] - phase[0]) * i) / (strips - 1)
+      const smooth = ((phase[i - 1] ?? v) + 2 * v + (phase[i + 1] ?? v)) / 4
+      return (smooth - baseline) / count
+    })
+    offsets[0] = offsets[strips - 1] = 0
+    // A sudden jump or a fold needs a smaller crop instead.
+    if (
+      offsets.some(
+        (v, i) => Math.abs(v) * count > 2 || (i && Math.abs(v - offsets[i - 1]) * strips > 0.55),
+      )
+    )
+      return
+    return offsets
+  }
+  const x = axis(true, width, height),
+    y = axis(false, height, width)
+  if (x || y) return { x: x ?? [0], y: y ?? [0] }
+}
+
 // Invert the preview map for a click on the photographed legend example.
-export function cellAt(corners: Point[], bend: number, width: number, height: number, p: Point) {
-  const map = project(corners, bend)
+export function cellAt(
+  corners: Point[],
+  bend: number,
+  width: number,
+  height: number,
+  p: Point,
+  weave?: Weave,
+) {
+  const map = project(corners, bend, weave)
   let u = 0.5,
     v = 0.5
   for (let i = 0; i < 8; i++) {
