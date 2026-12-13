@@ -82,6 +82,7 @@ class Control(SignalSender):
         self.logger = logging.getLogger(type(self).__name__)
         self.status: StatusTab = engine.status
         self.notification = Output.NONE
+        self.firmware_version: str = ""
         self.api_version: int = self.FIRST_SUPPORTED_API_VERSION
 
     def start(
@@ -190,6 +191,14 @@ class Control(SignalSender):
         if token == Token.cnfInfo:
             self.__log_cnfInfo(msg)
         elif token == Token.indState:
+            if param == 0x25:
+                # An encoder overrun invalidates the job, even while finishing.
+                self.state = State.FINISHED
+                self.emit_blocking_popup(
+                    "Encoder movement was lost. Knitting stopped. Reinitialize the machine.",
+                    "error",
+                )
+                return Token.none, param
             self.status.parse_device_state_API6(param, msg)
         elif token == Token.testRes:
             if len(msg) > 0:
@@ -199,7 +208,9 @@ class Control(SignalSender):
     def __log_cnfInfo(self, msg: bytes) -> None:
         api = msg[1]
         log = "API v" + str(api)
-        if api >= 5:
+        if api >= 5 and len(msg) >= 5:
+            if not isinstance(self.com, CommunicationMock):
+                self.firmware_version = ".".join(str(n) for n in msg[2:5])
             log += ", FW v" + str(msg[2]) + "." + str(msg[3]) + "." + str(msg[4])
             suffix = msg[5:21]
             suffix_null_index = suffix.find(0)
@@ -288,7 +299,8 @@ class Control(SignalSender):
 
         if self.mode == Mode.SINGLEBED_SLIP:
             # The final blank advances the last selection into the knitting row.
-            self.status.line_number += 1
+            if self.status.color_symbol:
+                self.status.line_number += 1
             self.status.color_symbol = ""
 
     def __update_status(self, line_number: int, color: int, bits: bitarray) -> None:

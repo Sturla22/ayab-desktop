@@ -152,6 +152,11 @@ class StateMachine(QStateMachine):
                     return Output.NONE
             else:
                 control.logger.error("Error initializing firmware: " + str(param))
+                control.state = State.FINISHED
+                if param == 0x24:
+                    control.emit_blocking_popup(
+                        "Firmware could not initialize the GPIO expanders.", "error"
+                    )
                 return Output.ERROR_INITIALIZING_FIRMWARE
         # else
         return Output.INITIALIZING_FIRMWARE
@@ -257,6 +262,10 @@ class StateMachine(QStateMachine):
     def _API6_finishing(control: Control, operation: Operation) -> Output:
         token, param = control.check_serial_API6()
         if token == Token.reqLine:
+            # The last pattern response may have been lost or rejected.
+            if param == control.former_request:
+                control.cnf_line_API6(param)
+                return Output.NONE
             control.cnf_final_line_API6(param)
 
             # When closing the serial port, the final bytes written
@@ -276,7 +285,10 @@ class StateMachine(QStateMachine):
 
     @staticmethod
     def _API6_disconnect(control: Control, operation: Operation) -> Output:
-        token, _ = control.check_serial_API6()
+        token, param = control.check_serial_API6()
+        if token == Token.reqLine and param == (control.former_request + 1) % 256:
+            control.cnf_final_line_API6(param)
+            control.com.req_info()
         if token == Token.cnfInfo:
             # We received a response to our final `reqInfo` request,
             # it is now safe to close the port.

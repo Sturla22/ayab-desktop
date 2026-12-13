@@ -196,3 +196,22 @@ def test_manual_yarn_prompts(monkeypatch):
     assert table.previousStatus is None
     assert not parent.ui.label_current_color.text()
     app.processEvents()
+
+
+
+def test_repeated_last_pass_and_final_blank():
+    from ..engine.communication import Token
+    from ..engine.engine_fsm import State
+
+    control = slip_job(["1111"], 2)
+    control.state = State.RUN_KNIT
+    control.check_serial_API6 = Mock(
+        side_effect=[(Token.reqLine, line) for line in [0, 1, 1, 2, 2]]
+    )
+    for _ in range(5):
+        control.operate(Operation.KNIT)
+    packets = [call.args for call in control.com.cnf_line_API6.call_args_list]
+    assert packets[1] == packets[2]
+    assert packets[3] == packets[4]
+    assert packets[3][2] == 1
+    assert control.status.line_number == 2

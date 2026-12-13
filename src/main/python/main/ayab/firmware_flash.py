@@ -57,6 +57,8 @@ class FirmwareFlash(QDialog):
     def __init__(self, parent: GuiMain):
         # TODO: add creator that does not depend from super to ease testing.
         super().__init__()
+        self.setModal(True)
+        self.port = ""
         self.__flashing = False
         self.__logger = logging.getLogger(type(self).__name__)
         self.__app_context = parent.app_context
@@ -77,6 +79,21 @@ class FirmwareFlash(QDialog):
         # The combo box was filled before its signal was connected:
         # load the controllers of the initially selected machine
         self.machine_selected()
+
+    def offer_update(self, tag: str, path: str) -> None:
+        """Select a verified Brother Uno download alongside bundled images."""
+        self.load_json()
+        machines = self.ui.machine_combo_box
+        machines.setCurrentIndex(machines.findData("brother"))
+        self.__controllers()["uno"].insert(
+            0, {"version": tag + " (GitHub)", "file": path}
+        )
+        controllers = self.ui.controller_list
+        for row in range(controllers.count()):
+            if controllers.item(row).data(Qt.ItemDataRole.UserRole) == "uno":
+                controllers.setCurrentRow(row)
+                self.ui.firmware_list.setCurrentRow(0)
+                break
 
     def open(self) -> None:
         utils.populate_ports(self.ui.port_combo_box)
@@ -220,9 +237,11 @@ class FirmwareFlash(QDialog):
             )
             return False
 
-        firmware_path = os.path.join(
-            self.__app_context.get_resource("ayab/firmware"), firmware_name
-        )
+        firmware_path = firmware_name
+        if not os.path.isabs(firmware_path):
+            firmware_path = os.path.join(
+                self.__app_context.get_resource("ayab/firmware"), firmware_name
+            )
 
         if not is_valid_firmware(firmware_path):
             self.__logger.error("Firmware file not found or empty: %s", firmware_path)

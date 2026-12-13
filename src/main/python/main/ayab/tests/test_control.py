@@ -321,3 +321,24 @@ class TestControl(unittest.TestCase):
         assert not Mode.HEARTOFPLUTO_RIBBER.flanking_needles(2, 3)
         assert Mode.CIRCULAR_RIBBER.flanking_needles(0, 2)
         assert not Mode.CIRCULAR_RIBBER.flanking_needles(1, 2)
+
+
+def test_firmware_version_and_async_encoder_overrun():
+    from unittest.mock import Mock
+    from ..engine.communication import Token
+    from ..engine.engine_fsm import State
+
+    parent = Parent()
+    control = Control(parent, parent.engine)
+    control.com = Mock()
+    control.emit_blocking_popup = Mock()
+    control.com.update_API6.side_effect = [
+        (bytes([0xc3, 6, 1, 2, 3]), Token.cnfInfo, 6),
+        (bytes([0x84, 0x25, 0]), Token.indState, 0x25),
+    ]
+    control.check_serial_API6()
+    assert control.firmware_version == "1.2.3"
+    control.state = State.FINISHING
+    control.check_serial_API6()
+    assert control.state == State.FINISHED
+    control.emit_blocking_popup.assert_called_once()

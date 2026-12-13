@@ -15,7 +15,6 @@ from typing import TYPE_CHECKING, cast
 if TYPE_CHECKING:  # TODO: why does mypy not resolve the absolute import correctly?
     from main.ayab.ayab import GuiMain
     from main.ayab import utils
-    from main.ayab.version_checker import VersionChecker
 
     # from https://github.com/python/typing/discussions/1102#discussioncomment-2376328
     cached_property = property
@@ -23,16 +22,13 @@ else:
     try:
         from main.ayab.ayab import GuiMain
         from main.ayab import utils
-        from main.ayab.version_checker import VersionChecker
     except ImportError:  # 'fbs run' needs weird things.
         from ayab.ayab import GuiMain
         from ayab import utils
-        from ayab.version_checker import VersionChecker
     from fbs_runtime.application_context.PySide6 import cached_property
 
 
 class AppContext(ApplicationContext):  # type: ignore # 1. Subclass ApplicationContext
-    _version_checker: VersionChecker
 
 #    def run(self) -> int:  # 2. Implement run()
     def run(self, initial_pattern: str | None = None) -> int:
@@ -47,10 +43,7 @@ class AppContext(ApplicationContext):  # type: ignore # 1. Subclass ApplicationC
                 lambda: self.main_window.scene.ayabimage.load(initial_pattern)
             )
 
-        self._version_checker = VersionChecker(
-            current_version=utils.package_version(self)
-        )
-        self._version_checker.start_background_check()
+        self.main_window.updates.check()
         return cast(int, self.app.exec())  # 3. End run() with this line
 
     def make_user_directory(self) -> None:

@@ -195,3 +195,17 @@ def test_flash_error_in_worker_is_reported(
     popup_mock.assert_called_once_with(mock.ANY, "error")
     assert dialog.isEnabled()
     assert ui.flash_firmware.isEnabled()
+
+
+def test_download_selects_brother_uno_and_keeps_bundle(dialog, tmp_path):
+    dialog.ui.machine_combo_box.setCurrentIndex(1)
+    download = tmp_path / "uno.hex"
+    download.write_bytes(b":00000001FF\n")
+    dialog.offer_update("v1.2.3", str(download))
+    assert dialog.ui.machine_combo_box.currentData() == "brother"
+    assert dialog.ui.controller_list.currentItem().text() == "Arduino Uno R3"
+    assert dialog.ui.firmware_list.count() == 2
+    assert dialog.ui.firmware_list.currentItem().text() == "v1.2.3 (GitHub)"
+    with mock.patch.object(dialog, "_flash", return_value=False) as flash:
+        dialog.execute_flash_command()
+        flash.assert_called_once_with(mock.ANY, "uno", str(download))

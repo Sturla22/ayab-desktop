@@ -37,6 +37,8 @@ from .menu import Menu
 from .scene import Scene
 from .transforms import Transform
 from .firmware_flash import FirmwareFlash
+from .feedback import Feedback
+from .version_checker import VersionChecker
 from .hw_test import HardwareTestDialog
 from .preferences import Preferences
 from . import utils
@@ -88,6 +90,8 @@ class GuiMain(QMainWindow):
         self.progbar = ProgressBar(self)
         self.knitprog = KnitProgress(self)
         self.flash = FirmwareFlash(self)
+        self.feedback = Feedback(self)
+        self.updates = VersionChecker(self)
         self.audio = AudioPlayer(self)
         self.knit_thread = GenericThread(self.engine.run, Operation.KNIT)
         self.test_thread = GenericThread(self.engine.run, Operation.TEST)
@@ -122,6 +126,12 @@ class GuiMain(QMainWindow):
         self.menu.ui.action_load_AYAB_firmware.triggered.connect(self.flash.open)
         self.menu.ui.action_cancel.triggered.connect(self.engine.cancel)
         self.menu.ui.action_set_preferences.triggered.connect(self.__set_prefs)
+        self.menu.ui.menu_help.addAction(
+            QCoreApplication.translate("Help", "Send feedback…"), self.feedback.open
+        )
+        self.menu.ui.menu_help.addAction(
+            QCoreApplication.translate("Help", "Check for updates…"), self.updates.open
+        )
         self.menu.ui.action_about.triggered.connect(self.about.show)
         self.menu.ui.action_open_manual.triggered.connect(self.open_manual)
         # get names of image actions from Transform methods

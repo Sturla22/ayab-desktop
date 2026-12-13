@@ -26,6 +26,32 @@ with one pixel per needle and design row. Try **Simulation** first.
   at each design row. Supply the original artwork without separating colors
   or doubling rows.
 
+## Feedback and updates on this fork
+
+**Help → Send feedback** posts a public issue to
+[Sturla22/ayab-desktop](https://github.com/Sturla22/ayab-desktop/issues).
+Enter a title and details. **Post public issue** uses GitHub CLI (`gh auth login`).
+**Review in browser** opens a draft for you to review and submit on GitHub.
+Only the text you enter is included.
+
+Desktop checks for stable releases at startup. **Help → Check for updates**
+refreshes both feeds. You can change the fork owner in
+[`version_checker.py`](src/main/python/main/ayab/version_checker.py).
+
+* [Desktop releases](https://github.com/Sturla22/ayab-desktop/releases)
+  provide the Windows installer, macOS disk image or Linux x86-64 AppImage.
+  Download the matching file, close AYAB and install it normally.
+* [Firmware releases](https://github.com/Sturla22/ayab-firmware/releases)
+  provide `ayab_monolithic_uno.hex` for the Brother Arduino Uno R3.
+  AYAB compares the firmware version last reported by a real board in this
+  session. Without a connected board, check compatibility yourself.
+  The download is checked against the release asset's SHA-256 digest before
+  the flasher opens. Select the port and press **Flash** to proceed.
+
+Use release tags like `1.2.3` or `v1.2.3` with the asset names produced by
+the existing build workflows. A branch push alone does not publish an update.
+The offline bundles and Silver Reed flashing options remain available.
+
 ## Branching Model
 
 **Development of the latest and upcoming features happens on the 'main' branch.** For each major release, a dedicated maintenance branch is created to manage bug fixes, security patches, and backporting for that specific release. These branches follow the naming convention <version>-maint (e.g. *0.95-maint*). This approach allows us to continue forward development while ensuring stability and long-term support for previous versions.
