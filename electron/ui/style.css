@@ -1562,3 +1562,65 @@ dialog button:not(.primary):enabled:hover,
     gap: 4px;
   }
 }
+
+/* Keep the navigation in one place while the highlight moves around the workspace. */
+#tour[open] {
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  padding: 0 0 0 var(--rail);
+  border-radius: 0;
+  overflow: hidden;
+  background: transparent;
+}
+#tour::backdrop {
+  background: transparent;
+}
+#tour:has(#tourSpot[hidden]) {
+  background: #10293399;
+}
+#tourSpot {
+  position: absolute;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 3px white,
+    0 0 0 6px var(--green),
+    0 0 0 150vmax #10293399;
+}
+#tour section {
+  position: relative;
+  width: 29rem;
+  max-height: 96vh;
+  overflow: auto;
+  padding: 1.6rem;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 12px 48px #14253152;
+}
+#tour .line {
+  gap: 0.65rem;
+  color: var(--green);
+}
+#tour img {
+  width: 2rem;
+}
+#tour h2 {
+  margin-top: 1rem;
+  font-size: 1.55rem;
+}
+#tourTip {
+  font-size: 1.125rem;
+  line-height: 1.5;
+  min-height: 4lh;
+  color: var(--ink);
+  margin: 0.6rem 0 1rem;
+}
+#tourNext {
+  min-width: 6rem;
+}
+#tourSkip {
+  background: transparent;
+}

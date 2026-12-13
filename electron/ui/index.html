@@ -46,7 +46,9 @@
       <button id="feedback" title="Send feedback on GitHub">
         <i data-lucide="message-square"></i><span>Feedback</span>
       </button>
-      <button id="help" aria-label="Help and releases"><i data-lucide="circle-help"></i></button>
+      <button id="help" title="Help and guided tour" aria-label="Help and releases">
+        <i data-lucide="circle-help"></i>
+      </button>
     </header>
     <div id="layout">
       <aside>
@@ -577,6 +579,22 @@
         <button class="primary" id="choose" value="choose">Use connection</button>
       </form>
     </dialog>
+    <dialog id="tour" lang="en" aria-labelledby="tourTitle" aria-describedby="tourTip">
+      <div id="tourSpot" aria-hidden="true"></div>
+      <section>
+        <div aria-live="polite" aria-atomic="true">
+          <div class="line"><img src="icon.svg" alt="" /><strong id="tourCount"></strong></div>
+          <h2 id="tourTitle"></h2>
+          <p id="tourTip"></p>
+        </div>
+        <div class="line">
+          <button id="tourSkip"></button>
+          <div class="spacer"></div>
+          <button id="tourBack">Back</button>
+          <button class="primary" id="tourNext" autofocus></button>
+        </div>
+      </section>
+    </dialog>
     <dialog id="about">
       <form method="dialog">
         <div class="line">
@@ -584,6 +602,9 @@
           <button aria-label="Close"><i data-lucide="x"></i></button>
         </div>
       </form>
+      <button class="primary full" id="takeTour">
+        <i data-lucide="flower-2"></i>Take the tour
+      </button>
       <p>
         Open or drop an image. Each pixel is one stitch. Rows run from the bottom up. Choose a yarn
         swatch to recolor the pattern. Export PNG saves the design with its current repeats and

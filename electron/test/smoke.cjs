@@ -15,7 +15,7 @@ async function main() {
       '--disable-gpu',
       '--force-device-scale-factor=1',
     ],
-    env: { ...process.env, HOME: profile, XDG_CONFIG_HOME: profile },
+    env: { ...process.env, HOME: profile, XDG_CONFIG_HOME: profile, APPDATA: profile },
     timeout: 15000,
   })
   try {
@@ -43,6 +43,11 @@ async function main() {
           path: path.join(process.env.SHOT_DIR, name + '.png'),
         })
     }
+    await win.waitForSelector('#tour[open]')
+    await shot('welcome')
+    await win.click('#tourNext')
+    assert.ok(await win.isVisible('#tourSpot'))
+    await win.click('#tourSkip')
     if (process.env.BENCH_PREVIEW) {
       console.log(
         await win.evaluate(() => {
@@ -62,7 +67,11 @@ async function main() {
       )
       return
     }
+    await win.reload()
+    await win.waitForSelector('.step')
+    assert.ok(await win.isHidden('#tour'))
     await shot('electron')
+    await guidedTour(win, shot)
     await win.click('#review')
     await win.fill('#name0', 'Moss')
     await win.fill('#slot0', '3')
@@ -96,6 +105,7 @@ async function main() {
     await win.click('#choose')
     await win.click('#play')
     await win.waitForSelector('#setup:disabled')
+    assert.ok(await win.isDisabled('#takeTour'))
     await win.click('#play')
     await win.click('#reset')
     await win.setViewportSize({ width: 960, height: 704 })
@@ -584,4 +594,66 @@ async function traceImage(win) {
   await win.mouse.up()
   assert.ok(await win.isDisabled('#traceUndo'), 'a one-pixel handle drag adjusts the crop')
   await win.keyboard.press('Escape')
+}
+
+async function guidedTour(win, shot) {
+  const state = () =>
+    win.locator('#name, #size, #row, #pass, #action, #deviceName').allTextContents()
+  const before = await state()
+  await win.click('#help')
+  await win.click('#takeTour')
+  await win.keyboard.press('ArrowRight')
+  assert.ok(await win.isEnabled('#tourBack'))
+  await win.keyboard.press('ArrowLeft')
+  assert.ok(await win.isDisabled('#tourBack'))
+  await win.keyboard.press('Escape')
+  await win.waitForSelector('#tour', { state: 'hidden' })
+  await win.check('#largeText')
+  await win.click('#focus')
+  await win.click('#help')
+  await win.click('#takeTour')
+  const targets = [
+    '.typeSize',
+    '#traceFile',
+    '#edit',
+    '#mode',
+    '#bed',
+    '#review',
+    '#chart',
+    '#device',
+    '#forward',
+  ]
+  for (const [i, target] of targets.entries()) {
+    assert.equal(await win.innerText('#tourCount'), `Step ${i + 1} of ${targets.length}`)
+    if (target === '#mode') await shot('guided-tour')
+    if (target === '#bed') await win.setViewportSize({ width: 940, height: 665 })
+    await win.waitForFunction((selector) => {
+      const rect = (s) => document.querySelector(s).getBoundingClientRect()
+      const a = rect(selector),
+        b = rect('#tourSpot'),
+        c = rect('#tour section')
+      return (
+        a.width &&
+        a.top >= 0 &&
+        a.bottom <= innerHeight &&
+        a.left >= b.left &&
+        a.right <= b.right &&
+        a.top >= b.top &&
+        a.bottom <= b.bottom &&
+        (b.bottom < c.top || b.top > c.bottom || b.right < c.left || b.left > c.right) &&
+        c.left >= 0 &&
+        c.top >= 0 &&
+        c.right <= innerWidth &&
+        c.bottom <= innerHeight
+      )
+    }, target)
+    if (target === '#chart') await shot('tour-compact')
+    await win.click('#tourNext')
+  }
+  await win.waitForSelector('aside', { state: 'hidden' })
+  assert.ok(await win.isHidden('#tour'))
+  assert.deepEqual(await state(), before)
+  await win.click('#focus')
+  await win.uncheck('#largeText')
+  await win.setViewportSize({ width: 1390, height: 920 })
 }

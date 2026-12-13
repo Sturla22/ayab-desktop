@@ -45,6 +45,7 @@ import {
   yarnCue,
 } from './guidance'
 import { editPixels } from './stitch-editor'
+import { setupTour } from './tour'
 import { traceDialog } from './trace-dialog'
 import { draw, strip } from './fabric'
 import type { Progress } from './protocol'
@@ -556,7 +557,17 @@ function render() {
   $('memo').title = note || ''
   const locked = !!hardware || !!playing
   $<HTMLFieldSetElement>('setup').disabled = locked
-  for (const key of ['open', 'traceFile', 'demo', 'device', 'browse', 'edit', 'prefs', 'utilities'])
+  for (const key of [
+    'open',
+    'traceFile',
+    'demo',
+    'takeTour',
+    'device',
+    'browse',
+    'edit',
+    'prefs',
+    'utilities',
+  ])
     btn(key).disabled = locked
   $('transport').hidden = !!hardware
   btn('prev').disabled = index === 0 && !finished
@@ -698,7 +709,7 @@ function simulate() {
   render()
 }
 async function load(file?: File | string, traceFile = false) {
-  if (!file || hardware || playing || dialog('trace').open) return
+  if (!file || hardware || playing || dialog('trace').open || dialog('tour').open) return
   try {
     const path = typeof file === 'string' ? file : window.ayab.path(file)
     if (typeof file === 'string' || /\.(tiff?|pat|stp|cut)$/i.test(file.name)) {
@@ -713,7 +724,7 @@ async function load(file?: File | string, traceFile = false) {
       traceFile || w > bed || h > 2000 || /\.jpe?g$/i.test(file.name) || file.type === 'image/jpeg'
     const canvas = document.createElement('canvas')
     try {
-      if (hardware || playing || dialog('trace').open) return
+      if (hardware || playing || dialog('trace').open || dialog('tour').open) return
       if (w < 2) throw Error('Choose an image at least two pixels wide.')
       // Bound the working raster for large phone photos. Preserve stitch-sized images exactly.
       const scale = Math.min(1, 3072 / Math.max(w, h))
@@ -792,7 +803,7 @@ $('demo').onclick = () => {
 }
 document.ondragover = (e) => {
   e.preventDefault()
-  if (!hardware && !playing) $('drop').classList.add('dragging')
+  if (!hardware && !playing && !dialog('tour').open) $('drop').classList.add('dragging')
 }
 document.ondragleave = (e) => {
   if (!e.relatedTarget) $('drop').classList.remove('dragging')
@@ -1470,6 +1481,7 @@ async function init() {
   }).observe($('viewport'))
   if (input('autoUpdate').checked) void updates()
   const path = await window.ayab.initial()
+  setupTour(!path && !hardware && !playing)
   if (path) void load(path)
 }
 void init()

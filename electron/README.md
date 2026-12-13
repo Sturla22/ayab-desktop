@@ -6,6 +6,12 @@ An alternative desktop app for single-bed and ribber work on Brother machines us
 
 ![AYAB Electron showing the Nordic bloom sample](preview.png)
 
+## Take the guided tour
+
+Choose **Start tour** on first launch or **Help (?) → Take the tour** whenever the machine and simulation are idle. Follow the highlights with **Next** and **Back** or the right and left arrow keys. **Esc** exits at any time. The tour leaves your pattern, pass and connection unchanged.
+
+To practice afterward, check that the connection menu says **Simulation**. Press the right arrow once and watch the yarn and direction at the bottom of the window.
+
 ## Try a pattern
 
 1. Open or drop a PNG, JPEG, WebP, GIF, BMP, TIFF, PAT, STP or CUT. Keep the matching PAL file beside a CUT file. **Library** includes bundled patterns and the five most recent files. **Edit** offers rotation, reflection, stretching, repeat, inversion, flips and undo/redo. Each pixel represents one stitch. Use flat colors and two to six yarns for predictable results. The finished pattern must be 2–200 stitches wide (112 on a KH-270) and at most 2,000 rows tall. JPEGs and larger pictures open the tracing window.
