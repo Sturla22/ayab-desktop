@@ -12,6 +12,7 @@
     "start": "npm run build && electron .",
     "package": "npm run build && electron-builder --publish never",
     "smoke": "node test/smoke.cjs",
+    "test:uno": "npm run build && node test/renode/uno.cjs",
     "test:renode": "npm run build && python3 test/renode/run.py"
   },
   "build": {

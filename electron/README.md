@@ -45,6 +45,21 @@ The TypeScript planner and serial controller are independent of the UI. Tests co
 
 ## Real firmware integration
 
+Both tests exercise the production TypeScript controller with the same 11-needle KH-930 job. They discard the first reply to force the firmware to retry, check the exact bytes and solenoid output, then finish with a blank selection. No physical port is opened.
+
+### Uno R3
+
+Use the [AVR-enabled Renode fork](https://github.com/xsession/renode/tree/c32d8fcc6bc3d62c1a52fb1cf7a26e68854db639) and binutils-avr on Linux. The [workflow](../.github/workflows/electron.yml) has the headless build commands. After npm ci, point the runner at the executable and a compiled HEX file.
+
+```sh
+export RENODE_AVR=/path/to/renode-avr/renode
+npm run test:uno -- /path/to/ayab_monolithic_uno.hex
+```
+
+CI verifies and boots the [v1.0.1 release HEX](https://github.com/Sturla22/ayab-firmware/releases/tag/v1.0.1) at address zero. The firmware executes unchanged, including Arduino initialization, interrupts, timers and serial routines. Renode drives Hall voltages on A0/A1 and encoder transitions on D2/D3, sends Electron packets through USART0 and records GPIO register writes to both I²C expander addresses. This excludes the bootloader, USB bridge, physical expander electronics and machine timing.
+
+### Uno R4 WiFi
+
 On Linux, install Renode 1.15.3 and PlatformIO. Clone [the firmware fork](https://github.com/Sturla22/ayab-firmware) in a sibling directory called ayab-firmware and check out ayabAsync. CI pins the tested firmware commit in [the workflow](../.github/workflows/electron.yml). From the electron folder after npm ci, run
 
 ```sh
@@ -55,4 +70,4 @@ npm run test:renode -- ../../ayab-firmware/.pio/build/uno_r4_wifi/firmware.elf
 
 Set RENODE to the executable path if needed. The runner loads the unmodified ELF into Renode's RA4M1 model. It initializes RAM and calls Arduino setup and loop directly. Symbol hooks route UART, clock, pin and I²C calls to the test fixture. PacketSerial, the API, encoder handling, knitter state machine and solenoid mapping run from the firmware. The test excludes board startup, USB hardware, physical timing and the AVR Uno R3.
 
-The Node driver takes two local TCP ports. The first carries SLIP packets. The second accepts carriage stimuli as single bytes (4 for left alignment, 0 to advance time past a retry, 36 for a traverse) and returns low-bank output writes. This separates the Electron checks from the R4 hardware fixture. The test deliberately drops the first line reply, checks the retry and alternating outputs, and verifies the final blank and acknowledgement.
+The Node driver takes two local TCP ports. The first carries SLIP packets. The second accepts carriage stimuli as single bytes (4 for left alignment, 0 to advance time past a retry, 36 for a traverse) and returns low-bank output writes.

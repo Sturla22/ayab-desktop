@@ -46,7 +46,7 @@ jobs:
             electron/release/0.2.0/*.exe
             electron/release/0.2.0/*.zip
 
-  firmware:
+  uno-r4:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -79,3 +79,44 @@ jobs:
           export ARM_PREFIX="$HOME/.platformio/packages/toolchain-gccarmnoneeabi/bin/arm-none-eabi-"
           npm ci
           npm run test:renode -- ../firmware/.pio/build/uno_r4_wifi/firmware.elf
+
+  uno-r3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/checkout@v4
+        with:
+          repository: xsession/renode
+          ref: c32d8fcc6bc3d62c1a52fb1cf7a26e68854db639
+          path: renode-avr
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: renode/renode-resources
+          ref: 9d7824771f3db67663950cae06f5bb7f89fbf33b
+          path: renode-avr/lib/resources
+          persist-credentials: false
+      - name: Build headless AVR runtime
+        working-directory: renode-avr
+        run: |
+          git submodule update --init --recursive --depth 1 src/Infrastructure lib
+          ./build.sh --skip-fetch --no-gui --external-lib-arch avr
+          dotnet build src/Renode/Renode.csproj -c Release -p:GUI_DISABLED=true -p:CommitString=gitc32d8fcc6 -m:1 -p:UseSharedCompilation=false
+      - name: Run the released Uno R3 image
+        working-directory: electron
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y binutils-avr
+          curl --fail --location --retry 3 https://github.com/Sturla22/ayab-firmware/releases/download/v1.0.1/ayab_monolithic_uno.hex -o uno.hex
+          echo '7f25e45c23f642c040b4a9350617e295bfc8a27869d24798d2ee12cd8a760ae6  uno.hex' | sha256sum -c -
+          npm ci
+          RENODE_AVR="$PWD/../renode-avr/renode" npm run test:uno -- uno.hex

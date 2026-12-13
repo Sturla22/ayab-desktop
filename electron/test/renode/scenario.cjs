@@ -1,0 +1,46 @@
+const assert = require('node:assert/strict')
+const { Controller, Decoder } = require('../../dist/protocol')
+const { plan } = require('../../dist/pattern')
+
+// The same KH-930 job and packet checks run on both MCU families.
+// Drop the first response so only the firmware's own retry can continue the job.
+module.exports = function scenario(send, onDrop) {
+  const job = plan(
+    { rows: [[0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0]], colors: ['#000000', '#ffffff'] },
+    { machine: 1, copies: 1, offset: -95, mirror: false, start: 1, mode: 'single' },
+  )
+  const decoder = new Decoder()
+  let lost
+  const requests = []
+  const controller = new Controller(job, (raw) => {
+    decoder.read(raw, (p) => {
+      if (p[0] === 0x42) {
+        requests.push(p[1])
+        const bits = Array(25).fill(0)
+        if (p[1] === 0) {
+          bits[0] = 0x55
+          bits[1] = 0x05
+          assert.equal(p[3], 0)
+          if (!lost) {
+            lost = raw
+            onDrop()
+            return
+          }
+          assert.deepEqual(raw, lost)
+        } else assert.equal(p[3], 1)
+        assert.deepEqual(p.slice(4, -1), bits)
+      }
+      send(raw)
+    })
+  })
+  function verify() {
+    assert.deepEqual(requests, [0, 0, 1])
+    assert.equal(controller.phase, 'last')
+    console.log(
+      'API 6 firmware',
+      controller.version,
+      'passed retry, alternating needle selection and final blank',
+    )
+  }
+  return { controller, verify }
+}
