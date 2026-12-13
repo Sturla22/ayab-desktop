@@ -915,3 +915,106 @@ dialog button:not(.primary):enabled:hover,
 #context {
   color: var(--muted);
 }
+
+#review,
+#recover,
+#firstSwatch {
+  color: var(--green);
+  background: var(--soft);
+  font-size: 13px;
+  height: 30px;
+}
+#guide,
+#restart,
+#diagnostics,
+#report {
+  max-height: 92vh;
+  overflow: auto;
+}
+.guidegrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+#yarnSetup label {
+  display: grid;
+  grid-template-columns: 32px 16px 1fr 70px;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+#yarnSetup input {
+  margin: 0;
+  min-width: 0;
+}
+#yarnSetup .ball {
+  height: 28px;
+  width: 28px;
+}
+#order,
+#restartPreview,
+#guideTest,
+#estimate {
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--green);
+}
+#memo {
+  font-weight: 650;
+  color: var(--green);
+}
+#readout {
+  min-width: 0;
+}
+#readout > * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#message,
+#interrupted,
+#restartPreview {
+  white-space: pre-line;
+}
+#reportData {
+  min-height: 0;
+}
+#firstSwatch {
+  margin: 10px 0;
+}
+
+@media (max-width: 1120px) {
+  #review {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  #setup .line {
+    gap: 4px;
+  }
+  .passes .legend {
+    display: none;
+  }
+}
+
+@media (max-height: 820px) {
+  #diagnostics {
+    width: 520px;
+    padding: 16px 22px;
+  }
+  #diagnostics p,
+  #diagnostics pre {
+    margin: 6px 0;
+  }
+  #diagnostics pre {
+    max-height: 94px;
+  }
+  #diagnostics .actions,
+  #diagnostics #coils,
+  #diagnostics .full {
+    margin-top: 8px;
+  }
+  #diagnostics .actions:first-child {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

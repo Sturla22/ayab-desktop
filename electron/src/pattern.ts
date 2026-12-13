@@ -4,6 +4,7 @@ export type Mode = 'slip' | 'single' | 'classic' | 'circular' | 'middle' | 'plut
 export type Settings = {
   machine: number
   start: number
+  end?: number
   copies: number
   mirror: boolean
   offset: number
@@ -12,6 +13,9 @@ export type Settings = {
   silent?: boolean
   continuous?: boolean
   range?: [number, number]
+  // Absolute design pass to select first on a fresh controller connection.
+  resume?: number
+  selectionDirection?: number
   align?: 'left' | 'center' | 'right'
 }
 export type Pass = { row: number; yarn: number; ordinal: number; count: number; blank: boolean }
@@ -94,8 +98,18 @@ export function plan(pattern: Pattern, settings: Settings) {
     }
     return row
   })
-  const passes = start === 1 ? cycle : cycle.slice(cycle.findIndex((p) => p.row === start))
+  const end = settings.end ?? height
+  if (!Number.isInteger(end) || end < start || end > height || (end < height && settings.repeat))
+    throw Error('Choose a valid final design row or turn off repeat.')
+  const passes =
+    start === 1 && end === height ? cycle : cycle.filter((p) => p.row >= start && p.row <= end)
+  const resume = settings.resume ?? 0
+  if (!Number.isSafeInteger(resume) || resume < 0 || (!settings.repeat && resume >= passes.length))
+    throw Error('Choose a pass in this pattern.')
   return {
+    resume,
+    end,
+    selectionDirection: settings.selectionDirection,
     rows,
     passes,
     cycle,
@@ -128,10 +142,10 @@ export function passAt(job: Job, index: number): Pass | undefined {
 export function mask(job: Job, index: number) {
   const bits = Array<number>(job.bed / 8).fill(0)
   const pass = passAt(job, index)
-  if (pass)
+  if (pass && !pass.blank)
     for (let x = 0; x < job.bed; x++) {
       const y = job.rows[pass.row - 1][x - job.first]
-      if (y === undefined ? job.ribber && pass.yarn === 0 : !pass.blank && y === pass.yarn)
+      if (y === undefined ? job.ribber && pass.yarn === 0 : y === pass.yarn)
         bits[x >> 3] |= 1 << (x % 8)
     }
   return bits

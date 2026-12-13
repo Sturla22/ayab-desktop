@@ -2,7 +2,7 @@
 
 The fork publishes a Windows x64 portable executable and a Linux x86-64 AppImage. Both run alongside Qt Desktop.
 
-An alternative desktop app for single-bed and ribber work on Brother machines using AYAB API 6. This is a preview. Start in **Simulation**. The controller has been exercised with virtual ports and compiled firmware in Renode. Physical knitting and firmware installation still need hardware testing.
+An alternative desktop app for single-bed and ribber work on Brother machines using AYAB API 6. This is a preview. Start in **Simulation**. The controller has been exercised with virtual ports, compiled firmware in Renode and a physical bare Uno R3 running API 6. The Linux Uno installer and diagnostic commands were tested over USB. Physical knitting still needs testing.
 
 ![AYAB Electron showing the Nordic bloom sample](preview.png)
 
@@ -16,6 +16,15 @@ An alternative desktop app for single-bed and ribber work on Brother machines us
 5. For double-bed work, select **Classic**, **Middle-Colors-Twice**, **Heart of Pluto** or **Circular**. The chart marks empty returns and the working range. Use the sliders beside **Needle bed** to align, crop or include background needles and enable continuous repeats. Start row applies to the first repeat only. Hover over a chart stitch for its needle number.
 
 Image reduction can give different palette choices from Qt, especially on photographs and anti-aliased edges. Check the pass chart before knitting. Preferences include chart aspect ratio, minimum stitch width, sound, hardware reporting and language. Existing translations come from Qt. New and untranslated text appears in English.
+
+## Before knitting
+
+- Paste a bitmap, open a file or choose **Library → Try a first swatch**. **Plan yarns** shows yarn order, passes, changes and color reduction. Name yarns and optionally assign feeder labels. Spoken prompts use an installed local English voice with a tone fallback. Quiet mode mutes both. Row notes start with a design row number and a space, one note per line.
+- Single-bed float warnings mark gaps of six or more stitches between two uses of a yarn. The red chart bars exclude edge carries. Estimate one full chart from a swatch measured in stitches and **design rows** per 10 cm. The size estimate includes working ribber flanks.
+- Use **Needle bed → Stop after design row** for shaping. Finish the section, adjust the working needles, set the next start row and reconnect. API 6 uses a fixed range per connection. Continuous repeat disables the stopping row.
+- **Go to pass** selects an absolute pass in the current job. After a disconnect, **Recover** shows the interrupted knitting pass and following selection separately. Confirm what was actually knitted. Reselect the next pass from the indicated side. The wire counter restarts at zero while the yarn, mask and repeat rotation continue from the chosen pass. A wrong-side calibration stops before requesting knitting.
+- Recovery and notes are in memory for the loaded job. Changing the pattern or placement resets recovery. Image edits clear row notes and yarn assignments. Exported PNGs contain the chart only.
+- The feedback window previews optional machine details. They are unchecked by default. The app does not attach artwork or the port address.
 
 ## Using a controller
 
@@ -45,7 +54,9 @@ The TypeScript planner and serial controller are independent of the UI. Tests co
 
 ## Real firmware integration
 
-Both tests exercise the production TypeScript controller with the same 11-needle KH-930 job. They discard the first reply to force the firmware to retry, check the exact bytes and solenoid output, then finish with a blank selection. No physical port is opened.
+See [USB, two-board fixture and physical swatch tests](test/fixture/README.md) for the opt-in physical suites.
+
+Both Renode tests exercise the production TypeScript controller with the same 11-needle KH-930 job. They discard the first reply to force the firmware to retry, check the exact bytes and solenoid output, then finish with a blank selection. No physical port is opened.
 
 ### Uno R3
 
@@ -55,6 +66,8 @@ Use the [AVR-enabled Renode fork](https://github.com/xsession/renode/tree/c32d8f
 export RENODE_AVR=/path/to/renode-avr/renode
 npm run test:uno -- /path/to/ayab_monolithic_uno.hex
 ```
+
+The R3 runner also checks the 68-pass multicolor and six-pass ribber traces against active-low expander outputs at two speeds. For the patched firmware, add `--candidate` after the HEX path to enable the one-step reversal and quit/reinitialization regressions. The released v1.0.1 is the straight-traverse baseline and is known to fail the reversal case.
 
 CI verifies and boots the [v1.0.1 release HEX](https://github.com/Sturla22/ayab-firmware/releases/tag/v1.0.1) at address zero. The firmware executes unchanged, including Arduino initialization, interrupts, timers and serial routines. Renode drives Hall voltages on A0/A1 and encoder transitions on D2/D3, sends Electron packets through USART0 and records GPIO register writes to both I²C expander addresses. This excludes the bootloader, USB bridge, physical expander electronics and machine timing.
 
@@ -70,4 +83,4 @@ npm run test:renode -- ../../ayab-firmware/.pio/build/uno_r4_wifi/firmware.elf
 
 Set RENODE to the executable path if needed. The runner loads the unmodified ELF into Renode's RA4M1 model. It initializes RAM and calls Arduino setup and loop directly. Symbol hooks route UART, clock, pin and I²C calls to the test fixture. PacketSerial, the API, encoder handling, knitter state machine and solenoid mapping run from the firmware. The test excludes board startup, USB hardware, physical timing and the AVR Uno R3.
 
-The Node driver takes two local TCP ports. The first carries SLIP packets. The second accepts carriage stimuli as single bytes (4 for left alignment, 0 to advance time past a retry, 36 for a traverse) and returns low-bank output writes.
+The Node driver takes two local TCP ports. The first carries SLIP packets. The second accepts carriage stimuli as single bytes (4 for left alignment, 0 to advance time past a retry, 18, 0x81, 1 and 21 for a traverse with a brief reversal) and returns low-bank output writes.

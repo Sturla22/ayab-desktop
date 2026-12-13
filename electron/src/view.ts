@@ -32,6 +32,15 @@ import {
   Usb,
 } from 'lucide'
 import { garden, passAt, Mode, indexPixels, needle, plan, Job, Pattern, Settings } from './pattern'
+import {
+  changeOrder,
+  floats,
+  location,
+  reductions,
+  selectionSide,
+  sizeEstimate,
+  yarnCue,
+} from './guidance'
 import { draw, strip } from './fabric'
 import type { Progress } from './protocol'
 
@@ -73,7 +82,7 @@ let pixels = garden(),
   pattern: Pattern,
   job: Job,
   settings: Settings
-let range: Settings['range']
+let range: Settings['range'], endRow: number | undefined
 let align: Settings['align'] = 'center'
 let slipLimit = 4,
   fabric = true,
@@ -101,9 +110,248 @@ function value(id: string, min: number, max: number) {
   el.value = String(v)
   return v
 }
+let names: string[] = [],
+  slots: string[] = []
+let notes = new Map<number, string>()
+let spans: ReturnType<typeof floats> = []
+let firstDirection = 0,
+  sessionStart = 0
+let interrupted = ''
+let lastVersion = '',
+  versionPort = ''
+function yarnName(y: number) {
+  return (
+    'yarn ' +
+    (y + 1) +
+    (names[y] ? ' · ' + names[y] : '') +
+    (slots[y] ? ' · feeder ' + slots[y] : '')
+  )
+}
+function orderText(sequence: number[]) {
+  if (job.mode === 'single') return 'Load both yarns together.'
+  return (
+    'Yarn order · ' +
+    sequence
+      .slice(0, 12)
+      .map((i) => i + 1)
+      .join(' → ') +
+    (sequence.length > 12 ? ' …' : '')
+  )
+}
+function gauge() {
+  const size = sizeEstimate(job, input('gaugeX').valueAsNumber, input('gaugeY').valueAsNumber)
+  text('estimate', size ? 'One full chart · ' + size : 'Enter your gauge for a size estimate.')
+}
+for (const id of ['gaugeX', 'gaugeY']) $(id).oninput = gauge
+$('review').onclick = () => {
+  const sequence = changeOrder(job)
+  text(
+    'totals',
+    job.end -
+      settings.start +
+      1 +
+      ' design rows · ' +
+      job.passes.length +
+      ' passes · ' +
+      Math.max(0, sequence.length - 1) +
+      ' yarn changes' +
+      (job.repeat ? ' before repeating' : ''),
+  )
+  text('order', orderText(sequence))
+  $('yarnSetup').replaceChildren()
+  job.colors.forEach((color, i) => {
+    const label = document.createElement('label')
+    label.append(ball(color), String(i + 1))
+    for (const [key, placeholder, v] of [
+      ['name', 'Yarn name', names[i]],
+      ['slot', 'Feeder', slots[i]],
+    ]) {
+      const el = document.createElement('input')
+      el.id = key + i
+      el.type = 'text'
+      el.placeholder = placeholder
+      el.ariaLabel = 'Yarn ' + (i + 1) + ' ' + placeholder
+      el.maxLength = key === 'name' ? 24 : 5
+      el.value = v || ''
+      label.append(el)
+    }
+    $('yarnSetup').append(label)
+  })
+  const stats = reductions(pixels, source.colors, source.rows)
+  text(
+    'conversion',
+    stats.original +
+      ' source colors → ' +
+      job.colors.length +
+      ' yarns. ' +
+      stats.changed.toLocaleString() +
+      ' pixels changed by color reduction.',
+  )
+  input('showFloats').disabled = job.ribber || !spans.length
+  const longest = spans.reduce((a, b) => (a.length > b.length ? a : b), spans[0])
+  text(
+    'floats',
+    job.ribber
+      ? 'Float analysis is for single-bed work.'
+      : longest
+        ? spans.length +
+          ' long floats. Longest spans ' +
+          longest.length +
+          ' stitches on row ' +
+          longest.row +
+          ', yarn ' +
+          (longest.yarn + 1) +
+          '.'
+        : 'No internal floats of six or more stitches.',
+  )
+  input('notes').value = Array.from(notes, ([r, s]) => r + ' ' + s).join('\n')
+  gauge()
+  input('speak').defaultChecked = input('speak').checked
+  input('showFloats').defaultChecked = input('showFloats').checked
+  dialog('guide').returnValue = ''
+  dialog('guide').showModal()
+}
+dialog('guide').onclose = () => {
+  if (dialog('guide').returnValue !== 'apply') {
+    for (const key of ['showFloats', 'speak']) input(key).checked = input(key).defaultChecked
+  }
+}
+$('guideDone').onclick = () => {
+  const next = new Map<number, string>()
+  for (const line of input('notes').value.split('\n')) {
+    if (!line.trim()) continue
+    const match = line.trim().match(/^(\d+)\s+(.+)$/)
+    if (!match || +match[1] < 1 || +match[1] > job.height || next.has(+match[1]))
+      return void ask(
+        'Check row notes',
+        'Use one line per design row, starting with a unique row number from 1 to ' +
+          job.height +
+          '.',
+      )
+    next.set(+match[1], match[2])
+  }
+  notes = next
+  names = job.colors.map((_, i) => input('name' + i).value.trim())
+  slots = job.colors.map((_, i) => input('slot' + i).value.trim())
+  if (input('showFloats').checked && !input('showFloats').disabled) fabric = false
+  savePreferences()
+  dialog('guide').close('apply')
+  preview()
+  render()
+}
+$('firstSwatch').onclick = () => {
+  dialog('library').close()
+  input('mode').value = 'single'
+  input('repeat').checked = false
+  align = 'center'
+  pixels = Array.from({ length: 12 }, (_, y) =>
+    Array.from({ length: 16 }, (_, x) => (((x >> 1) + (y >> 1)) % 2 ? 0xe96748 : 0x174053)),
+  )
+  title = 'First swatch'
+  defaults()
+}
+document.addEventListener('paste', (e) => {
+  if (document.querySelector('dialog[open]') || hardware || playing) return
+  const file = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith('image/'))
+  if (file) {
+    e.preventDefault()
+    void load(file)
+  }
+})
+function nextPassInstructions(i: number) {
+  const p = passAt(job, i)!
+  const details =
+    job.mode === 'single'
+      ? ''
+      : [names[p.yarn], slots[p.yarn] ? 'feeder ' + slots[p.yarn] : ''].filter(Boolean).join(' · ')
+  return [
+    'Knit next · ' + location(job, i),
+    details,
+    notes.get(p.row),
+    firstDirection ? 'Start selection at the ' + selectionSide(firstDirection, i) + '.' : '',
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+function restartPreview() {
+  const i = input('restartIndex').valueAsNumber - 1
+  btn('setPass').disabled =
+    !Number.isSafeInteger(i) || i < 0 || (!job.repeat && i >= job.passes.length)
+  if (btn('setPass').disabled) {
+    text('restartPreview', 'Choose a valid pass in this job.')
+    return -1
+  }
+  text(
+    'restartPreview',
+    (i ? 'Last completed · ' + location(job, i - 1) + '\n' : '') + nextPassInstructions(i),
+  )
+  return i
+}
+$('recover').onclick = () => {
+  stopPlaying()
+  input('restartIndex').value = String(index + 1)
+  text(
+    'interrupted',
+    interrupted ||
+      'Choose the pass to knit after the last completed pass. Check the needles before restarting.',
+  )
+  restartPreview()
+  dialog('restart').showModal()
+}
+$('restartIndex').oninput = restartPreview
+$('setPass').onclick = () => {
+  jump(restartPreview())
+  dialog('restart').close()
+}
+function checkpoint() {
+  if (hardware && hardware.line >= 0) {
+    interrupted =
+      'At stop · ' +
+      location(job, index) +
+      '\n' +
+      (hardware.line === 0
+        ? 'First selection only.'
+        : 'Next selection · ' + location(job, index + 1)) +
+      '\nCheck the last completed pass on the machine before reconnecting.'
+  }
+  hardware = undefined
+  jump(index)
+}
+function alertPass(first = false) {
+  if (input('quiet').checked) return
+  const p = passAt(job, index)!
+  const message = [
+    yarnCue(job, index, first)
+      ? job.mode === 'single'
+        ? 'Load both yarns'
+        : yarnName(p.yarn)
+      : '',
+    p.ordinal === 1 ? notes.get(p.row) : '',
+  ]
+    .filter(Boolean)
+    .join('. ')
+  if (!message) return
+  if (input('speak').checked && window.speechSynthesis) {
+    const voice = speechSynthesis.getVoices().find((v) => v.localService && v.lang.startsWith('en'))
+    if (voice) {
+      const speech = new SpeechSynthesisUtterance(message)
+      speech.voice = voice
+      speech.onerror = (ev) => {
+        if (!['canceled', 'interrupted'].includes(ev.error)) cue()
+      }
+      speechSynthesis.cancel()
+      speechSynthesis.speak(speech)
+      return
+    }
+  }
+  cue()
+}
+
 function resetPattern() {
   if (hardware) return
   if (['single', 'circular'].includes(input('mode').value)) input('limit').value = '2'
+  names = []
+  slots = []
   source = indexPixels(pixels, value('limit', 2, 6))
   if (input('mode').value !== 'slip') {
     const counts = source.colors.map(() => 0)
@@ -127,7 +375,7 @@ function resetPattern() {
   pattern = { ...source, colors: [...source.colors] }
   rebuild()
 }
-function rebuild() {
+function rebuild(preserve = false) {
   stopPlaying()
   const machine = Number(input('machine').value),
     bed = machine === 2 ? 112 : 200
@@ -137,10 +385,13 @@ function rebuild() {
   const offset = value('offset', Math.min(0, space) - base, Math.max(0, space) - base)
   const mode = input('mode').value as Mode
   input('limit').disabled = mode === 'single' || mode === 'circular'
+  const start = value('start', 1, pixels.length)
+  if (endRow && (endRow < start || endRow >= pixels.length)) endRow = undefined
   settings = {
     machine,
     copies,
-    start: value('start', 1, pixels.length),
+    start,
+    end: endRow,
     mirror: input('mirror').checked,
     offset,
     mode,
@@ -151,11 +402,16 @@ function rebuild() {
     continuous: input('continuous').checked,
   }
   job = plan(pattern, settings)
+  spans = floats(job, 6)
+  if (!preserve) {
+    interrupted = ''
+    firstDirection = sessionStart = 0
+    index = 0
+    finished = false
+  }
   savePreferences()
-  $('rangeSetup').ariaPressed = String(!!range || !!job.repeat || align !== 'center')
+  $('rangeSetup').ariaPressed = String(!!range || !!endRow || !!job.repeat || align !== 'center')
   $('steps').style.minWidth = 200 + (job.right - job.left + 1) * value('stitch', 1, 32) + 'px'
-  index = 0
-  finished = false
   const { width, height } = job
   text('name', title)
   text('size', width + ' stitches × ' + height + ' rows')
@@ -163,7 +419,8 @@ function rebuild() {
     'passCount',
     (job.repeat ? '∞ · ' : '') +
       job.passes.length.toLocaleString() +
-      (job.passes.length === 1 ? ' pass' : ' passes'),
+      (job.passes.length === 1 ? ' pass' : ' passes') +
+      (endRow ? ' · through row ' + endRow : ''),
   )
   text('unselected', mode === 'single' ? 'Yarn 2' : 'Slip')
   text('left', 'L' + bed / 2)
@@ -216,7 +473,21 @@ function preview() {
   if (w <= 0 || h <= 0) return
   const aspect = Number(input('aspect').value)
   const scale = Math.min(w / job.width, h / job.height / (fabric ? 0.76 : aspect), 60) * zoom
-  draw($('knit'), job, fabric, scale, aspect)
+  const canvas = $<HTMLCanvasElement>('knit')
+  draw(canvas, job, fabric, scale, aspect)
+  if (!fabric && input('showFloats').checked) {
+    const ctx = canvas.getContext('2d')!
+    const dx = canvas.width / job.width,
+      dy = canvas.height / job.height
+    ctx.fillStyle = '#ef3f36'
+    for (const span of spans)
+      ctx.fillRect(
+        span.start * dx,
+        (job.height - span.row + 0.7) * dy,
+        span.length * dx,
+        Math.max(1, dy * 0.25),
+      )
+  }
   text('fit', Math.round(zoom * 100) + '%')
   btn('minus').disabled = zoom <= 0.5
   btn('plus').disabled = zoom >= 4
@@ -244,7 +515,13 @@ function render() {
   const phase = hardware?.phase
   const preparing = hardware && hardware.line < 1 ? hardware : undefined
   // The carriage selects on its way out and knits that selection on the return.
-  const direction = (i: number) => (hardware ? hardware.direction === -1 : true) === (i % 2 === 0)
+  const direction = (i: number) => selectionSide(firstDirection || -1, i) === 'right'
+  btn('recover').disabled = !!hardware || !!playing
+  text('recover', interrupted ? 'Recover' : 'Go to pass')
+  const note = notes.get(pass.row)
+  $('memo').hidden = !note || finished
+  text('memo', note || '')
+  $('memo').title = note || ''
   const locked = !!hardware || !!playing
   $<HTMLFieldSetElement>('setup').disabled = locked
   for (const key of ['open', 'demo', 'device', 'browse', 'edit', 'prefs', 'utilities'])
@@ -256,16 +533,16 @@ function render() {
   text('pass', 'Pass ' + pass.ordinal + ' of ' + pass.count)
   const action =
     job.mode === 'single'
-      ? index
+      ? index && !preparing
         ? 'Keep both yarns'
         : 'Load both yarns'
       : (preparing ? 'Prepare' : !prev ? 'Load' : prev.yarn === pass.yarn ? 'Keep' : 'Change to') +
-        ' yarn ' +
-        (pass.yarn + 1)
+        ' ' +
+        yarnName(pass.yarn)
   const prompt =
     (pass.blank ? 'Ribber return' : 'Knit') +
     (direction(index) ? ' left to right' : ' right to left')
-  const notes: Record<string, string> = {
+  const phases: Record<string, string> = {
     info: 'Waiting for controller…',
     init: 'Initializing machine…',
     calibrate: 'Move past the turn mark to initialize',
@@ -273,7 +550,17 @@ function render() {
     select: 'Waiting for the first selection…',
     opening: 'Opening connection…',
   }
-  text('action', finished ? 'Pattern complete' : phase && notes[phase] ? notes[phase] : action)
+  $('action').title = action
+  text(
+    'action',
+    finished
+      ? endRow
+        ? 'Section complete'
+        : 'Pattern complete'
+      : phase && phases[phase]
+        ? phases[phase]
+        : action,
+  )
   const next =
     later && job.mode !== 'single'
       ? later.yarn === pass.yarn
@@ -283,7 +570,9 @@ function render() {
   text(
     'next',
     finished
-      ? 'All passes complete'
+      ? endRow
+        ? 'Set the next width and start on row ' + (endRow + 1)
+        : 'All passes complete'
       : preparing
         ? preparing.line === 0
           ? preparing.direction === 1
@@ -361,11 +650,15 @@ function simulate() {
       index = 0
       finished = false
     }
+    alertPass(true)
     playing = window.setInterval(() => {
       if (!job.repeat && index === job.passes.length - 1) {
         finished = true
         stopPlaying()
-      } else index++
+      } else {
+        index++
+        alertPass()
+      }
       render()
     }, 1100)
   }
@@ -420,6 +713,8 @@ async function load(file?: File | string) {
 function defaults() {
   for (const k of ['start', 'copies']) input(k).value = '1'
   input('offset').value = '0'
+  endRow = undefined
+  notes.clear()
   original = pixels
   past.length = future.length = 0
   range = undefined
@@ -486,7 +781,7 @@ $('mode').onchange = () => {
   input('limit').value = String(slipLimit)
   resetPattern()
 }
-for (const k of ['start', 'mirror', 'copies', 'offset']) $(k).onchange = rebuild
+for (const k of ['start', 'mirror', 'copies', 'offset']) $(k).onchange = () => rebuild()
 $('revert').onclick = () => {
   pattern.colors = [...source.colors]
   job.colors = pattern.colors
@@ -572,7 +867,7 @@ $('choose').onclick = () => {
   }
   port = url || ports.value
   text('deviceName', port || 'Simulation')
-  jump(0)
+  if (finished) jump(0)
   render()
 }
 function failure(message: string) {
@@ -581,14 +876,26 @@ function failure(message: string) {
     void ask('Test stopped', message)
     return
   }
-  hardware = undefined
-  jump(0)
-  void ask('Knitting stopped', message)
+  checkpoint()
+  void ask(
+    'Knitting stopped',
+    message + (interrupted ? ' Use Recover to confirm your next pass.' : ''),
+  )
 }
 window.ayab.failure(failure)
 window.ayab.progress((progress) => {
+  if (progress.version) {
+    lastVersion = progress.version
+    versionPort = port
+  }
   if (dialog('diagnostics').open) {
-    text('state', progress.phase + ' · ' + progress.version + ' ' + progress.sensors)
+    text(
+      'state',
+      progress.phase === 'test'
+        ? 'Connected · API 6 · Firmware ' + progress.version
+        : progress.phase + ' · ' + progress.version,
+    )
+    if (progress.phase === 'test') text('guideTest', diagnosticHint(progress.result || ''))
     $<HTMLFieldSetElement>('commands').disabled = progress.phase !== 'test'
     if (progress.result) {
       text('log', progress.result)
@@ -602,46 +909,61 @@ window.ayab.progress((progress) => {
     text('sensors', progress.sensors || '')
     return
   }
-  if (progress.line !== hardware.line && progress.line > 0) cue()
+  const advance = progress.line !== hardware.line && progress.line > 0
   hardware = progress
-  index = Math.max(0, progress.line - 1)
+  if (progress.direction) firstDirection = progress.direction * (sessionStart % 2 ? -1 : 1)
+  index = sessionStart + Math.max(0, progress.line - 1)
+  if (advance) alertPass(progress.line === 1)
   render()
 })
 $('play').onclick = async () => {
   if (!port) return simulate()
   if (hardware) {
-    const done = hardware.phase === 'last'
+    const atEnd = hardware.phase === 'last'
+    const done =
+      atEnd &&
+      (await ask(
+        'Last pass complete?',
+        'Confirm only after knitting the final pass. Cancel to keep the recovery position.',
+        'Finish',
+      ))
     if (
+      !done &&
       !(await ask(
-        done ? 'Last pass complete?' : 'Disconnect the machine?',
-        done
-          ? 'Confirm that you have knitted the final pass.'
-          : 'Stop the carriage before disconnecting.',
-        done ? 'Finish' : 'Disconnect',
+        'Pause and disconnect?',
+        'Stop the carriage. The current pass will be saved for recovery.',
+        'Disconnect',
       ))
     )
       return
     await window.ayab.stop()
-    hardware = undefined
-    jump(done ? job.passes.length : 0)
+    if (done) {
+      hardware = undefined
+      interrupted = ''
+      firstDirection = 0
+      jump(job.passes.length)
+    } else checkpoint()
   } else {
-    if (
-      !(await ask(
-        port.startsWith('ws') ? 'Start a Wi-Fi job?' : 'Start a USB job?',
-        port +
-          ' · ' +
-          $('needles').textContent +
-          '. Check the machine, carriage and needles. This preview has not been tested on hardware.',
-        'Connect',
-      ))
-    )
+    const start = finished ? 0 : index
+    const selectionDirection = firstDirection * (start % 2 ? -1 : 1)
+    const instructions = [
+      port + ' · ' + $('needles').textContent,
+      start
+        ? 'Confirm last completed · ' + location(job, start - 1)
+        : 'Begin with a selection pass.',
+      nextPassInstructions(start),
+      'Check carriage, settings and needles before moving.',
+    ]
+      .filter(Boolean)
+      .join('\n')
+    if (!(await ask(start ? 'Resume from this pass?' : 'Start knitting?', instructions, 'Connect')))
       return
-    index = 0
+    index = sessionStart = start
     finished = false
     hardware = { phase: 'opening', line: -1, direction: 0, version: '' }
     render()
     try {
-      await window.ayab.start(port, pattern, settings)
+      await window.ayab.start(port, pattern, { ...settings, resume: start, selectionDirection })
     } catch (err) {
       failure(String(err))
     }
@@ -673,6 +995,7 @@ const prefKeys = [
   'stitch',
   'silent',
   'quiet',
+  'speak',
   'continuous',
   'autoUpdate',
   'language',
@@ -686,7 +1009,7 @@ function savePreferences() {
 $('prefs').onclick = () => dialog('preferences').showModal()
 dialog('preferences').onclose = () => {
   translate()
-  rebuild()
+  rebuild(true)
 }
 $('rangeSetup').onclick = () => {
   const bed = job.bed
@@ -700,16 +1023,27 @@ $('rangeSetup').onclick = () => {
   input('manual').checked = !!range
   input('align').value = align!
   input('repeat').checked = !!job.repeat
+  input('endRow').value = endRow ? String(endRow) : ''
+  input('endRow').min = String(settings.start)
+  input('endRow').max = String(job.height)
+  input('endRow').disabled = !!job.repeat
   dialog('placement').showModal()
 }
 $('manual').onchange = () => {
   select('from').disabled = select('to').disabled = !input('manual').checked
 }
+$('repeat').onchange = () => (input('endRow').disabled = input('repeat').checked)
 $('place').onclick = () => {
   const l = select('from').selectedIndex,
     r = select('to').selectedIndex
   if (input('manual').checked && l >= r)
     return void ask('Needle bed', 'Choose at least two needles, from left to right.')
+  if (!input('repeat').checked && !input('endRow').validity.valid)
+    return void ask(
+      'Check the final row',
+      'Choose a whole row between the start row and the top of the chart.',
+    )
+  endRow = input('repeat').checked ? undefined : input('endRow').valueAsNumber || undefined
   range = input('manual').checked ? [l, r] : undefined
   align = input('align').value as Settings['align']
   input('offset').value = '0'
@@ -735,6 +1069,8 @@ $('edit').onclick = () => {
 }
 function apply(next: number[][]) {
   pixels = next
+  endRow = undefined
+  notes.clear()
   resetPattern()
   dimensions()
 }
@@ -860,6 +1196,18 @@ $('scan').onclick = async () => {
   }
 }
 $('feedback').onclick = () => {
+  input('share').checked = false
+  text(
+    'reportData',
+    [
+      select('machine').selectedOptions[0].text,
+      select('mode').selectedOptions[0].text,
+      $('needles').textContent,
+      port ? (port.startsWith('ws') ? 'Wi-Fi' : 'USB') : 'Simulation',
+      port && versionPort === port ? 'API 6 · FW ' + lastVersion : 'FW unknown',
+      location(job, index),
+    ].join(' · '),
+  )
   text('context', 'Includes app version and operating system. No files or images are attached.')
   dialog('report').showModal()
 }
@@ -869,7 +1217,10 @@ $('submit').onclick = async () => {
   if (!title || !body) return void ask('Feedback', 'Add a summary and details first.')
   btn('submit').disabled = true
   try {
-    const result = await window.ayab.feedback(title, body)
+    const result = await window.ayab.feedback(
+      title,
+      body + (input('share').checked ? '\n\n' + $('reportData').textContent : ''),
+    )
     dialog('report').close()
     if (result.startsWith('Issue created')) input('summary').value = input('details').value = ''
     void ask('Feedback', result)
@@ -907,7 +1258,15 @@ async function updates() {
   }
 }
 $('utilities').onclick = () => {
-  text('chosen', port || 'Select a controller to run tests or flash firmware.')
+  text(
+    'chosen',
+    (port
+      ? port +
+        (versionPort === port
+          ? ' · Last seen FW ' + lastVersion
+          : ' · Run Test AYAB device for the installed version.')
+      : '') || 'Select a controller to run tests or flash firmware.',
+  )
   btn('diagnose').disabled = !port
   btn('flash').disabled = !port || port.startsWith('ws')
   dialog('tools').showModal()
@@ -922,7 +1281,9 @@ $('flash').onclick = async () => {
   btn('flash').disabled = true
   try {
     text('chosen', 'Waiting for confirmation or firmware installation…')
-    text('chosen', await window.ayab.flash(port, input('board').value))
+    const result = await window.ayab.flash(port, input('board').value)
+    if (result !== 'Cancelled') versionPort = ''
+    text('chosen', result)
   } catch (e) {
     text('chosen', port)
     void ask('Flashing failed', String(e))
@@ -930,9 +1291,17 @@ $('flash').onclick = async () => {
     btn('flash').disabled = false
   }
 }
+function diagnosticHint(log: string) {
+  if (!/EOL_R(?:_K)?: (?:\d+|HIGH|LOW)/.test(log))
+    return '1 · Read Hall sensors. Compare readings with the carriage away from and over each turn mark.'
+  if (!/ENC_C: (?:HIGH|LOW)/.test(log))
+    return '2 · Read encoders while moving slowly. A and B should toggle. Use Auto read to compare samples.'
+  return '3 · Compare readings in the log. Bare Uno inputs can float. On the machine, check needle selection against the first swatch.'
+}
 $('diagnose').onclick = async () => {
   dialog('tools').close()
   $<HTMLFieldSetElement>('commands').disabled = true
+  text('guideTest', 'Waiting for the API 6 handshake…')
   text('state', 'Connecting to ' + port)
   text('log', '')
   dialog('diagnostics').showModal()
@@ -1001,6 +1370,7 @@ function translate() {
   }
 }
 async function init() {
+  window.speechSynthesis?.getVoices()
   const data = await window.ayab.catalog()
   catalog = data.names
   strings = data.strings

@@ -1,6 +1,6 @@
 import { app, ipcMain, shell, dialog, BrowserWindow } from 'electron'
 import { join, basename, resolve } from 'node:path'
-import { createHash } from 'node:crypto'
+import { Asset, Release, github, unoRelease, downloadUno } from './releases'
 import { readFile, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
@@ -12,7 +12,7 @@ const run = promisify(execFile)
 const tools = app.isPackaged ? join(process.resourcesPath, 'tools') : join(__dirname, '../tools')
 const helper = join(tools, 'ayab-tools' + (process.platform === 'win32' ? '.exe' : ''))
 const desktop = 'Sturla22/ayab-desktop'
-const firmware = 'Sturla22/ayab-firmware'
+
 const issues = 'https://github.com/' + desktop + '/issues/new'
 const extension = /\.(png|jpg|jpeg|gif|webp|bmp|tiff?|cut|stp|pat)$/i
 const recent = join(app.getPath('userData'), 'recent.json')
@@ -31,23 +31,11 @@ async function open(path: string) {
   return { bytes, name: basename(path), path }
 }
 
-type Asset = { name: string; browser_download_url: string; digest: string }
-type Release = { tag_name: string; draft: boolean; assets: Asset[]; html_url: string }
-async function github<T>(route: string): Promise<T> {
-  const response = await fetch('https://api.github.com/repos/' + route, {
-    signal: AbortSignal.timeout(12000),
-  })
-  if (!response.ok) throw Error('GitHub returned ' + response.status)
-  return (await response.json()) as T
-}
 let update: Asset | undefined
 let download: string | undefined
 export let flashing = false
 async function check() {
-  const [releases, fw] = await Promise.all([
-    github<Release[]>(desktop + '/releases'),
-    github<Release>(firmware + '/releases/latest'),
-  ])
+  const [releases, fw] = await Promise.all([github<Release[]>(desktop + '/releases'), unoRelease()])
   const builds = releases.filter(
     (r) => !r.draft && r.tag_name.startsWith('electron-v') && valid(r.tag_name.slice(10)),
   )
@@ -61,14 +49,12 @@ async function check() {
         : '-mac-' + process.arch + '.zip'
   download =
     build?.assets.find((a) => a.name.endsWith(suffix))?.browser_download_url ?? build?.html_url
-  update = fw.assets.find(
-    (a) => a.name === 'ayab_monolithic_uno.hex' && a.digest?.startsWith('sha256:'),
-  )
+  update = fw.asset
   return {
     version: app.getVersion(),
     latest,
     newer: !!latest && gt(latest, app.getVersion()),
-    firmware: fw.tag_name,
+    firmware: fw.tag,
     available: !!update,
   }
 }
@@ -137,38 +123,43 @@ export function services(win: BrowserWindow, busy: () => boolean) {
     const asset = update
     const board = choice === 'esp32c3' ? 'esp32c3' : 'uno'
     if (!['uno', 'esp32c3', 'release'].includes(choice)) throw Error('Choose a firmware version.')
-    const source =
-      choice === 'release'
-        ? 'Uno R3 · ' + asset?.browser_download_url.split('/').at(-2)
-        : board === 'uno'
-          ? 'Uno R3 · 1.0.0'
-          : 'ESP32-C3 · 1.11.1'
-    if (!(await serialPorts()).includes(port)) throw Error('Select a connected USB port.')
+    if (choice === 'release' && !asset) throw Error('Check for firmware updates first.')
+    const release = choice === 'release' ? asset : undefined
+    const source = release
+      ? 'Uno R3 · ' + release.browser_download_url.split('/').at(-2)
+      : board === 'uno'
+        ? 'Uno R3 · 1.0.0'
+        : 'ESP32-C3 · 1.11.1'
+    const device = (await SerialPort.list()).find((p) => p.path === port)
+    if (!device) throw Error('Select a connected USB port.')
+    const knownUno =
+      ['2341', '2a03'].includes(device.vendorId?.toLowerCase() ?? '') && device.productId === '0043'
+    if (knownUno && board !== 'uno')
+      throw Error('This port belongs to an Uno R3. Choose an Uno image.')
+    const identity = knownUno
+      ? 'Arduino Uno R3'
+      : device.manufacturer?.trim() || 'Unidentified USB board'
     if (flashing || busy()) throw Error('Disconnect the active job or hardware test first.')
     flashing = true
     let temp: string | undefined
     try {
       const { response } = await dialog.showMessageBox(win, {
         message: 'Replace the firmware on ' + port + '?',
-        detail: source + '. Verify the board and keep it connected until flashing completes.',
+        detail:
+          identity +
+          ' · ' +
+          port +
+          '\nInstall ' +
+          source +
+          '. Verify the board and keep it connected until flashing completes.',
         buttons: ['Cancel', 'Flash firmware'],
         defaultId: 0,
         cancelId: 0,
       })
       if (!response) return 'Cancelled'
       let file = join(tools, board === 'uno' ? 'uno.hex' : 'esp32c3.bin')
-      if (choice === 'release') {
-        if (!asset) throw Error('Check for firmware updates first.')
-        const response = await fetch(asset.browser_download_url, {
-          signal: AbortSignal.timeout(30000),
-        })
-        if (!response.ok) throw Error('Firmware download failed.')
-        const bytes = Buffer.from(await response.arrayBuffer())
-        if (
-          'sha256:' + createHash('sha256').update(bytes).digest('hex') !== asset.digest ||
-          !bytes.toString('ascii').trim().endsWith(':00000001FF')
-        )
-          throw Error('Firmware verification failed.')
+      if (release) {
+        const bytes = await downloadUno(release)
         temp = await mkdtemp(join(app.getPath('temp'), 'ayab-'))
         file = join(temp, 'uno.hex')
         await writeFile(file, bytes)

@@ -3,7 +3,7 @@ import WebSocket from 'ws'
 import { services, flashing, serialPorts } from './services'
 import { join } from 'node:path'
 import { SerialPort } from 'serialport'
-import { Controller, Decoder } from './protocol'
+import { Controller, Decoder, frame } from './protocol'
 import { Pattern, Settings, plan } from './pattern'
 
 app.setName('AYAB Electron')
@@ -19,10 +19,14 @@ function stop() {
   active = undefined
   port = undefined
   if (
-    driver?.phase === 'test' &&
-    (device instanceof WebSocket ? device.readyState === WebSocket.OPEN : device?.isOpen)
-  )
-    driver.command(0x2f)
+    device &&
+    driver?.version &&
+    (device instanceof WebSocket ? device.readyState === WebSocket.OPEN : device.isOpen)
+  ) {
+    const quit = frame([0x2f])
+    if (device instanceof WebSocket) device.send(quit)
+    else device.write(quit)
+  }
   clearInterval(timer)
   if (power !== undefined) powerSaveBlocker.stop(power)
   power = undefined

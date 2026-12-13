@@ -7,7 +7,11 @@ async function main() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ayab-electron-'))
   const app = await _electron.launch({
     executablePath: process.env.APP_BINARY || require('electron'),
-    args: [...(process.env.APP_BINARY ? [] : ['.']), '--force-device-scale-factor=1'],
+    args: [
+      ...(process.env.APP_BINARY ? [] : ['.']),
+      '--disable-gpu',
+      '--force-device-scale-factor=1',
+    ],
     env: { ...process.env, HOME: profile, XDG_CONFIG_HOME: profile },
     timeout: 15000,
   })
@@ -21,7 +25,7 @@ async function main() {
     win.on('console', (m) => {
       if (m.type() === 'error') console.error(m.text())
     })
-    win.setDefaultTimeout(4000)
+    win.setDefaultTimeout(8000)
     await win.waitForSelector('.step')
     await win.setViewportSize({ width: 1390, height: 920 })
     await win.evaluate(() => document.fonts.ready)
@@ -30,9 +34,28 @@ async function main() {
         () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
       )
       if (process.env.SHOT_DIR)
-        await win.screenshot({ scale: 'css', path: path.join(process.env.SHOT_DIR, name + '.png') })
+        await win.screenshot({
+          timeout: 18000,
+          scale: 'css',
+          path: path.join(process.env.SHOT_DIR, name + '.png'),
+        })
     }
     await shot('electron')
+    await win.click('#review')
+    await win.fill('#name0', 'Moss')
+    await win.fill('#slot0', '3')
+    await win.fill('#gaugeX', '30')
+    await win.fill('#gaugeY', '20')
+    await win.fill('#notes', '1 Start with knit carriage')
+    assert.match(await win.innerText('#estimate'), /20.0 × 16.0 cm/)
+    assert.match(await win.innerText('#totals'), /32 design rows · 144 passes/)
+    await win.check('#showFloats')
+    await shot('knitting-plan')
+    await win.click('#guideDone')
+    assert.match(await win.innerText('#action'), /Moss.*feeder 3/)
+    assert.match(await win.innerText('#memo'), /knit carriage/)
+    await shot('float-chart')
+    await win.click('#fabric')
     await win.click('#forward')
     await win.click('#forward')
     await shot('electron-pass')
@@ -67,13 +90,24 @@ async function main() {
       }
       return c.toDataURL().split(',')[1]
     })
+    await win.evaluate(async (base64) => {
+      const file = new File(
+        [Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))],
+        'Clipboard.png',
+        { type: 'image/png' },
+      )
+      const data = new DataTransfer()
+      data.items.add(file)
+      document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data }))
+    }, png)
+    await win.waitForFunction(() => document.getElementById('name').textContent === 'Clipboard')
     await win.setInputFiles('#file', {
       name: 'Tricolor.png',
       mimeType: 'image/png',
       buffer: Buffer.from(png, 'base64'),
     })
     await win.waitForFunction(() => document.getElementById('passCount').textContent === '6 passes')
-    assert.equal(await win.innerText('#name'), 'Tricolor')
+    await win.waitForFunction(() => document.getElementById('name').textContent === 'Tricolor')
     await win.selectOption('#mode', 'single')
     assert.match(await win.innerText('#passCount'), /^1 pass/)
     await win.selectOption('#mode', 'slip')
@@ -136,7 +170,55 @@ async function main() {
     }
     assert.equal(await win.isDisabled('#flash'), true)
     await win.click('#tools [data-close]')
-    await wireless(win)
+    await win.click('#browse')
+    await win.click('#firstSwatch')
+    assert.match(await win.innerText('#size'), /16 stitches × 12 rows/)
+    await win.click('#rangeSetup')
+    await win.fill('#endRow', '2')
+    await win.click('#place')
+    assert.match(await win.innerText('#passCount'), /2 passes · through row 2/)
+    await win.click('#review')
+    assert.match(await win.innerText('#totals'), /^2 design rows · 2 passes/)
+    await win.click('#guide [data-close]')
+    await win.click('#forward')
+    await win.click('#forward')
+    assert.equal(await win.innerText('#action'), 'Section complete')
+    await win.click('#rangeSetup')
+    await win.fill('#endRow', '')
+    await win.click('#place')
+    await win.selectOption('#mode', 'slip')
+    if (process.env.AYAB_USB_SERIAL) {
+      const { SerialPort } = require('serialport')
+      const devices = (await SerialPort.list()).filter(
+        (p) =>
+          p.serialNumber === process.env.AYAB_USB_SERIAL &&
+          ['2341', '2a03'].includes(p.vendorId?.toLowerCase()) &&
+          p.productId === '0043',
+      )
+      assert.equal(devices.length, 1)
+      await win.click('#device')
+      await win.waitForFunction(
+        (path) =>
+          Array.from(document.querySelectorAll('#port option')).some((o) => o.value === path),
+        devices[0].path,
+      )
+      await win.selectOption('#port', devices[0].path)
+      await win.click('#choose')
+      await win.click('#utilities')
+      await win.click('#diagnose')
+      await win.click('[data-code="42"]')
+      await win.waitForFunction(() => document.querySelector('#log').textContent.includes('EOL_R:'))
+      await win.click('[data-code="43"]')
+      await win.waitForFunction(() =>
+        /ENC_C: (HIGH|LOW)/.test(document.querySelector('#log').textContent),
+      )
+      assert.match(await win.innerText('#state'), /Connected · API 6/)
+      console.log('USB hardware test', await win.innerText('#state'))
+      await win.locator('#diagnostics').evaluate((el) => (el.scrollTop = 0))
+      await shot('uno-test')
+      await win.click('#diagnostics .primary')
+    }
+    await wireless(win, shot)
     assert.equal(errors.length, 0)
     console.log('Electron UI smoke test passed')
   } finally {
@@ -149,16 +231,20 @@ main().catch((err) => {
   process.exitCode = 1
 })
 
-async function wireless(win) {
+async function wireless(win, shot) {
   const { WebSocketServer } = require('ws')
   const { Decoder, frame } = require('../dist/protocol')
   const server = new WebSocketServer({ host: '127.0.0.1', port: 0 })
   await new Promise((resolve) => server.once('listening', resolve))
-  let quit = false
+  let quit = false,
+    jobs = 0,
+    silent = false
+  const lines = []
   server.on('connection', (socket) => {
     const decoder = new Decoder()
     socket.on('message', (data) =>
       decoder.read(data, (p) => {
+        if (silent) return
         const reply = {
           3: [195, 6, 1, 0, 0],
           5: [197, 0],
@@ -167,6 +253,20 @@ async function wireless(win) {
         }[p[0]]
         if (reply) socket.send(frame(reply))
         if (p[0] === 47) quit = true
+        if (p[0] === 5)
+          setTimeout(() => {
+            if (socket.readyState === 1) socket.send(frame([132, 0, 0, 0, 0, 0, 0, 0, 31, 1]))
+          }, 100)
+        if (p[0] === 1) {
+          jobs++
+          socket.send(frame([193, 0]))
+          socket.send(frame([130, 0, 0]))
+        }
+        if (p[0] === 66) {
+          lines.push(p)
+          if (jobs === 1 && p[1] < 3) socket.send(frame([130, p[1] + 1, 0]))
+          else if (jobs === 1) socket.close()
+        }
       }),
     )
   })
@@ -181,7 +281,43 @@ async function wireless(win) {
     await win.click('#diagnostics .primary')
     for (let i = 0; i < 30 && !quit; i++) await new Promise((r) => setTimeout(r, 50))
     assert.ok(quit)
+    await win.click('#play')
+    await win.click('#okay')
+    await win.waitForSelector('#notice[open]')
+    assert.match(await win.innerText('#subject'), /Knitting stopped/)
+    await win.click('#okay')
+    await win.click('#recover')
+    assert.equal(await win.inputValue('#restartIndex'), '3')
+    assert.match(await win.innerText('#restartPreview'), /Pass 3.*Yarn 2/)
+    await shot('recovery')
+    await win.click('#setPass')
+    await win.click('#play')
+    await win.click('#okay')
+    await win.waitForFunction(() =>
+      document.querySelector('#next').textContent.includes('Selection pass'),
+    )
+    assert.equal(lines[4][1], 0)
+    assert.deepEqual(lines[4].slice(2, -1), lines[2].slice(2, -1))
+    await win.click('#play')
+    await win.click('#okay')
+    await win.click('#feedback')
+    assert.equal(await win.isChecked('#share'), false)
+    assert.match(await win.innerText('#reportData'), /FW 1.0.0.*Pass 3/)
+    assert.doesNotMatch(await win.innerText('#reportData'), /127.0.0.1|First swatch/)
+    await win.click('#report [data-close]')
+    silent = true
+    await win.click('#play')
+    await win.click('#okay')
+    await win.waitForFunction(
+      () => document.querySelector('#message').textContent.includes('No reply'),
+      null,
+      { timeout: 17000 },
+    )
+    await win.click('#okay')
+    assert.equal(await win.isEnabled('#device'), true)
+    assert.match(await win.innerText('#pass'), /Pass 3/)
   } finally {
+    for (const client of server.clients) client.terminate()
     server.close()
   }
 }

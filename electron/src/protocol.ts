@@ -101,7 +101,8 @@ export class Controller {
       throw Error('Controller error 0x' + n.toString(16) + '. Stop and check the machine.')
     if (type === 0xc3 && this.phase === 'info') {
       if (n !== 6 || packet.length < 5) throw Error('This machine needs AYAB API 6.')
-      this.version = packet.slice(2, 5).join('.')
+      const suffix = Buffer.from(packet.slice(5, 21)).toString().split('\0')[0]
+      this.version = packet.slice(2, 5).join('.') + (suffix ? '-' + suffix : '')
       this.phase = 'init'
       this.write([5, job.machine])
     } else if (type === 0xc5 && this.phase === 'init') {
@@ -111,17 +112,27 @@ export class Controller {
     else if (type === 0x84 && this.phase === 'calibrate' && packet.length >= 10) {
       if (packet[7] > 3 || packet[9] > 1) return
       this.direction = packet[9] === 1 ? 1 : -1
+      if (job.selectionDirection && job.selectionDirection !== this.direction)
+        throw Error(
+          'Wrong side for recovery. Reconnect and make the selection pass from the ' +
+            (job.selectionDirection === 1 ? 'left' : 'right') +
+            '.',
+        )
       this.phase = 'start'
       this.write([1, job.left, job.right, job.flags])
     } else if (type === 0xc1 && this.phase === 'start') this.phase = 'select'
     else if (type === 0x82 && ['select', 'knit', 'flush'].includes(this.phase)) {
       if (packet[2]) throw Error('The controller reported a row error.')
-      if (n === ((this.line + 1) & 255) && (job.repeat || this.line < job.passes.length))
+      if (
+        n === ((this.line + 1) & 255) &&
+        (job.repeat || this.line + job.resume < job.passes.length)
+      )
         this.line++
       else if (this.line < 0 || n !== (this.line & 255))
         throw Error('Unexpected pass request. Stop and restart the job.')
-      const pass = passAt(job, this.line)
-      this.write([0x42, n, pass?.yarn ?? 0, pass ? 0 : 1, ...mask(job, this.line)])
+      const passIndex = job.resume + this.line
+      const pass = passAt(job, passIndex)
+      this.write([0x42, n, pass?.yarn ?? 0, pass ? 0 : 1, ...mask(job, passIndex)])
       this.phase = pass ? 'knit' : 'flush'
       // A final blank selects no needles while knitting the last pass.
       // Wait for the info response before allowing the port to close.

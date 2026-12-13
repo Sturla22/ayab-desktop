@@ -45,7 +45,8 @@ async function test() {
       if (packet[0] === 0xc5) motion.write(Buffer.from([4]))
       if (packet[0] === 0x84 && controller.phase === 'knit' && !advanced) {
         advanced = true
-        motion.write(Buffer.from([36]))
+        // Back up one encoder step inside the working range, then finish the pass.
+        motion.write(Buffer.from([18, 0x81, 1, 21]))
       }
       check()
     }),

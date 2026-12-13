@@ -6,30 +6,13 @@ const options = { machine: 1, mode: 'slip', start: 1, copies: 1, offset: 0, mirr
 const jobFor = (pixels, opts = {}) => plan(indexPixels(pixels, 6), { ...options, ...opts })
 
 test('391 matches Qt yarn numbers and all 68 centered needle masks', () => {
-  const bloom = [
-    '11111111',
-    '11111111',
-    '11111111',
-    '11212111',
-    '12212211',
-    '22212221',
-    '22131221',
-    '21333121',
-    '11131111',
-  ]
-  const job = jobFor(
-    [...bloom, ...bloom.map((s) => s.replaceAll('3', '4'))].map((s) => Array.from(s, Number)),
-  )
-  const yarns = '11111111221122112211223311223311331111111122112211221122441122441144'
-  const pairs = Buffer.from('ffffffd728936c11ee29c610458238ef10', 'hex')
+  const { pixels, yarns, masks } = require('./flower.cjs')
+  const job = jobFor(pixels)
   assert.equal(job.passes.map((p) => p.yarn + 1).join(''), yarns)
   job.passes.forEach((p, i) => {
     const expected = Array(25).fill(0)
     // Printed chart reads left to right. Serial bytes put the left needle in bit 0.
-    expected[12] = parseInt(
-      pairs[Math.floor(i / 2) % 17].toString(2).padStart(8, '0').split('').reverse().join(''),
-      2,
-    )
+    expected[12] = masks[i]
     assert.deepEqual(mask(job, i), expected)
   })
 })
@@ -140,7 +123,8 @@ test('Qt yarn order and blank returns from row two across an odd-height repeat',
       const bits = mask(job, i)
       for (let x = 0; x < job.bed; x++) {
         const y = x - job.first
-        const selected = y < 0 || y >= job.width ? p.yarn === 0 : !p.blank && p.yarn === y
+        const selected =
+          expected[i] !== '-' && Number(expected[i]) === (y < 0 || y >= job.width ? 0 : y)
         assert.equal(Boolean(bits[x >> 3] & (1 << (x % 8))), selected)
       }
     }
@@ -198,4 +182,132 @@ test('diagnostic commands require successful test mode and report sensor text', 
   assert.throws(() => c.command(4))
   c.command(0x2f)
   assert.deepEqual(sent.at(-1), [47])
+})
+
+test('36-row three-color ribber selects all six background needles once per design row', () => {
+  for (const mode of ['classic', 'pluto', 'middle']) {
+    const j = jobFor(Array(36).fill(Array(12).fill([1, 2, 3]).flat()), { mode, range: [79, 120] })
+    const flanks = [79, 80, 81, 118, 119, 120]
+    const totals = Array.from({ length: 36 }, () => flanks.map(() => 0))
+    j.passes.forEach((pass, i) => {
+      const bytes = mask(j, i)
+      if (pass.blank) assert.ok(bytes.every((b) => b === 0))
+      flanks.forEach((x, k) => (totals[pass.row - 1][k] += (bytes[x >> 3] >> (x % 8)) & 1))
+    })
+    for (const row of totals) assert.deepEqual(row, [1, 1, 1, 1, 1, 1], mode)
+  }
+})
+
+const {
+  location,
+  selectionSide,
+  changeOrder,
+  yarnCue,
+  sizeEstimate,
+  floats,
+  reductions,
+} = require('../dist/guidance')
+test('recovery uses a fresh wire counter, preserves a partial color pair and ends on a blank', () => {
+  const j = jobFor([[1, 2, 3]], { resume: 3, selectionDirection: 1 })
+  const { c, messages } = machine(j)
+  for (const n of [0, 0, 1, 2, 3]) c.receive([130, n, 0])
+  const lines = messages.filter((p) => p[0] === 66)
+  assert.deepEqual(
+    lines.map((p) => [p[1], p[2], p[3], p[16]]),
+    [
+      [0, 1, 0, 16],
+      [0, 1, 0, 16],
+      [1, 2, 0, 32],
+      [2, 2, 0, 32],
+      [3, 0, 1, 0],
+    ],
+  )
+  assert.equal(c.phase, 'flush')
+  assert.throws(() => machine({ ...j, selectionDirection: -1 }), /Wrong side/)
+  assert.throws(() => jobFor([[1, 2, 3]], { resume: 6 }))
+})
+test('recovery preserves ribber rotation in later repeats and changes selection side', () => {
+  // Qt's three-color sequence starts 3 2 blank 1, 1 3 blank 2.
+  const j = jobFor([[1, 2, 3]], { mode: 'pluto', repeat: true, resume: 5 })
+  assert.equal(location(j, 5), 'Repeat 2 · Row 1 · Pass 2/4 · Yarn 3')
+  assert.equal(selectionSide(1, 5), 'right')
+  assert.equal(selectionSide(-1, 5), 'left')
+  const { c, messages } = machine(j)
+  for (let i = 0; i < 2048; i++) {
+    c.receive([130, i & 255, 0])
+    const p = messages.at(-1)
+    assert.equal(p[1], i & 255)
+    assert.equal(p[3], 0)
+    assert.deepEqual(p.slice(4, -1), mask(j, i + 5))
+  }
+})
+test('manual yarn cues follow actual changes, including returning to a previous color', () => {
+  const j = jobFor([
+    [1, 2, 3],
+    [1, 1, 3],
+  ])
+  assert.deepEqual(changeOrder(j), [0, 1, 2, 0, 2])
+  assert.deepEqual(
+    j.passes.flatMap((_, i) => (yarnCue(j, i) ? [i] : [])),
+    [0, 2, 4, 6, 8],
+  )
+  assert.equal(yarnCue(j, 3, true), true)
+  const two = jobFor(
+    [
+      [1, 2],
+      [2, 1],
+    ],
+    { mode: 'single' },
+  )
+  assert.deepEqual(changeOrder(two), [])
+  assert.equal(yarnCue(two, 1), false)
+})
+test('float spans use working stitches, with a gauge based on design rows', () => {
+  const j = jobFor([[1, 2, 2, 2, 2, 2, 2, 1]], { copies: 2 })
+  assert.deepEqual(floats(j, 6), [
+    { row: 1, start: 1, length: 6, yarn: 0 },
+    { row: 1, start: 9, length: 6, yarn: 0 },
+  ])
+  assert.equal(sizeEstimate(j, 20, 10), '8.0 × 1.0 cm')
+  assert.equal(sizeEstimate(j, 0, 10), '')
+  assert.deepEqual(reductions([[1, 2, 3]], ['#000001', '#000002'], [[0, 1, 1]]), {
+    original: 3,
+    changed: 1,
+  })
+})
+test('GitHub updater rejects a digest mismatch and a truncated HEX, even with matching hash', async (t) => {
+  const { downloadUno } = require('../dist/releases')
+  const { createHash } = require('node:crypto')
+  let body = ':00000001FF'
+  t.mock.method(global, 'fetch', async () => new Response(body))
+  const asset = { digest: 'sha256:incorrect' }
+  await assert.rejects(downloadUno(asset), /verification/)
+  const digest = () => 'sha256:' + createHash('sha256').update(body).digest('hex')
+  asset.digest = digest()
+  assert.equal((await downloadUno(asset)).toString(), body)
+  body = ':00000001'
+  asset.digest = digest()
+  await assert.rejects(downloadUno(asset), /verification/)
+})
+
+test('a shaped section stops after the full color sequence and a blank, before changing width', () => {
+  const rows = [
+    [1, 2, 3],
+    [3, 2, 1],
+    [1, 3, 2],
+  ]
+  const first = jobFor(rows, { start: 2, end: 2 })
+  assert.equal(first.passes.length, 6)
+  const { c, messages } = machine(first)
+  for (let n = 0; n <= 6; n++) c.receive([130, n, 0])
+  assert.equal(c.phase, 'flush')
+  assert.equal(messages.at(-2)[3], 1)
+  const second = jobFor(rows, { start: 3, range: [99, 100] })
+  assert.deepEqual(
+    second.passes.map((p) => p.row),
+    [3, 3, 3, 3],
+  )
+  assert.equal(second.width, 2)
+  assert.throws(() => jobFor(rows, { start: 2, end: 1 }))
+  assert.throws(() => jobFor(rows, { end: 2, repeat: true }))
 })

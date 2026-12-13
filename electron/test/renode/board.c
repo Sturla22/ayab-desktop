@@ -3,11 +3,11 @@
 #include <stdint.h>
 #define LINK ((volatile uint32_t *)0x50000000)
 #define CARRIAGE ((volatile uint32_t *)0x50001000)
-static volatile int edge, hall, ticks;
+static volatile int edge, reverse, hall, ticks;
 
 int ignore(void) { return 0; }
 int ack(void) { return 1; }
-int digital(void *self, int pin) { return pin == 2 || pin == 3 ? edge : pin == 7; }
+int digital(void *self, int pin) { return pin == 2 ? edge : pin == 3 ? edge ^ reverse : pin == 7; }
 int analog(void *self, int pin) { return pin == 15 ? hall : 512; }
 int clock_ms(void) { return ticks; }
 int available(void) { return !(LINK[6] & 16); }
@@ -38,6 +38,8 @@ void boot(void) {
         }
         if (!(CARRIAGE[6] & 16)) {
             int count = CARRIAGE[0] & 255;
+            reverse = count >> 7;
+            count &= 127;
             if (count == 0) ticks += 600; // Simulate a lost line response.
             for (int i = 0; i < count; i++) {
                 hall = (count == 4 && i == 0) ? 900 : 512;

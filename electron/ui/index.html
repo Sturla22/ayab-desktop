@@ -90,6 +90,7 @@
           <div class="divider"></div>
           <div class="line">
             <h2>Yarn palette</h2>
+            <button id="review" type="button">Plan yarns</button>
             <button id="revert" title="Restore original colors" type="button">
               <i data-lucide="rotate-ccw"></i>
             </button>
@@ -132,6 +133,7 @@
             <h2>Pass chart</h2>
             <span id="passCount"></span>
             <div class="spacer"></div>
+            <button id="recover">Go to pass</button>
             <span class="legend"><b></b>Knit <b></b><span id="unselected">Slip</span></span>
           </div>
           <div id="strips"><div id="steps"></div></div>
@@ -143,7 +145,7 @@
       <div id="position"><strong id="row"></strong><small id="pass"></small></div>
       <div id="thread"></div>
       <div id="readout" aria-live="polite">
-        <strong id="action"></strong><small id="next"></small>
+        <strong id="action"></strong><small id="next"></small><small id="memo" hidden></small>
       </div>
       <div class="spacer"></div>
       <div id="transport">
@@ -159,11 +161,78 @@
       </div>
       <button class="primary" id="play"></button>
     </footer>
+    <dialog id="guide" class="wide">
+      <div class="line">
+        <h2>Knitting plan</h2>
+        <button data-close aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <p id="totals"></p>
+      <div class="guidegrid">
+        <section>
+          <h2>Yarns &amp; feeders</h2>
+          <div id="yarnSetup"></div>
+          <p id="order"></p>
+          <label class="switch"
+            >Speak changes and row notes<input type="checkbox" id="speak"
+          /></label>
+          <small id="voiceHint">Uses an installed voice. Short tones are the fallback.</small>
+          <label
+            >Notes by design row<textarea
+              id="notes"
+              rows="3"
+              placeholder="8 Switch to lace carriage&#10;12 Decrease one stitch at each edge"
+            ></textarea>
+          </label>
+        </section>
+        <section>
+          <h2>Image check</h2>
+          <p id="conversion"></p>
+          <label class="switch"
+            >Highlight floats of 6+ stitches on chart<input type="checkbox" id="showFloats"
+          /></label>
+          <p id="floats"></p>
+          <h2>Swatch gauge per 10 cm</h2>
+          <div class="pair">
+            <label
+              >Stitches<input id="gaugeX" type="number" min="0.1" step="0.1" placeholder="e.g. 28"
+            /></label>
+            <label
+              >Design rows<input
+                id="gaugeY"
+                type="number"
+                min="0.1"
+                step="0.1"
+                placeholder="e.g. 20"
+            /></label>
+          </div>
+          <p id="estimate"></p>
+          <small>Measure a swatch in this mode. Count image rows, not carriage passes.</small>
+        </section>
+      </div>
+      <button class="full primary" id="guideDone">Apply plan</button>
+    </dialog>
+    <dialog id="restart">
+      <div class="line">
+        <h2>Choose the next pass</h2>
+        <button data-close aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <p id="interrupted"></p>
+      <label
+        >Pass number from the start of this job<input
+          id="restartIndex"
+          min="1"
+          type="number"
+          step="1"
+      /></label>
+      <p id="restartPreview"></p>
+      <button class="full primary" id="setPass">Use this pass</button>
+    </dialog>
     <dialog id="library" class="wide">
       <div class="line">
         <h2>Pattern library</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
       </div>
+      <button id="firstSwatch">Try a first swatch · 16 stitches, two colors</button>
       <input type="search" id="search" placeholder="Search by collection, number or name" />
       <div id="recent"></div>
       <div id="tiles"></div>
@@ -248,6 +317,10 @@
         design.
       </p>
       <label class="switch">Repeat continuously<input id="repeat" type="checkbox" /></label>
+      <label
+        >Stop after design row<input id="endRow" type="number" step="1" placeholder="Last row"
+      /></label>
+      <small>For shaping, finish one section before changing the needle range.</small>
       <button id="place" class="primary full">Apply</button>
     </dialog>
     <dialog id="report">
@@ -261,6 +334,8 @@
       </p>
       <label>Summary<input id="summary" type="text" maxlength="180" /></label>
       <label>Details<textarea id="details" rows="6" maxlength="4000"></textarea></label>
+      <label class="switch">Include machine details<input id="share" type="checkbox" /></label>
+      <pre id="reportData"></pre>
       <small id="context"></small
       ><button id="submit" class="primary full">Create public issue</button>
     </dialog>
@@ -296,6 +371,7 @@
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
       </div>
       <p id="state"></p>
+      <p id="guideTest"></p>
       <pre id="log"></pre>
       <fieldset id="commands" disabled>
         <div class="actions">
@@ -357,10 +433,7 @@
         jump. For hardware, start with a small swatch. A selection pass comes first. Follow the yarn
         prompt through the final pass.
       </p>
-      <p>
-        This preview has not been tested on a physical machine. Stop the carriage before
-        disconnecting.
-      </p>
+      <p>Physical knitting still needs verification. Stop the carriage before disconnecting.</p>
       <div class="line">
         <button id="releases"><i data-lucide="external-link"></i>Electron releases</button
         ><button id="firmware"><i data-lucide="external-link"></i>Firmware</button>
