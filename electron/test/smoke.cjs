@@ -381,6 +381,58 @@ async function traceImage(win) {
   await open()
   await win.click('#findGrid')
   assert.equal(await win.innerText('#traceSize'), '12 × 6', await win.innerText('#trace'))
+  await win.click('#snapGrid')
+  assert.equal(await win.innerText('#snapGrid'), 'Revert snap')
+  await win.click('#snapGrid')
+  await win.check('#tracePaper')
+  await win.fill('#traceBend', '1')
+  await win.selectOption('#traceMode', 'card')
+  assert.equal(await win.innerText('#traceSize'), '24 × 60')
+  await win.check('#traceInvert')
+  await win.fill('#traceFirst', '2')
+  await win.click('#traceTrim')
+  await win.selectOption('#traceMode', 'fabric')
+  await win.fill('#fabricX', '20')
+  await win.fill('#fabricY', '30')
+  await win.click('#fitGauge')
+  assert.equal(await win.innerText('#traceSize'), '24 × 18')
+  await win.selectOption('#traceMode', 'symbols')
+  await win.fill('#traceWidth', '12')
+  await win.fill('#traceHeight', '6')
+  await win.selectOption('#traceColors', '2')
+  await win.click('#traceLearn')
+  const photoBox = await win.locator('#tracePhoto').boundingBox()
+  const scale = Math.min((photoBox.width - 32) / 240, (photoBox.height - 32) / 120)
+  for (const x of [10, 30]) {
+    await win.mouse.click(
+      photoBox.x + photoBox.width / 2 + (x - 120) * scale,
+      photoBox.y + photoBox.height / 2 - 50 * scale,
+    )
+  }
+  await win.click('#traceClassify')
+  assert.equal(await win.isDisabled('#useTrace'), false)
+  assert.equal(await win.innerText('#traceLearn'), 'Reset key')
+  await win.selectOption('#traceMode', 'blocks')
+  await win.click('#traceRepeats')
+  await win.click('#detectRepeat')
+  assert.equal(await win.inputValue('#repeatWidth'), '2')
+  assert.equal(await win.inputValue('#repeatHeight'), '2')
+  await win.click('#extractRepeat')
+  assert.equal(await win.innerText('#traceSize'), '2 × 2')
+  assert.ok(await win.isDisabled('#traceCutoff'))
+  await win.click('#extractRepeat')
+  assert.equal(await win.innerText('#traceSize'), '12 × 6')
+  await win.click('#traceOutput', { position: { x: 10, y: 10 } })
+  await win.click('#tracePhoto')
+  assert.ok(await win.isEnabled('#traceUndo'))
+  await win.click('#checkRepeat')
+  assert.equal(await win.innerText('#reviewCount'), '1 of 1')
+  await win.click('#traceKeep')
+  await win.click('#checkRepeat')
+  await win.click('#traceAccept')
+  await win.click('#traceUndo')
+  await win.click('#traceUndo')
+  await win.click('#traceAdjust')
   await win.fill('#traceWidth', '201')
   assert.ok(await win.isDisabled('#useTrace'))
   await win.fill('#traceWidth', '12')
@@ -398,18 +450,89 @@ async function traceImage(win) {
   await win.click('#useTrace')
   await win.waitForFunction(() => document.getElementById('name').textContent === 'Big grid')
   assert.match(await win.innerText('#size'), /12 stitches × 6 rows/)
-  const exported = await win.evaluate(() => {
-    let url
-    const click = HTMLAnchorElement.prototype.click
-    HTMLAnchorElement.prototype.click = function () {
-      url = this.href
-    }
-    try {
-      document.getElementById('save').click()
-    } finally {
-      HTMLAnchorElement.prototype.click = click
-    }
-    return url
-  })
-  assert.equal(exported, expected)
+  const exported = () =>
+    win.evaluate(() => {
+      let url
+      const click = HTMLAnchorElement.prototype.click
+      HTMLAnchorElement.prototype.click = function () {
+        url = this.href
+      }
+      try {
+        document.getElementById('save').click()
+      } finally {
+        HTMLAnchorElement.prototype.click = click
+      }
+      return url
+    })
+  assert.equal(await exported(), expected)
+  async function editPixels() {
+    await win.click('#edit')
+    await win.click('#pixelEdit')
+    await win.waitForSelector('#trace.painting[open]')
+    assert.equal(await win.innerText('#traceSize'), '12 × 6')
+    assert.ok(await win.isVisible('#pixelLines'))
+  }
+  await editPixels()
+  const canvas = win.locator('#traceOutput')
+  assert.equal(await canvas.evaluate((c) => c.toDataURL()), expected)
+  await win.click('#traceZoom')
+  await win.click('#traceOut')
+  const box = await canvas.boundingBox()
+  const x = (i) => box.x + ((i + 0.5) * box.width) / 12,
+    y = box.y + box.height / 12
+  await win.mouse.click(x(2), y, { button: 'right' })
+  assert.equal(
+    await win
+      .locator('#traceYarns [aria-pressed=true] i')
+      .evaluate((el) => el.style.backgroundColor),
+    'rgb(255, 255, 255)',
+  )
+  await win.mouse.move(x(0), y)
+  await win.mouse.down()
+  await win.mouse.move(x(11), y)
+  await win.mouse.up()
+  const painted = await canvas.evaluate((c) => c.toDataURL())
+  assert.notEqual(painted, expected)
+  assert.ok(
+    await canvas.evaluate((c) =>
+      c
+        .getContext('2d')
+        .getImageData(0, 0, 12, 1)
+        .data.every((v) => v === 255),
+    ),
+  )
+  await win.keyboard.press('Control+z')
+  assert.equal(await canvas.evaluate((c) => c.toDataURL()), expected)
+  await win.click('#traceRedo')
+  assert.equal(await canvas.evaluate((c) => c.toDataURL()), painted)
+  await win.click('#trace [data-trace-cancel]')
+  assert.equal(await exported(), expected)
+  await editPixels()
+  await win.mouse.click(x(2), y, { button: 'right' })
+  await win.mouse.click(x(0), y)
+  const single = await canvas.evaluate((c) => c.toDataURL())
+  assert.notEqual(single, expected)
+  await win.click('#useTrace')
+  assert.equal(await exported(), single)
+  await win.click('#edit')
+  await win.click('#undo')
+  assert.equal(await exported(), expected)
+  await win.click('#redo')
+  assert.equal(await exported(), single)
+  await win.click('#editor .primary')
+  await open()
+  assert.ok(await win.isVisible('#traceMode'))
+  await win.click('#findGrid')
+  await win.click('#traceOutput', { position: { x: 10, y: 10 } })
+  assert.ok(await win.isEnabled('#traceUndo'))
+  const page = await win.locator('#tracePhoto').boundingBox()
+  const fit = Math.min((page.width - 32) / 240, (page.height - 32) / 120)
+  const left = Math.ceil(page.x + page.width / 2 - 120 * fit)
+  const top = Math.ceil(page.y + page.height / 2 - 60 * fit)
+  await win.mouse.move(left, top)
+  await win.mouse.down()
+  await win.mouse.move(left + 1, top)
+  await win.mouse.up()
+  assert.ok(await win.isDisabled('#traceUndo'), 'a one-pixel handle drag adjusts the crop')
+  await win.keyboard.press('Escape')
 }

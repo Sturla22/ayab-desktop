@@ -88,3 +88,153 @@ test('four yarns keep charcoal and red separate while merging shaded paper', () 
   const chart = trace(page, rectangle(0, 0, 50, 10), 5, 1, 'blocks', 4, 155)
   assert.deepEqual(chart.rows, [[0, 1, 2, 2, 3]])
 })
+
+const {
+  gridChoices,
+  snapGrid,
+  cardPattern,
+  cardRows,
+  fabricSize,
+  cellAt,
+} = require('../dist/trace')
+const { findRepeat, checkRepeat, extractRepeat } = require('../dist/trace-repeat')
+
+test('simple grids avoid pixel harmonics and snap opposing margins to dark rules', () => {
+  const grid = raster(100, 100, (x, y) => (x % 10 && y % 10 ? 0xffffff : 0))
+  assert.deepEqual(gridSize(grid, rectangle(0, 0, 100, 100), 200), [10, 10])
+  assert.ok(gridChoices(grid, rectangle(4, 4, 92, 92), 200).some(([w, h]) => w === 10 && h === 10))
+  const page = raster(280, 180, (x, y) =>
+    (x - 20) % 20 === 0 || (y - 20) % 20 === 0 ? 0 : 0xffffff,
+  )
+  const crop = rectangle(16, 16, 248, 148)
+  const snapped = snapGrid(page, crop, 12, 7)
+  assert.deepEqual(snapped, rectangle(20, 20, 240, 140))
+  assert.deepEqual(
+    snapGrid(
+      raster(280, 180, () => 0xffffff),
+      crop,
+      12,
+      7,
+    ),
+    crop,
+  )
+})
+test('color edges survive an equal-brightness two-ink print', () => {
+  const img = raster(120, 120, (x, y) =>
+    (((x / 12) | 0) + ((y / 12) | 0)) % 2 ? 0x407060 : 0xa04060,
+  )
+  const crop = rectangle(0, 0, 120, 120)
+  assert.deepEqual(gridSize(img, crop, 200), [10, 10])
+  const c = trace(img, crop, 10, 10, 'blocks', 2, 155, { colorInk: true })
+  assert.deepEqual(c.colors, ['#a04060', '#407060'])
+  assert.equal(c.rows.flat().filter(Boolean).length, 50)
+})
+test('curve correction and light compensation recover a shaded bowed chart', () => {
+  const crop = rectangle(0, 20, 240, 120)
+  const img = raster(240, 160, (x, y) => {
+    const u = (x + 0.5) / 240
+    const row = Math.floor((y + 0.5 - 20 - 4 * u * (1 - u) * 12) / 20)
+    const v = row % 2 === 0 ? 35 : Math.round(105 + 145 * u)
+    return v * 0x010101
+  })
+  const rows = trace(img, crop, 12, 6, 'blocks', 2, 145, { bend: 0.1, normalize: true }).rows
+  for (let y = 0; y < 6; y++) assert.deepEqual(rows[y], Array(12).fill(1 - (y % 2)))
+  const click = project(crop, 0.1)(0.351, 0.572)
+  assert.deepEqual(cellAt(crop, 0.1, 12, 6, click), { x: 4, y: 3 })
+  assert.equal(cellAt(crop, 0, 12, 6, { x: 20, y: 1 }), undefined)
+})
+test('teaching the key separates plus, slash and cross in the chosen yarn order', () => {
+  const img = raster(120, 20, (x, y) => {
+    const i = (x % 20) - 10,
+      j = y - 10
+    return [
+      Math.abs(i) <= 1 || Math.abs(j) <= 1,
+      Math.abs(i - j) <= 1,
+      Math.abs(Math.abs(i) - Math.abs(j)) <= 1,
+    ][Math.floor(x / 20) % 3]
+      ? 0
+      : 0xffffff
+  })
+  const c = trace(img, rectangle(0, 0, 120, 20), 6, 1, 'symbols', 3, 140, {
+    templates: [2, 0, 1].map((x) => ({ x, y: 0 })),
+  })
+  assert.deepEqual(c.rows, [[1, 2, 0, 1, 2, 0]])
+  assert.equal(c.colors.length, 3)
+})
+test('a taught key reports a midway mark without changing the chosen stitch', () => {
+  const img = raster(60, 20, (x, y) =>
+    x < 20 || (x >= 40 && (y < 10 || (y === 10 && x < 50))) ? 0 : 0xffffff,
+  )
+  const uncertain = []
+  const result = trace(img, rectangle(0, 0, 60, 20), 3, 1, 'symbols', 2, 140, {
+    templates: [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+    ],
+    onAmbiguous: (x, y, other) => uncertain.push([x, y, other]),
+  })
+  assert.deepEqual(result.rows, [[0, 1, 1]])
+  assert.deepEqual(uncertain, [[2, 0, 0]])
+})
+test('card mode rejects pilot dots, counts rows and handles reversed contrast', () => {
+  const img = raster(288, 720, (x, y) => {
+    const punched = (((x / 12) | 0) + ((y / 12) | 0)) % 3 === 0
+    return ((x % 12) - 6) ** 2 + ((y % 12) - 6) ** 2 <= (punched ? 16 : 1) ? 0x222222 : 0xf5f5f5
+  })
+  const crop = rectangle(0, 0, 288, 720)
+  assert.equal(cardRows(img, crop, 24), 60)
+  const negative = { ...img, data: img.data.map((channel) => 255 - channel) }
+  assert.equal(cardRows(negative, crop, 24, 0, true), 60)
+  for (const invert of [true, false]) {
+    const { rows } = trace(invert ? negative : img, crop, 24, 60, 'card', 2, 155, { invert })
+    rows.forEach((r, y) => r.forEach((v, x) => assert.equal(v, Number((x + y) % 3 === 0))))
+  }
+  const join = [1, 1],
+    a = [1, 0],
+    b = [0, 1],
+    c = [0, 0]
+  const trimmed = cardPattern([join, join, a, b, c, join, join], true, 2)
+  assert.deepEqual(trimmed.rows, [c, a, b])
+  assert.equal(trimmed.sourceRow(2), 3)
+  assert.deepEqual(cardPattern([join, a, b, join], true, 1).rows, [join, a, b, join])
+})
+test('fabric pitch plus measured gauge gives a stitch grid, featureless cloth declines', () => {
+  const crop = rectangle(0, 0, 240, 120)
+  const knit = raster(240, 120, (x, y) => {
+    const grooves = Math.abs((x % 12) - 6) <= 1 || Math.abs((y % 8) - 4) <= 1
+    return grooves ? 0x303744 : 0x9ca6bf
+  })
+  assert.deepEqual(fabricSize(knit, crop, 200, 1.5), [20, 15])
+  assert.deepEqual(
+    fabricSize(
+      raster(240, 120, () => 0x555555),
+      crop,
+      200,
+      1.5,
+    ),
+    [0, 0],
+  )
+  assert.equal(trace(knit, crop, 20, 15, 'fabric', 2, 145).rows.length, 15)
+})
+test('find both repeat axes, suggest outliers, respect ties and extract from the knitting origin', () => {
+  const rows = Array.from({ length: 13 }, (_, y) =>
+    Array.from({ length: 20 }, (_, x) => ((y % 3) * 2 + (x % 5)) % 4),
+  )
+  rows[4][3] = 5
+  assert.deepEqual(findRepeat(rows), [5, 3])
+  assert.deepEqual(checkRepeat(rows, 5, 3), [{ x: 3, y: 4, yarn: 1 }])
+  assert.equal(rows[4][3], 5)
+  assert.deepEqual(checkRepeat(rows, 0, 3), [])
+  assert.deepEqual(
+    extractRepeat(rows, 5, 3),
+    rows.slice(10).map((r) => r.slice(0, 5)),
+  )
+  assert.deepEqual(checkRepeat([[1, 0, 2, 0, 1, 0, 2, 0]], 2, 1), [])
+  assert.deepEqual(
+    findRepeat([
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ]),
+    [4, 2],
+  )
+})

@@ -1,4 +1,22 @@
-import { Chart, gridSize, Point, project, rectangle, trace, TraceMode, validCrop } from './trace'
+import { stitchEditor } from './stitch-editor'
+import { checkRepeat, Correction, extractRepeat, findRepeat } from './trace-repeat'
+import {
+  cardPattern,
+  cardRows,
+  cellAt,
+  dimensions,
+  fabricSize,
+  snapGrid,
+  symbolPalette,
+  Chart,
+  gridChoices,
+  Point,
+  project,
+  rectangle,
+  trace,
+  TraceMode,
+  validCrop,
+} from './trace'
 
 const element = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T
@@ -12,7 +30,8 @@ export function traceDialog(
   name: string,
   bed: number,
 ): Promise<number[][] | undefined> {
-  const dialog = element<HTMLDialogElement>('trace')
+  const editor = stitchEditor(name)
+  const { options } = editor
   const photo = element<HTMLCanvasElement>('tracePhoto')
   const output = element<HTMLCanvasElement>('traceOutput')
   const view = element('traceView')
@@ -22,16 +41,12 @@ export function traceDialog(
     height = field('traceHeight'),
     cutoff = field('traceCutoff')
   const grid = field('traceGrid'),
-    apply = button('useTrace'),
-    undo = button('traceUndo')
+    apply = button('useTrace')
   const fit = button('traceFit'),
     message = element('traceMessage')
-  const events = new AbortController()
-  const options = { signal: events.signal }
 
   const { width: w, height: h } = image
   const small = w <= bed && h <= 2000
-  element('traceName').textContent = name
   width.max = String(bed)
   mode.value = small ? 'blocks' : 'art'
   colors.value = small ? '2' : '3'
@@ -39,21 +54,111 @@ export function traceDialog(
   grid.checked = false
   let corners = rectangle(0, 0, w, h)
   let focus: Point[] | undefined
-  let chart: Chart,
-    brush = 1,
-    zoom = 1
-  const edits: { x: number; y: number; before: number }[][] = []
+  let chart: Chart
+  const across = field('repeatWidth'),
+    high = field('repeatHeight')
+  const paper = field('tracePaper'),
+    curve = field('traceBend'),
+    ink = field('traceInk')
+  const gaugeX = field('fabricX'),
+    gaugeY = field('fabricY')
+  const first = field('traceFirst'),
+    invert = field('traceInvert')
+  const marker = element('traceMarker')
+  gaugeX.value = field('gaugeX').value || '28'
+  gaugeY.value = field('gaugeY').value || '38'
+  paper.checked = ink.checked = invert.checked = false
+  curve.value = '0'
+  first.value = '1'
+  let trim = false,
+    learning = false,
+    learned = false,
+    repeats = false
+  let examples: Point[] = []
+  let issues: Correction[] = []
+  let issue = 0
+  let snapped: Point[] | undefined
+  let tile: number[][] | undefined
+  let sourceRow = (y: number) => y
+  const bend = () => (mode.value === 'fabric' ? 0 : curve.valueAsNumber / 100)
+  const gaugeRatio = () => gaugeY.valueAsNumber / gaugeX.valueAsNumber
+  const gaugeValid = () => gaugeX.validity.valid && gaugeY.validity.valid
+  const activeIssue = () => issues[issue]
+  function tools() {
+    const symbols = mode.value === 'symbols',
+      card = mode.value === 'card',
+      fabric = mode.value === 'fabric'
+    element('traceAdjustBar').hidden = repeats || !!activeIssue()
+    element('traceRepeatBar').hidden = !repeats || !!activeIssue()
+    element('traceReview').hidden = !activeIssue()
+    button('traceAdjust').ariaPressed = String(!repeats)
+    button('traceRepeats').ariaPressed = String(repeats)
+    button('traceAdjust').disabled = !!tile
+    button('traceRepeats').disabled = learning || apply.disabled
+    button('traceLearn').hidden = !symbols
+    button('traceLearn').disabled = apply.disabled && !learning
+    button('traceLearn').textContent = learning ? 'Cancel key' : learned ? 'Reset key' : 'Learn key'
+    button('traceClassify').hidden = !learning
+    button('traceClassify').disabled = !learning || !chart.colors.every((_, i) => examples[i])
+    element('traceInkLabel').hidden = symbols || card || fabric || colors.value !== '2'
+    element('traceCutoffLabel').hidden =
+      fabric || (!card && !symbols && (colors.value !== '2' || ink.checked))
+    element('tracePaperLabel').hidden = fabric
+    element('traceBendLabel').hidden = fabric || learning
+    element('bendValue').textContent = curve.value + '%'
+    element('traceGauge').hidden = !fabric
+    element('traceInvertLabel').hidden =
+      element('traceFirstLabel').hidden =
+      button('traceTrim').hidden =
+        !card
+    button('traceTrim').textContent = trim ? 'Restore joins' : 'Trim joins'
+    button('snapGrid').hidden = card || fabric || learning
+    button('snapGrid').textContent = snapped ? 'Revert snap' : 'Snap to grid'
+    button('snapGrid').disabled = apply.disabled
+    button('findGrid').textContent = card ? 'Count rows' : fabric ? 'Find stitches' : 'Find grid'
+    colors.disabled = card || !!tile
+    for (const el of [
+      mode,
+      width,
+      height,
+      cutoff,
+      button('findGrid'),
+      button('traceReset'),
+      across,
+      high,
+      button('detectRepeat'),
+      button('checkRepeat'),
+    ])
+      el.disabled = !!tile
+    button('extractRepeat').textContent = tile ? 'Restore chart' : 'Extract tile'
+    apply.textContent = tile ? 'Use tile' : 'Use pattern'
+    element('traceHint').textContent = learning
+      ? 'Select a yarn, then click a matching cell in the original chart. Include a blank if it represents a yarn.'
+      : card
+        ? 'Crop to the active columns, excluding side holes. Count the rows before trimming pairs of solid joining rows.'
+        : fabric
+          ? 'Crop a flat section. Check the texture estimate against your gauge. Folds can hide stitches.'
+          : 'Drag a box around a motif. Move the corners to its outer edges. Retracing resets edits.'
+  }
   const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
   function proportions() {
-    const [a, b, c, d] = corners
-    const ratio = (distance(a, d) + distance(b, c)) / (distance(a, b) + distance(d, c))
+    const [cw, ch] = dimensions(corners)
+    const ratio = (ch / cw) * (mode.value === 'fabric' && gaugeValid() ? gaugeRatio() : 1)
     height.value = String(clamp(Math.round(width.valueAsNumber * ratio), 1, 2000))
   }
   function full() {
+    trim = false
+    first.value = '1'
+    curve.value = '0'
     corners = rectangle(0, 0, w, h)
     focus = undefined
-    width.value = String(small ? w : Math.min(w, 80))
-    proportions()
+    if (mode.value === 'card') {
+      width.value = '24'
+      height.value = '60'
+    } else {
+      width.value = String(small ? w : Math.min(w, 80))
+      proportions()
+    }
   }
   function layout() {
     const xs = (focus ?? rectangle(0, 0, w, h)).map((p) => p.x)
@@ -82,14 +187,24 @@ export function traceDialog(
     const polygon = new Path2D()
     const screen = (p: Point) => ({ x: p.x * ratio + x, y: p.y * ratio + y })
     const points = corners.map(screen)
-    points.forEach((p) => polygon.lineTo(p.x, p.y))
+    const map = project(points, bend())
+    function path(shape: Path2D, v: number, reverse = false) {
+      const n = bend() ? 32 : 1
+      for (let i = 0; i <= n; i++) {
+        const p = map(reverse ? 1 - i / n : i / n, v)
+        shape.lineTo(p.x, p.y)
+      }
+    }
+    if (validCrop(corners)) {
+      path(polygon, 0)
+      path(polygon, 1, true)
+    } else points.forEach((p) => polygon.lineTo(p.x, p.y))
     polygon.closePath()
     const shade = new Path2D(polygon)
     shade.rect(0, 0, photo.width, photo.height)
     c.fillStyle = '#13283375'
     c.fill(shade, 'evenodd')
     if (grid.checked && validCrop(corners) && width.validity.valid && height.validity.valid) {
-      const map = project(points)
       c.beginPath()
       const line = (a: Point, b: Point) => {
         c.moveTo(a.x, a.y)
@@ -98,7 +213,11 @@ export function traceDialog(
       const cols = width.valueAsNumber,
         rows = height.valueAsNumber
       for (let i = 1; i < cols; i++) line(map(i / cols, 0), map(i / cols, 1))
-      for (let i = 1; i < rows; i++) line(map(0, i / rows), map(1, i / rows))
+      for (let i = 1; i < rows; i++) {
+        const steps = bend() ? 24 : 1
+        for (let j = 0; j < steps; j++)
+          line(map(j / steps, i / rows), map((j + 1) / steps, i / rows))
+      }
       c.strokeStyle = '#00837975'
       c.lineWidth = 0.85
       c.stroke()
@@ -118,76 +237,77 @@ export function traceDialog(
       c.lineWidth = 2.5
       c.stroke()
     }
+    function highlight(x: number, y: number, color: string) {
+      const cell = new Path2D()
+      for (const p of rectangle(x, y, 1, 1)) {
+        const pt = map(p.x / width.valueAsNumber, p.y / height.valueAsNumber)
+        cell.lineTo(pt.x, pt.y)
+      }
+      cell.closePath()
+      c.lineWidth = 4
+      c.strokeStyle = '#182c39'
+      c.stroke(cell)
+      c.lineWidth = 2
+      c.strokeStyle = color
+      c.stroke(cell)
+    }
+    if (learning) examples.forEach((p, i) => highlight(p.x, p.y, chart.colors[i]))
+    const selected = activeIssue()
+    if (selected) {
+      if (repeats) {
+        const dx = across.valueAsNumber,
+          dy = high.valueAsNumber
+        let shown = 0
+        for (let y = selected.y % dy; y < output.height && shown < 8; y += dy)
+          for (let x = selected.x % dx; x < output.width && shown < 8; x += dx) {
+            if (chart.rows[y][x] === selected.yarn) {
+              highlight(x, sourceRow(y), '#63f4d1')
+              shown++
+            }
+          }
+      } else examples.forEach((p) => highlight(p.x, p.y, '#63f4d1'))
+      highlight(selected.x, sourceRow(selected.y), '#ffac23')
+    }
     fit.textContent = focus ? 'Show page' : 'Zoom to crop'
   }
   function resize() {
     photo.width = photo.parentElement!.clientWidth
     photo.height = photo.parentElement!.clientHeight
     drawSource()
-    const size =
-      Math.min((view.clientWidth - 24) / output.width, (view.clientHeight - 24) / output.height) *
-      zoom
-    output.style.width = output.width * size + 'px'
-    output.style.height = output.height * size + 'px'
-    button('traceZoom').disabled = zoom >= 32
-    button('traceOut').disabled = zoom <= 1
   }
-  function paint(x: number, y: number, id: number) {
-    chart.rows[y][x] = id
-    const c = output.getContext('2d')!
-    c.fillStyle = chart.colors[id]
-    c.fillRect(x, y, 1, 1)
-  }
-  function preview() {
-    const c = output.getContext('2d')!
-    chart.rows.forEach((row, y) =>
-      row.forEach((id, x) => {
-        c.fillStyle = chart.colors[id]
-        c.fillRect(x, y, 1, 1)
-      }),
+  function showChart(brush = editor.brush) {
+    editor.show(
+      chart,
+      {
+        locked: learning || !!tile,
+        examples: learning ? examples : undefined,
+        symbols: mode.value === 'symbols' && colors.value === '4' && !learning && !learned,
+        limit: ['blocks', 'fabric', 'art'].includes(mode.value) ? Number(colors.value) : 0,
+      },
+      brush,
     )
+    resize()
   }
-  function palette() {
-    const yarns = element('traceYarns')
-    yarns.replaceChildren()
-    const symbols = mode.value === 'symbols' && colors.value === '4'
-    chart.colors.forEach((color, i) => {
-      const b = document.createElement('button'),
-        dot = document.createElement('i')
-      dot.style.background = color
-      b.ariaPressed = String(brush === i)
-      b.append(dot, symbols ? ['Blank', 'Dot', 'Cross', 'Fill'][i] : String(i + 1))
-      b.title = 'Paint with ' + b.textContent
-      b.onclick = () => {
-        brush = i
-        palette()
-      }
-      yarns.append(b)
-    })
-    const picker = document.createElement('input')
-    picker.type = 'color'
-    picker.title = 'Change the selected yarn color'
-    picker.ariaLabel = picker.title
-    picker.value = chart.colors[brush]
-    picker.onchange = () => {
-      chart.colors[brush] = picker.value
-      palette()
-      preview()
-    }
-    yarns.append(picker)
+  function stopReview() {
+    issues = []
+    issue = 0
+    marker.hidden = true
   }
-  function update(note = '') {
+  function update(note = '', keepSnap = false) {
+    if (!keepSnap) snapped = undefined
+    stopReview()
+    learning = learned = false
+    examples = []
+    repeats = false
+    tile = undefined
+    sourceRow = (y) => y
     const symbols = mode.value === 'symbols'
-    for (const o of colors.options) o.disabled = symbols && !['2', '4'].includes(o.value)
-    element('traceCutoffLabel').hidden = !symbols && colors.value !== '2'
+    const custom = symbols && !['2', '4'].includes(colors.value)
     element('inkValue').textContent = cutoff.value
     drawSource()
     apply.disabled = true
-    undo.disabled = true
-    edits.length = 0
-    output.hidden = true
-    element('traceYarns').replaceChildren()
-    element('traceSize').textContent = ''
+    tools()
+    editor.reset()
     if (!validCrop(corners)) {
       message.textContent = 'Move the corners apart so the four sides do not cross.'
       return
@@ -196,33 +316,262 @@ export function traceDialog(
       message.textContent = 'Choose 2–' + bed + ' stitches and 1–2,000 rows.'
       return
     }
-    const cols = width.valueAsNumber,
-      rows = height.valueAsNumber
-    chart = trace(
-      image,
-      corners,
-      cols,
-      rows,
-      mode.value as TraceMode,
-      Number(colors.value),
-      cutoff.valueAsNumber,
-    )
-    output.width = cols
-    output.height = rows
-    output.hidden = false
-    brush = Math.min(1, chart.colors.length - 1)
-    element('traceSize').textContent = cols + ' × ' + rows
+    const cols = width.valueAsNumber
+    if (mode.value === 'fabric' && !gaugeValid()) {
+      message.textContent = 'Enter a positive stitch and row gauge.'
+      return
+    }
+    chart = readChart()
+    if (mode.value === 'card') {
+      const card = cardPattern(chart.rows, trim, first.valueAsNumber || 1)
+      first.max = String(card.rows.length)
+      if (!first.validity.valid) {
+        message.textContent = 'Choose a first row within the card.'
+        return
+      }
+      sourceRow = card.sourceRow
+      chart.rows = card.rows
+    }
+    across.max = across.value = String(cols)
+    high.max = high.value = String(chart.rows.length)
+    if (custom) {
+      startLearning()
+      return
+    }
+    apply.disabled = false
+    tools()
+    showChart(Math.min(1, chart.colors.length - 1))
     message.textContent =
       note ||
       (symbols
         ? 'Check the symbols against the printed key. Select a yarn to change its color or paint cells.'
         : 'Choose a yarn and paint to correct stitches. Adjusting the crop or settings resets edits.')
-    preview()
-    palette()
-    resize()
-    apply.disabled = false
+  }
+  function readChart(templates?: Point[], uncertain?: Correction[]) {
+    return trace(
+      image,
+      corners,
+      width.valueAsNumber,
+      height.valueAsNumber,
+      mode.value as TraceMode,
+      Number(colors.value),
+      cutoff.valueAsNumber,
+      {
+        bend: bend(),
+        normalize: paper.checked && mode.value !== 'fabric',
+        invert: invert.checked,
+        colorInk: ink.checked && ['art', 'blocks'].includes(mode.value),
+        templates,
+        onAmbiguous: (x, y, yarn) => uncertain?.push({ x, y, yarn }),
+      },
+    )
   }
 
+  function on(id: string, action: () => void) {
+    button(id).addEventListener('click', action, options)
+  }
+  function startLearning() {
+    learning = true
+    learned = false
+    examples = []
+    if (chart.colors.length !== Number(colors.value))
+      chart.colors = symbolPalette.slice(0, Number(colors.value))
+    // Use the binary preview until the whole key is available.
+    chart.rows = chart.rows.map((row) => row.map((id) => Number(id !== 0)))
+    grid.checked = true
+    apply.disabled = true
+    editor.reset()
+    tools()
+    showChart(0)
+    message.textContent =
+      'Click an example for yarn 1 on the original. The preview stays binary until you apply the key.'
+  }
+  function teach(p: Point) {
+    const cell = cellAt(corners, bend(), width.valueAsNumber, height.valueAsNumber, p)
+    if (!cell) return
+    const brush = editor.brush
+    if (examples.some((v, i) => i !== brush && v.x === cell.x && v.y === cell.y)) {
+      message.textContent = 'That cell already represents another yarn.'
+      return
+    }
+    examples[brush] = cell
+    const next = chart.colors.findIndex((_, i) => !examples[i])
+    message.textContent =
+      next < 0
+        ? 'Key ready. Apply it to classify every cell.'
+        : 'Click an example for yarn ' + (next + 1) + ' on the original.'
+    tools()
+    editor.palette(next >= 0 ? next : brush)
+    drawSource()
+  }
+  on('traceLearn', () => {
+    if (learning || learned) {
+      if (!['2', '4'].includes(colors.value)) colors.value = '4'
+      update()
+    } else startLearning()
+  })
+  on('traceClassify', () => {
+    const uncertain: Correction[] = []
+    const mapped = readChart(examples, uncertain)
+    if (examples.some(({ x, y }, i) => mapped.rows[y][x] !== i)) {
+      message.textContent =
+        'Two examples look identical. Pick clearer cells or adjust the threshold and teach again.'
+      return
+    }
+    chart.rows = mapped.rows
+    learning = false
+    learned = true
+    apply.disabled = false
+    tools()
+    showChart()
+    message.textContent = 'Key applied. Check unusual marks and paint any corrections.'
+    if (uncertain.length) {
+      issues = uncertain
+      issue = 0
+      review()
+    }
+  })
+  on('snapGrid', () => {
+    const restoring = !!snapped
+    if (snapped) {
+      corners = snapped
+      snapped = undefined
+    } else {
+      snapped = corners
+      corners = snapGrid(image, corners, width.valueAsNumber, height.valueAsNumber, bend())
+    }
+    grid.checked = true
+    update(
+      restoring
+        ? 'Original crop restored.'
+        : 'Check the grid overlay. Revert snap restores the previous crop.',
+      true,
+    )
+  })
+  on('fitGauge', () => {
+    if (validCrop(corners) && width.validity.valid && gaugeValid()) {
+      proportions()
+      update('Rows fitted to the crop and gauge.')
+    }
+  })
+  on('traceTrim', () => {
+    trim = !trim
+    first.value = '1'
+    update(
+      trim
+        ? 'Removed pairs of fully punched rows where present. Check the new row count.'
+        : 'Joining rows restored.',
+    )
+  })
+  for (const el of [curve, paper, ink, invert, first, gaugeX, gaugeY])
+    el.addEventListener('input', () => update(), options)
+  function repeatTab(open: boolean) {
+    stopReview()
+    repeats = open
+    tools()
+    drawSource()
+    message.textContent = open
+      ? 'Find a repeat or set its size. Check stitches compares corresponding cells across copies.'
+      : 'Choose a yarn to paint corrections.'
+  }
+  on('traceAdjust', () => repeatTab(false))
+  on('traceRepeats', () => repeatTab(true))
+  on('detectRepeat', () => {
+    const [x, y] = findRepeat(chart.rows)
+    across.value = String(x)
+    high.value = String(y)
+    message.textContent =
+      x === output.width && y === output.height
+        ? 'No smaller repeat found. Enter a known repeat size to check it.'
+        : 'Suggested ' +
+          x +
+          ' × ' +
+          y +
+          ' tile. Check for intentional differences before extracting.'
+  })
+  function validRepeat() {
+    if (!across.validity.valid || !high.validity.valid) {
+      message.textContent = 'Choose a repeat size inside the chart.'
+      return false
+    }
+    if (across.valueAsNumber === output.width && high.valueAsNumber === output.height) {
+      message.textContent = 'Find a repeat or enter a smaller width or height.'
+      return false
+    }
+    return true
+  }
+  function review() {
+    const point = activeIssue()
+    tools()
+    drawSource()
+    marker.hidden = !point
+    if (!point) {
+      message.textContent = 'Review complete. Choose a yarn to paint any further corrections.'
+      return
+    }
+    const { x, y, yarn } = point
+    element('reviewCount').textContent = issue + 1 + ' of ' + issues.length
+    element('reviewPosition').textContent =
+      'Column ' +
+      (x + 1) +
+      ' · Row ' +
+      (output.height - y) +
+      ' · Yarn ' +
+      (chart.rows[y][x] + 1) +
+      ' → ' +
+      (yarn + 1)
+    Object.assign(marker.style, {
+      left: (100 * x) / output.width + '%',
+      top: (100 * y) / output.height + '%',
+      width: 100 / output.width + '%',
+      height: 100 / output.height + '%',
+    })
+    marker.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    message.textContent = repeats
+      ? 'Matching stitches are outlined in green. Accept yarn ' +
+        (yarn + 1) +
+        ' or keep this stitch.'
+      : 'Two symbols look similar. Compare the green examples. Accept yarn ' +
+        (yarn + 1) +
+        ' or keep the current yarn.'
+  }
+  on('checkRepeat', () => {
+    if (!validRepeat()) return
+    stopReview()
+    issues = checkRepeat(chart.rows, across.valueAsNumber, high.valueAsNumber)
+    if (!issues.length) {
+      message.textContent =
+        'No clear outliers. At least three copies with a strong majority are needed.'
+      return
+    }
+    review()
+  })
+  on('traceAccept', () => {
+    const { x, y, yarn } = activeIssue()
+    editor.correct(x, y, yarn)
+    issue++
+    review()
+  })
+  on('traceKeep', () => {
+    issue++
+    review()
+  })
+  on('traceDone', () => repeatTab(repeats))
+  on('extractRepeat', () => {
+    if (tile) {
+      chart.rows = tile
+      tile = undefined
+      message.textContent = 'Full chart restored.'
+    } else {
+      if (!validRepeat()) return
+      tile = chart.rows
+      chart.rows = extractRepeat(tile, across.valueAsNumber, high.valueAsNumber)
+      message.textContent =
+        'Previewing the lower-left tile. Restore chart to edit, or use this tile as your pattern.'
+    }
+    tools()
+    showChart()
+  })
   function pointer(e: PointerEvent) {
     const { ratio, x, y } = layout()
     const box = photo.getBoundingClientRect()
@@ -232,11 +581,18 @@ export function traceDialog(
     }
   }
   let anchor: Point | undefined,
+    dragged = false,
     corner = -1
   photo.addEventListener(
     'pointerdown',
     (e) => {
       if (e.button !== 0) return
+      if (tile) return
+      if (learning) {
+        teach(pointer(e))
+        return
+      }
+      dragged = false
       anchor = pointer(e)
       corner = corners.findIndex((p) => distance(p, anchor!) * layout().ratio < 14)
       photo.setPointerCapture(e.pointerId)
@@ -246,7 +602,9 @@ export function traceDialog(
   function drag(e: PointerEvent) {
     if (!anchor) return
     const p = pointer(e)
-    if (corner < 0 && distance(p, anchor) * layout().ratio < 2) return
+    // A single screen pixel can span several source pixels on a full book page.
+    if (!dragged && distance(p, anchor) * layout().ratio < (corner < 0 ? 2 : 0.25)) return
+    dragged = true
     if (corner >= 0) corners[corner] = p
     else
       corners = rectangle(
@@ -264,7 +622,9 @@ export function traceDialog(
       drag(e)
       if (!anchor) return
       anchor = undefined
-      if (mode.value === 'art' && validCrop(corners) && width.validity.valid) proportions()
+      if (!dragged) return
+      if (['art', 'fabric'].includes(mode.value) && validCrop(corners) && width.validity.valid)
+        proportions()
       update()
     },
     options,
@@ -277,42 +637,9 @@ export function traceDialog(
     },
     options,
   )
-  function dab(e: PointerEvent) {
-    const box = output.getBoundingClientRect()
-    const x = Math.floor(((e.clientX - box.left) * output.width) / box.width),
-      y = Math.floor(((e.clientY - box.top) * output.height) / box.height)
-    const before = chart.rows[y]?.[x]
-    if (before === undefined || before === brush) return
-    edits.at(-1)!.push({ x, y, before })
-    paint(x, y, brush)
-    undo.disabled = false
+  editor.beforeEdit = () => {
+    if (activeIssue()) repeatTab(repeats)
   }
-  output.addEventListener(
-    'pointerdown',
-    (e) => {
-      if (e.button !== 0) return
-      output.setPointerCapture(e.pointerId)
-      if (edits.at(-1)?.length !== 0) edits.push([])
-      dab(e)
-    },
-    options,
-  )
-  output.addEventListener(
-    'pointermove',
-    (e) => {
-      if (output.hasPointerCapture(e.pointerId)) dab(e)
-    },
-    options,
-  )
-  undo.addEventListener(
-    'click',
-    () => {
-      while (edits.length && !edits.at(-1)!.length) edits.pop()
-      for (const { x, y, before } of edits.pop() ?? []) paint(x, y, before)
-      undo.disabled = !edits.length
-    },
-    options,
-  )
   fit.addEventListener(
     'click',
     () => {
@@ -329,28 +656,22 @@ export function traceDialog(
     },
     options,
   )
-  button('traceZoom').addEventListener(
-    'click',
-    () => {
-      zoom *= 2
-      resize()
-    },
-    options,
-  )
-  button('traceOut').addEventListener(
-    'click',
-    () => {
-      zoom /= 2
-      resize()
-    },
-    options,
-  )
   grid.addEventListener('change', drawSource, options)
   mode.addEventListener(
     'change',
     () => {
+      first.value = '1'
+      trim = false
+      curve.value = '0'
+      paper.checked = ink.checked = invert.checked = false
       if (mode.value === 'symbols') colors.value = '4'
       else if (mode.value === 'blocks') colors.value = '2'
+      else if (mode.value === 'card') {
+        colors.value = '2'
+        width.value = '24'
+        height.value = '60'
+      } else if (mode.value === 'fabric' && validCrop(corners) && width.validity.valid)
+        proportions()
       cutoff.value = mode.value === 'blocks' ? '155' : '145'
       grid.checked = mode.value !== 'art'
       update()
@@ -360,7 +681,8 @@ export function traceDialog(
   width.addEventListener(
     'input',
     () => {
-      if (mode.value === 'art' && width.validity.valid && validCrop(corners)) proportions()
+      if (['art', 'fabric'].includes(mode.value) && width.validity.valid && validCrop(corners))
+        proportions()
       update()
     },
     options,
@@ -370,10 +692,24 @@ export function traceDialog(
     'click',
     () => {
       if (!validCrop(corners)) return
-      const [cols, rows] = gridSize(image, corners, bed)
+      const fabric = mode.value === 'fabric',
+        card = mode.value === 'card'
+      if ((card && !width.validity.valid) || (fabric && !gaugeValid())) return
+      const choices = fabric || card ? [] : gridChoices(image, corners, bed, bend())
+      const [cols, rows] = fabric
+        ? fabricSize(image, corners, bed, gaugeRatio())
+        : card
+          ? [
+              width.valueAsNumber,
+              cardRows(image, corners, width.valueAsNumber, bend(), invert.checked),
+            ]
+          : (choices[0] ?? [])
       if (!cols || !rows) {
-        message.textContent =
-          'No clear grid. Tighten the crop to the outside edges or enter the stitch and row counts.'
+        message.textContent = fabric
+          ? 'No regular knit texture found. Enter the width and use Fit rows.'
+          : card
+            ? 'No clear hole spacing. Crop to the active columns and enter the row count.'
+            : 'No clear grid. Tighten the crop to the outside edges or enter the stitch and row counts.'
         return
       }
       if (mode.value === 'art') {
@@ -381,6 +717,7 @@ export function traceDialog(
         colors.value = '2'
         cutoff.value = '155'
       }
+      first.value = '1'
       width.value = String(cols)
       height.value = String(rows)
       grid.checked = true
@@ -389,43 +726,25 @@ export function traceDialog(
           cols +
           ' stitches by ' +
           rows +
-          ' rows. Check that the grid follows the printed edges.',
+          ' rows. ' +
+          (choices.length > 1
+            ? 'Nearby crops also suggest ' +
+              choices
+                .slice(1)
+                .map((size) => size.join(' × '))
+                .join(' or ') +
+              '. Check the overlay.'
+            : 'Check the grid against the original.'),
       )
     },
     options,
   )
   full()
-  dialog.showModal()
   const observer = new ResizeObserver(resize)
   observer.observe(view)
   update()
-  return new Promise((resolve) => {
-    // Finish synchronously. A queued close event may arrive after another image opens.
-    function finish(result?: number[][]) {
-      observer.disconnect()
-      events.abort()
-      element('traceYarns').replaceChildren()
-      photo.width = output.width = 1
-      dialog.close()
-      resolve(result)
-    }
-    for (const cancel of dialog.querySelectorAll('[data-trace-cancel]'))
-      cancel.addEventListener('click', () => finish(), options)
-    dialog.addEventListener(
-      'cancel',
-      (e) => {
-        e.preventDefault()
-        finish()
-      },
-      options,
-    )
-    apply.addEventListener(
-      'click',
-      () => {
-        const rgb = chart.colors.map((color) => parseInt(color.slice(1), 16))
-        finish(chart.rows.map((row) => row.map((i) => rgb[i])).reverse())
-      },
-      options,
-    )
+  return editor.result.finally(() => {
+    observer.disconnect()
+    photo.width = 1
   })
 }

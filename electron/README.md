@@ -21,14 +21,25 @@ Image reduction can give different palette choices from Qt, especially on photog
 
 Click **Trace** to use any supported image. **Open image**, drop and paste also start tracing for JPEGs and oversized images. Stitch-sized PNGs still open directly. Processing runs locally. Large photos are sampled at up to 3,072 pixels on the longest side.
 
-1. Drag a rectangle around one motif or repeat. Move the four handles to the outer corners and use **Zoom to crop** for finer adjustments. Leave out captions and row numbers.
-2. Pick a source type.
-   - **Printed blocks** samples the center of each stitch. Try **Find grid** after cropping a regular chart. Check that the lines follow the block edges. For faint grids, curved pages or charts over 256 rows, enter the counts yourself.
-   - **Chart symbols** reads blanks, dots, crosses and filled squares on light paper. With four yarns, select each symbol and change its color with the square color picker to match the printed key. With two yarns, all marks become one color.
-   - **Artwork or fabric** averages each stitch area. Choose the stitch width first, then adjust the rows for your gauge. Photos of finished knitting approximate the visible motif and can miss stitches at folds or seams.
-3. For two yarns, adjust **Ink threshold** to control which cells turn black. For colored art and blocks, three to six yarns use local color clustering. Check the preview before knitting.
-4. Select a yarn and paint corrections directly onto the preview. **Undo** reverses a brush stroke. Finish crop and sampling changes before painting because they regenerate the preview.
-5. Select **Use pattern**, then **Export PNG**. Each stitch becomes one pixel. Tracing clears mirroring and switches two-color-only modes to multicolor slip when the result needs more yarns. Cancel leaves the current design unchanged.
+1. Drag a rectangle around the pattern. Leave out captions and row numbers. Include at least three copies to check a repeat. Move the four handles to the outside edges and use **Zoom to crop** for finer adjustments.
+2. Choose a source and check the overlay against the original.
+   - **Printed blocks** samples the middle of each cell. **Find grid** estimates the stitch and row counts and reports alternatives if nearby crops disagree. Enter them yourself for faint grids or charts over 256 rows. For two inks with similar brightness choose **Separate by color**.
+   - **Chart symbols** recognizes blank, dot, cross and fill. With two yarns all marks use the same yarn. To teach different symbols, finish aligning the chart, choose the yarn count and press **Learn key**. Teaching starts automatically for three, five or six yarns. Click one example cell *inside the chart* per yarn, including the background. Use the yarn buttons to replace examples, then **Apply key**. For close matches, compare the highlighted cell with the green examples and accept the alternative yarn or keep the current one.
+   - **Punchcard** starts at 24 × 60. Exclude side holes, set the active width and try **Count rows**. Select **Light holes** for a dark card on light backing. **Trim joins** removes pairs of fully punched rows at the ends. Check for intentional solid rows. Set **First row from bottom** on the remaining card to rotate the starting row.
+   - **Knitted fabric** uses a flat crop and your measured stitches and rows per 10 cm. Try **Find stitches** for a texture estimate or enter a known width and press **Fit rows**. Folds, seams and pattern stripes can mislead the estimate.
+   - **Artwork** averages the area of each stitch. Set the width and adjust the row count for your gauge.
+3. For paper, try **Even lighting** for shadows and **Page curve** for bowed rows. Adjust **Ink threshold** where available. On ruled charts, set the counts first, then use **Snap to grid** to nudge the crop edges by up to six image pixels. Compare the overlay and **Revert snap** if necessary. Finish these adjustments before teaching or painting. Retracing resets the key and edits.
+4. Select a yarn to paint corrections or use the square picker to change its color. **Undo** reverses a brush stroke or an accepted suggestion.
+5. Optionally open **Repeats**. **Find repeat** suggests a width and height, or enter your own. **Check stitches** compares matching positions across copies. It highlights a difference on both views when at least three samples are available and two thirds agree. Choose **Accept** or **Keep** for each. Intentional variations and errors repeated in every copy need your judgment. **Extract tile** previews the lower-left repeat. **Restore chart** returns to the full design.
+6. Select **Use pattern** or **Use tile**, then **Export PNG**. Each stitch becomes one pixel. Tracing clears mirroring and switches two-color-only modes to multicolor slip when the result needs more yarns. Cancel leaves the current design unchanged.
+
+## Edit individual stitches
+
+Open **Edit → Edit pixels** to paint an existing design, including a stitch-sized PNG. The same controls are available under **Paint** in Trace.
+
+- Select a yarn below the canvas. Click a pixel or drag to draw a continuous stroke. Right-click or Alt-click a pixel to pick its yarn. The square color picker recolors every stitch of the selected yarn. **+ Yarn** appears when the palette has room under the yarn limit.
+- Zoom in with **+**. **Grid** shows cell boundaries when the stitches are large enough. Use **Ctrl+Z** and **Ctrl+Y** or the arrow buttons to undo and redo strokes. Grid lines and review markers never appear in the PNG.
+- The editor works on the base pattern with its current yarn colors, before mirroring, placement and repeats. **Cancel** discards the session. **Apply edits** commits the yarn-colored image as one undoable image edit and clears row notes and yarn assignments. Check the yarn order before knitting. **Export PNG** saves a copy of the resulting chart.
 
 ## Before knitting
 

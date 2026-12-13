@@ -2,7 +2,15 @@ import { indexPixels } from './pattern'
 
 export type Point = { x: number; y: number }
 export type ImageSource = Pick<ImageData, 'width' | 'height' | 'data'>
-export type TraceMode = 'art' | 'blocks' | 'symbols'
+export type TraceMode = 'art' | 'blocks' | 'symbols' | 'card' | 'fabric'
+export type TraceOptions = {
+  bend?: number
+  normalize?: boolean
+  invert?: boolean
+  colorInk?: boolean
+  templates?: Point[]
+  onAmbiguous?: (x: number, y: number, alternative: number) => void
+}
 
 export function rectangle(x: number, y: number, width: number, height: number) {
   return [
@@ -23,7 +31,7 @@ export function validCrop(corners: Point[]) {
 
 // Map the unit square onto the four outside corners of a photographed chart.
 // The preview grid and the sampler must use exactly the same perspective.
-export function project([a, b, c, d]: Point[]) {
+export function project([a, b, c, d]: Point[], bend = 0) {
   const dx = b.x - c.x,
     dy = b.y - c.y,
     ex = d.x - c.x,
@@ -34,6 +42,7 @@ export function project([a, b, c, d]: Point[]) {
   const g = (sx * ey - sy * ex) / det,
     h = (dx * sy - dy * sx) / det
   return (u: number, v: number) => {
+    v += bend * 4 * u * (1 - u)
     const scale = 1 + g * u + h * v
     return {
       x: (a.x + (b.x - a.x + g * b.x) * u + (d.x - a.x + h * d.x) * v) / scale,
@@ -42,8 +51,8 @@ export function project([a, b, c, d]: Point[]) {
   }
 }
 
-function sampler(image: ImageSource, corners: Point[]) {
-  const map = project(corners)
+function sampler(image: ImageSource, corners: Point[], bend = 0) {
+  const map = project(corners, bend)
   return (u: number, v: number) => {
     const { x, y } = map(u, v)
     const col = Math.max(0, Math.min(image.width - 1, Math.floor(x)))
@@ -58,8 +67,8 @@ function light(data: Uint8ClampedArray, i: number) {
 
 // A chart has many aligned color transitions at multiples of one cell.
 // Score integer stitch counts by how well edges align with cell boundaries.
-export function gridSize(image: ImageSource, corners: Point[], bed: number) {
-  const sample = sampler(image, corners),
+export function gridSize(image: ImageSource, corners: Point[], bed: number, bend = 0) {
+  const sample = sampler(image, corners, bend),
     data = image.data
   function estimate(horizontal: boolean, limit: number) {
     const n = 1024
@@ -70,20 +79,27 @@ export function gridSize(image: ImageSource, corners: Point[], bed: number) {
       for (let i = 0; i < n; i++) {
         const t = (i + 0.5) / n
         const p = horizontal ? sample(t, across) : sample(across, t)
-        const brightness = light(data, p)
-        if (i) edges[i] += Math.max(0, Math.abs(brightness - previous) - 6)
-        previous = brightness
+        if (i)
+          edges[i] += Math.max(
+            0,
+            Math.abs(data[p] - data[previous]) - 8,
+            Math.abs(data[p + 1] - data[previous + 1]) - 8,
+            Math.abs(data[p + 2] - data[previous + 2]) - 8,
+          )
+        previous = p
       }
     }
     const total = edges.reduce((a, b) => a + b, 0)
     if (!total) return 0
+    // Rule out harmonics at the source pixel frequency.
+    const size = dimensions(corners)[horizontal ? 0 : 1]
     let best = 0.12,
       count = 0
-    for (let k = 3; k <= Math.min(limit, n / 4); k++) {
+    for (let k = 3; k <= Math.min(limit, n / 4, size / 3); k++) {
       let alignment = 0
       for (let i = 1; i < n; i++) alignment += edges[i] * Math.cos((2 * Math.PI * i * k) / n)
       const score = alignment / total
-      if (score > best) {
+      if (score > best * (count ? 1.08 : 1)) {
         best = score
         count = k
       }
@@ -102,15 +118,72 @@ export function trace(
   mode: TraceMode,
   colors: number,
   cutoff: number,
+  options: TraceOptions = {},
 ): Chart {
-  const sample = sampler(image, corners),
+  const sample = sampler(image, corners, options.bend),
     data = image.data
   const symbols = mode === 'symbols'
+  const gain = options.normalize ? paperGain(image, sample) : () => 1
+  const card = mode === 'card'
+  const binary = colors === 2 && !options.colorInk && mode !== 'fabric'
+  const templates = options.templates?.map(({ x, y }) => glyph(x, y))
+  function glyph(x: number, y: number) {
+    const bits = new Uint8Array(49)
+    const scale = gain((x + 0.5) / width, (y + 0.5) / height)
+    for (let k = 0; k < 49; k++) {
+      const p = sample(
+        (x + 0.5 + ((k % 7) - 3) * 0.1) / width,
+        (y + 0.5 + (Math.floor(k / 7) - 3) * 0.1) / height,
+      )
+      bits[k] = Number(light(data, p) * scale < cutoff)
+    }
+    return bits
+  }
   // Stay inside printed cells. For continuous artwork average the whole patch.
   const steps = symbols ? 7 : mode === 'blocks' ? 3 : 5
-  const span = symbols ? 0.63 : mode === 'blocks' ? 0.42 : 1
+  const span = symbols ? 0.63 : mode === 'blocks' ? 0.42 : mode === 'fabric' ? 0.76 : 1
   const total = steps * steps
   function cell(x: number, y: number) {
+    const u = (x + 0.5) / width,
+      v = (y + 0.5) / height
+    const scale = gain(u, v)
+    if (card) {
+      // Sample an annulus around the center. A printed pilot dot alone
+      // should not pass as a punched hole.
+      let dark = 0
+      for (let k = 0; k < 16; k++) {
+        const angle = (k * Math.PI) / 8
+        const p = sample(
+          u + (0.21 * Math.cos(angle)) / width,
+          v + (0.21 * Math.sin(angle)) / height,
+        )
+        if (light(data, p) * scale < cutoff) dark++
+      }
+      return Number(options.invert ? dark < 8 : dark > 8)
+    }
+    if (templates?.length) {
+      const mark = glyph(x, y)
+      let best = Infinity,
+        second = Infinity,
+        alternative = 0,
+        choice = 0
+      templates.forEach((t, id) => {
+        let d = 0
+        for (let j = 0; j < 49; j++) d += mark[j] ^ t[j]
+        if (d < best) {
+          second = best
+          alternative = choice
+          best = d
+          choice = id
+        } else if (d < second) {
+          second = d
+          alternative = id
+        }
+      })
+      // Exact matches include the examples themselves. Review near-ties only.
+      if (best > 0 && second - best <= 1) options.onAmbiguous?.(x, y, alternative)
+      return choice
+    }
     let red = 0,
       green = 0,
       blue = 0,
@@ -125,7 +198,7 @@ export function trace(
           dy = (j + 0.5) / steps - 0.5
         const p = sample((x + 0.5 + span * dx) / width, (y + 0.5 + span * dy) / height)
         if (symbols) {
-          if (light(data, p) < cutoff) {
+          if (light(data, p) * scale < cutoff) {
             ink++
             sumX += i
             sumY += j
@@ -148,7 +221,10 @@ export function trace(
       const spread = radius / ink - (sumX * sumX + sumY * sumY) / (ink * ink)
       return spread > 2.6 ? 2 : 1
     }
-    if (colors === 2) return 3 * red + 6 * green + blue < cutoff * 10 * total ? 1 : 0
+    if (binary) return (3 * red + 6 * green + blue) * scale < cutoff * 10 * total ? 1 : 0
+    red = Math.min(255 * total, red * scale)
+    green = Math.min(255 * total, green * scale)
+    blue = Math.min(255 * total, blue * scale)
     return (
       (Math.round(red / total) << 16) | (Math.round(green / total) << 8) | Math.round(blue / total)
     )
@@ -157,7 +233,222 @@ export function trace(
   const rows = Array.from({ length: height }, (_, y) =>
     Array.from({ length: width }, (_, x) => cell(x, y)),
   )
-  if (colors === 2) return { rows, colors: ['#ffffff', '#000000'] }
-  if (symbols) return { rows, colors: ['#ffffff', '#33866e', '#e6a928', '#54332f'] }
+  if (templates?.length) return { rows, colors: symbolPalette.slice(0, colors) }
+  if (binary || card) return { rows, colors: ['#ffffff', '#000000'] }
+  if (symbols) return { rows, colors: symbolPalette.slice(0, 4) }
   return indexPixels(rows, colors, mode === 'blocks')
+}
+
+export const symbolPalette = ['#ffffff', '#33866e', '#e6a928', '#54332f', '#5560ad', '#cb5470']
+
+export function dimensions([a, b, c, d]: Point[]) {
+  const length = (p: Point, q: Point) => Math.hypot(p.x - q.x, p.y - q.y)
+  return [(length(a, b) + length(c, d)) / 2, (length(a, d) + length(b, c)) / 2]
+}
+
+function padded(image: ImageSource, corners: Point[], dx: number, dy: number) {
+  return corners.map(({ x, y }, i) => ({
+    x: Math.max(0, Math.min(image.width, x + (i === 0 || i === 3 ? -dx : dx))),
+    y: Math.max(0, Math.min(image.height, y + (i < 2 ? -dy : dy))),
+  }))
+}
+
+// Keep the user's crop. When edge placement changes the estimate, offer
+// the other plausible sizes instead of silently changing the selection.
+export function gridChoices(image: ImageSource, corners: Point[], bed: number, bend = 0) {
+  const choices: number[][] = []
+  for (const margin of [0, 2, -2]) {
+    const crop = margin ? padded(image, corners, margin, margin) : corners
+    if (!validCrop(crop)) continue
+    const [w, h] = gridSize(image, crop, bed, bend)
+    if (w && h && !choices.some(([x, y]) => x === w && y === h)) choices.push([w, h])
+  }
+  return choices
+}
+
+// Fit opposing edges independently of the page's perspective. A dark rule
+// should have lighter paper on both sides. Do not chase ink on a blank crop.
+export function snapGrid(
+  image: ImageSource,
+  corners: Point[],
+  width: number,
+  height: number,
+  bend = 0,
+) {
+  const size = dimensions(corners)
+  function offset(horizontal: boolean, count: number) {
+    const reach = Math.min(6, Math.floor((size[horizontal ? 0 : 1] / count) * 0.45))
+    const stride = Math.max(1, Math.ceil(count / 100))
+    let best = 0,
+      shift = 0
+    for (let step = -reach; step <= reach; step++) {
+      const crop = horizontal ? padded(image, corners, step, 0) : padded(image, corners, 0, step)
+      if (!validCrop(crop)) continue
+      const sample = sampler(image, crop, bend)
+      const at = (t: number, f: number) =>
+        light(image.data, horizontal ? sample(t, f) : sample(f, t))
+      let score = 0
+      for (let k = 1; k < count; k += stride)
+        for (let l = 0; l < 64; l++) {
+          const f = (l + 0.5) / 64
+          score += Math.min(at((k - 0.2) / count, f), at((k + 0.2) / count, f)) - at(k / count, f)
+        }
+      if (score > best || (score === best && Math.abs(step) < Math.abs(shift))) {
+        best = score
+        shift = step
+      }
+    }
+    return shift
+  }
+  const adjusted = padded(image, corners, offset(true, width), offset(false, height))
+  return validCrop(adjusted) ? adjusted : corners
+}
+
+// Estimate white paper in overlapping patches, then interpolate the gain.
+// Limit amplification in solid ink regions.
+function paperGain(image: ImageSource, sample: ReturnType<typeof sampler>) {
+  const n = 8,
+    gains: number[] = []
+  for (let y = 0; y <= n; y++)
+    for (let x = 0; x <= n; x++) {
+      const patch: number[] = []
+      for (let j = -5; j <= 5; j++)
+        for (let i = -5; i <= 5; i++) {
+          const u = (x + i / 5) / n,
+            v = (y + j / 5) / n
+          if (u >= 0 && u <= 1 && v >= 0 && v <= 1) patch.push(light(image.data, sample(u, v)))
+        }
+      patch.sort((a, b) => a - b)
+      const paper = patch[Math.floor(0.9 * patch.length)]
+      gains.push(paper < 75 ? 1 : Math.min(2, 245 / paper))
+    }
+  return (u: number, v: number) => {
+    const x = u * n,
+      y = v * n,
+      i = Math.floor(x),
+      j = Math.floor(y)
+    const start = j * (n + 1) + i
+    const blend = (k: number) => gains[k] + (x - i) * (gains[k + 1] - gains[k])
+    return blend(start) * (1 - y + j) + blend(start + n + 1) * (y - j)
+  }
+}
+
+// A physical card has a mark at each cell center, including small guide holes.
+// Prefer the fundamental over higher harmonics and ignore the joining edges.
+export function cardRows(
+  image: ImageSource,
+  corners: Point[],
+  columns: number,
+  bend = 0,
+  lightHoles = false,
+) {
+  const sample = sampler(image, corners, bend)
+  const [w, h] = dimensions(corners)
+  const expected = (h * columns) / w
+  const n = Math.min(1024, Math.ceil(h))
+  const profile = new Float64Array(n)
+  for (let i = 0; i < n; i++)
+    for (let x = 0; x < columns; x++) {
+      const at = (dx: number) => light(image.data, sample((x + 0.5 + dx) / columns, (i + 0.5) / n))
+      const contrast = (at(-0.43) + at(0.43)) / 2 - at(0)
+      profile[i] += Math.max(0, (lightHoles ? -contrast : contrast) - 10)
+    }
+  const total = profile.reduce((a, b) => a + b, 0)
+  let rows = 0,
+    best = 0.15 * total
+  for (
+    let r = Math.max(2, Math.floor(expected * 0.55));
+    r <= Math.min(n / 3, expected * 1.7);
+    r++
+  ) {
+    let score = 0
+    for (let i = 0; i < n; i++) score -= profile[i] * Math.cos((2 * Math.PI * r * (i + 0.5)) / n)
+    if (score > best) {
+      rows = r
+      best = score
+    }
+  }
+  return rows
+}
+
+// Autocorrelate short, high-pass profiles across the knit. Reject weak
+// texture and prefer the first strong peak over doubled stitch pitches.
+export function fabricSize(image: ImageSource, corners: Point[], bed: number, gaugeRatio: number) {
+  const sample = sampler(image, corners),
+    size = dimensions(corners)
+  function count(horizontal: boolean, limit: number) {
+    const n = Math.min(1024, Math.floor(size[horizontal ? 0 : 1]))
+    const max = Math.min(100, Math.floor(n / 3))
+    const min = Math.max(3, Math.ceil(n / limit))
+    const scores = new Float64Array(max + 2)
+    const line = new Float64Array(n)
+    for (let j = 0; j < 20; j++) {
+      const f = (j + 0.5) / 20
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n
+        line[i] = light(image.data, horizontal ? sample(t, f) : sample(f, t))
+      }
+      let energy = 0
+      for (let i = 0; i < n - 1; i++) {
+        line[i] -= line[i + 1]
+        energy += line[i] ** 2
+      }
+      if (energy < 12 * n) continue
+      for (let lag = min - 1; lag <= max + 1; lag++) {
+        let dot = 0
+        for (let i = 0; i < n - 1 - lag; i++) dot += line[i] * line[i + lag]
+        scores[lag] += dot / energy
+      }
+    }
+    let best = 3,
+      period = 0
+    for (let i = min; i <= max; i++)
+      if (scores[i] > best && scores[i] >= scores[i - 1] && scores[i] >= scores[i + 1]) {
+        best = scores[i] * 1.2
+        const curve = 2 * scores[i] - scores[i - 1] - scores[i + 1]
+        period = i + (curve ? (scores[i + 1] - scores[i - 1]) / (2 * curve) : 0)
+      }
+    return period ? Math.min(limit, Math.round(n / period)) : 0
+  }
+  const cols = count(true, bed),
+    rows = count(false, 2000)
+  const ratio = (gaugeRatio * size[1]) / size[0]
+  if (cols) return [cols, Math.min(2000, Math.max(1, Math.round(cols * ratio)))]
+  if (rows) return [Math.min(bed, Math.max(2, Math.round(rows / ratio))), rows]
+  return [0, 0]
+}
+
+// Invert the preview map for a click on the photographed legend example.
+export function cellAt(corners: Point[], bend: number, width: number, height: number, p: Point) {
+  const map = project(corners, bend)
+  let u = 0.5,
+    v = 0.5
+  for (let i = 0; i < 8; i++) {
+    const a = map(u, v),
+      b = map(u + 0.001, v),
+      c = map(u, v + 0.001)
+    const bx = b.x - a.x,
+      by = b.y - a.y,
+      cx = c.x - a.x,
+      cy = c.y - a.y
+    const det = bx * cy - by * cx
+    u += (0.001 * ((p.x - a.x) * cy - (p.y - a.y) * cx)) / det
+    v += (0.001 * ((p.y - a.y) * bx - (p.x - a.x) * by)) / det
+  }
+  if (u >= 0 && u < 1 && v >= 0 && v < 1)
+    return { x: Math.floor(u * width), y: Math.floor(v * height) }
+}
+
+export function cardPattern(rows: number[][], trim: boolean, first: number) {
+  let top = 0,
+    end = rows.length
+  if (trim) {
+    const solid = (i: number) => rows[i].every((id) => id === 1)
+    if (end > 2 && solid(0) && solid(1)) top = 2
+    if (end - top > 2 && solid(end - 1) && solid(end - 2)) end -= 2
+  }
+  const count = end - top
+  const offset = Number.isInteger(first) && first >= 1 && first <= count ? first - 1 : 0
+  const sourceRow = (y: number) => top + ((y + count - offset) % count)
+  return { rows: Array.from({ length: count }, (_, y) => rows[sourceRow(y)]), sourceRow }
 }

@@ -251,9 +251,11 @@
       <div class="traceControls">
         <label
           >Source<select id="traceMode">
-            <option value="art">Artwork or fabric</option>
+            <option value="art">Artwork</option>
             <option value="blocks">Printed blocks</option>
             <option value="symbols">Chart symbols</option>
+            <option value="card">Punchcard</option>
+            <option value="fabric">Knitted fabric</option>
           </select></label
         >
         <label>Stitches<input id="traceWidth" type="number" min="2" required /></label>
@@ -273,6 +275,65 @@
           <input type="range" min="1" max="255" id="traceCutoff"
         /></label>
       </div>
+      <div class="traceTools">
+        <div class="traceTabs">
+          <button id="traceAdjust" aria-pressed="true">Adjust</button>
+          <button id="traceRepeats" aria-pressed="false">Repeats</button>
+        </div>
+        <div class="traceBar" id="traceAdjustBar">
+          <button id="snapGrid" title="Align the crop edges with printed grid lines">
+            Snap to grid
+          </button>
+          <label id="traceInkLabel"
+            ><input type="checkbox" id="traceInk" /> Separate by color</label
+          >
+          <label id="tracePaperLabel"
+            ><input type="checkbox" id="tracePaper" /> Even lighting</label
+          >
+          <label id="traceBendLabel"
+            >Page curve<input
+              type="range"
+              id="traceBend"
+              min="-15"
+              max="15"
+              step="0.25"
+              value="0" /><output id="bendValue"></output
+          ></label>
+          <button id="traceLearn">Learn key</button>
+          <button id="traceClassify">Apply key</button>
+          <label id="traceInvertLabel"
+            ><input type="checkbox" id="traceInvert" /> Light holes</label
+          >
+          <label id="traceFirstLabel"
+            >First row from bottom<input type="number" id="traceFirst" min="1" value="1" required
+          /></label>
+          <button id="traceTrim">Trim joins</button>
+          <div class="traceBar" id="traceGauge">
+            <span>Per 10 cm</span>
+            <label
+              >Stitches<input id="fabricX" type="number" min="1" max="200" step="any" required
+            /></label>
+            <label
+              >Rows<input id="fabricY" type="number" min="1" max="300" step="any" required
+            /></label>
+            <button id="fitGauge">Fit rows</button>
+          </div>
+        </div>
+        <div class="traceBar" id="traceRepeatBar" hidden>
+          <button id="detectRepeat">Find repeat</button>
+          <label>Across<input type="number" min="2" id="repeatWidth" required /></label>
+          <label>High<input type="number" min="1" id="repeatHeight" required /></label>
+          <button id="checkRepeat">Check stitches</button>
+          <button id="extractRepeat">Extract tile</button>
+        </div>
+        <div class="traceBar" id="traceReview" hidden>
+          <strong id="reviewCount"></strong>
+          <span id="reviewPosition"></span>
+          <button id="traceAccept">Accept</button>
+          <button id="traceKeep">Keep</button>
+          <button id="traceDone">Done</button>
+        </div>
+      </div>
       <div class="tracePair">
         <section>
           <div class="line">
@@ -282,15 +343,25 @@
             <button id="traceFit">Zoom to crop</button><button id="traceReset">Full image</button>
           </div>
           <div class="traceStage"><canvas id="tracePhoto"></canvas></div>
-          <div class="traceHint">
+          <div class="traceHint" id="traceHint">
             Drag a box around one motif. Move the four corners to its outer edges.
           </div>
         </section>
         <section>
           <div class="line">
-            <strong>Stitch preview</strong><span id="traceSize"></span>
+            <strong title="Click or drag to paint. Right-click to pick a yarn."
+              ><i data-lucide="pencil"></i> Paint</strong
+            ><span id="traceSize"></span>
             <div class="spacer"></div>
-            <button id="traceUndo"><i data-lucide="rotate-ccw"></i>Undo</button>
+            <label title="Show cell boundaries when zoomed in"
+              ><input type="checkbox" id="pixelGrid" /> Grid</label
+            >
+            <button id="traceUndo" aria-label="Undo" title="Undo (Ctrl+Z)">
+              <i data-lucide="rotate-ccw"></i>
+            </button>
+            <button id="traceRedo" aria-label="Redo" title="Redo (Ctrl+Y)">
+              <i data-lucide="rotate-cw"></i>
+            </button>
             <button id="traceZoom" aria-label="Zoom in on stitches">
               <i data-lucide="plus"></i>
             </button>
@@ -298,7 +369,15 @@
               <i data-lucide="minus"></i>
             </button>
           </div>
-          <div class="traceStage" id="traceView"><canvas id="traceOutput"></canvas></div>
+          <div class="traceStage" id="traceView">
+            <div id="traceCanvas">
+              <canvas
+                id="traceOutput"
+                title="Click or drag to paint. Right-click to pick a yarn."
+              ></canvas
+              ><span hidden id="pixelLines"></span><span hidden id="traceMarker"></span>
+            </div>
+          </div>
           <div class="line" id="traceYarns"></div>
         </section>
       </div>
@@ -315,6 +394,7 @@
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
       </div>
       <p id="dimensions"></p>
+      <button id="pixelEdit"><i data-lucide="pencil"></i>Edit pixels</button>
       <div class="actions">
         <button id="undo">Undo</button><button id="redo">Redo</button>
         <button data-edit="left">Rotate left</button><button data-edit="right">Rotate right</button>

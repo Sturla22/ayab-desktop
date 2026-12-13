@@ -1038,7 +1038,7 @@ dialog button:not(.primary):enabled:hover,
 }
 #trace[open] {
   display: grid;
-  grid-template-rows: auto auto minmax(260px, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(246px, 1fr) auto;
   gap: 14px;
 }
 #trace .line {
@@ -1071,7 +1071,7 @@ dialog button:not(.primary):enabled:hover,
   gap: 14px;
   align-items: end;
   background: #f1f6f6;
-  padding: 12px 16px 15px;
+  padding: 10px 14px;
   border-radius: 10px;
 }
 #trace label {
@@ -1102,7 +1102,7 @@ dialog button:not(.primary):enabled:hover,
 }
 .tracePair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 20px;
   min-height: 0;
 }
@@ -1218,4 +1218,122 @@ dialog button:not(.primary):enabled:hover,
 }
 #traceYarns input {
   margin-left: 4px;
+}
+
+/* Source adjustments and repeat review share one row. */
+.traceTools,
+.traceBar,
+.traceTabs,
+.traceTools label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.traceTools,
+.traceBar {
+  flex-wrap: wrap;
+}
+.traceTools {
+  font-size: 13px;
+  color: var(--muted);
+}
+.traceTabs {
+  gap: 2px;
+  background: #edf3f3;
+  border-radius: 9px;
+  padding: 3px;
+}
+#trace .traceTools button {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+#trace .traceTabs button {
+  background: transparent;
+  color: var(--muted);
+}
+#trace .traceTools button[aria-pressed='true'],
+#trace #traceAccept,
+#trace #traceClassify:enabled {
+  color: white;
+  background: var(--green);
+}
+.traceTools input {
+  accent-color: var(--green);
+  margin: 0;
+}
+.traceTools label {
+  gap: 6px;
+  white-space: nowrap;
+}
+.traceTools input[type='number'] {
+  width: 66px;
+  height: 30px;
+  margin: 0;
+  padding: 0 5px;
+}
+#traceBend {
+  width: 85px;
+}
+#bendValue {
+  min-width: 38px;
+  color: var(--green);
+}
+#traceCanvas {
+  position: relative;
+  flex: none;
+  margin: auto;
+}
+#traceMarker {
+  position: absolute;
+  pointer-events: none;
+  outline: 2px solid #ffac23;
+  box-shadow: 0 0 0 4px #192d3b;
+}
+#reviewCount {
+  color: var(--green);
+}
+#trace #traceYarns button[data-learned] {
+  border-bottom-color: var(--green);
+}
+#trace .traceStage canvas[hidden] {
+  display: none;
+}
+
+#trace.painting {
+  grid-template-rows: auto minmax(246px, 1fr) auto;
+}
+#trace.painting .traceControls,
+#trace.painting .traceTools,
+#trace.painting .tracePair section:first-child {
+  display: none;
+}
+#trace.painting .tracePair {
+  grid-template-columns: minmax(0, 1fr);
+}
+#pixelEdit {
+  width: 100%;
+  background: var(--soft);
+  color: var(--green);
+}
+#pixelGrid {
+  accent-color: var(--green);
+  vertical-align: middle;
+}
+#pixelLines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, #727c8885 1px, transparent 1px),
+    linear-gradient(to bottom, #727c8885 1px, transparent 1px);
+}
+.tracePair strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#trace .tracePair button[aria-label] {
+  width: 30px;
+  padding: 0;
 }

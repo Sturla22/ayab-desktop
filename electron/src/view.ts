@@ -13,6 +13,8 @@ import {
   MessageSquare,
   CircleHelp,
   RotateCcw,
+  RotateCw,
+  Pencil,
   Flower2,
   Layers,
   Grid3x3,
@@ -42,6 +44,7 @@ import {
   sizeEstimate,
   yarnCue,
 } from './guidance'
+import { editPixels } from './stitch-editor'
 import { traceDialog } from './trace-dialog'
 import { draw, strip } from './fabric'
 import type { Progress } from './protocol'
@@ -60,6 +63,8 @@ createIcons({
     MessageSquare,
     CircleHelp,
     RotateCcw,
+    RotateCw,
+    Pencil,
     Flower2,
     Layers,
     Grid3x3,
@@ -1111,6 +1116,12 @@ $('undo').onclick = () => {
 $('redo').onclick = () => {
   past.push(pixels)
   apply(future.pop()!)
+}
+$('pixelEdit').onclick = async () => {
+  if (hardware || playing) return
+  dialog('editor').close()
+  const next = await editPixels(pattern, title, value('limit', 2, 6))
+  if (next && !hardware && !playing) edit(next)
 }
 $('original').onclick = () => edit(original)
 for (const el of document.querySelectorAll<HTMLElement>('[data-edit]'))
