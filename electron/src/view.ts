@@ -718,7 +718,12 @@ function defaults() {
   original = pixels
   past.length = future.length = 0
   range = undefined
-  slipLimit = Math.min(6, Math.max(2, new Set(pixels.flat()).size))
+  const distinct = new Set<number>()
+  for (const row of pixels) {
+    for (const color of row) distinct.add(color)
+    if (distinct.size >= 6) break
+  }
+  slipLimit = Math.min(6, Math.max(2, distinct.size))
   input('limit').value = String(slipLimit)
   zoom = 1
   resetPattern()

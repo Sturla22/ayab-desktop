@@ -93,6 +93,8 @@ async function test(dir, design) {
       const log = await prompt()
       const received = []
       decoder.read(readFileSync(uart), (p) => {
+        if (p[0] === 0xc1 && process.argv.includes('--compact'))
+          assert.deepEqual(p, [0xc1, 0, 0x80, 0x74])
         received.push(p)
         controller.receive(p)
       })
@@ -108,6 +110,15 @@ async function test(dir, design) {
     await exchange([0x84], move(1) + '\nadc SetVoltage 1 2.5\n' + move(3))
     await exchange([0xc1, 0x82])
     if (design) {
+      if (process.argv.includes('--compact') && design.job.mode === 'slip') {
+        const first = pending[0]
+        assert.equal(first[1], 0x43)
+        // A corrupted span must trigger a fresh request for the same pass.
+        pending[0] = Buffer.from(first)
+        pending[0][5] ^= 1
+        await exchange([0x82])
+        assert.deepEqual(pending[0], first)
+      }
       // Eight central needles occupy bits 0..7 of a single expander.
       // Sample at the last working needle before the carriage clears the bed.
       let low = 255

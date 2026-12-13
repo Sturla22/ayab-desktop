@@ -66,21 +66,21 @@ function start(path: string, pattern: Pattern, settings: Settings, testing: bool
   const receive = (bytes: Buffer) => {
     if (port !== device) return
     try {
+      // Publish each pass immediately, but only one snapshot of a burst of
+      // sensor readings or diagnostic text from the same device read.
+      let pending = false
       decoder.read(bytes, (packet) => {
         if (port !== device) return
         const phase = driver.phase,
           line = driver.line
         driver.receive(packet)
-        if (
-          phase !== driver.phase ||
-          line !== driver.line ||
-          packet[0] === 0xee ||
-          packet[0] === 0x84
-        ) {
-          if (phase !== driver.phase || line !== driver.line) since = Date.now()
+        if (phase !== driver.phase || line !== driver.line) {
+          since = Date.now()
           report()
-        }
+          pending = false
+        } else if (packet[0] === 0xee || packet[0] === 0x84) pending = true
       })
+      if (pending && port === device) report()
     } catch (error) {
       fail(error as Error)
     }

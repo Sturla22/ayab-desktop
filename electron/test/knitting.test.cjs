@@ -67,18 +67,18 @@ test('API 6 golden CRC and SLIP packet framing across reads', () => {
     [5, 1],
   ])
 })
-function machine(job) {
+function machine(job, ack = [193, 0]) {
   const messages = [],
     decoder = new Decoder()
   const c = new Controller(job, (raw) => decoder.read(raw, (p) => messages.push(p)))
   c.info()
   c.receive([195, 6, 1, 0, 1])
   assert.deepEqual(messages[0], [3])
-  assert.deepEqual(messages[1], [5, 1, crc([5, 1])])
+  assert.deepEqual(messages[1], [5, job.machine, crc([5, job.machine])])
   c.receive([197, 0])
   c.receive([132, 0, 0, 0, 0, 0, 0, 0, 0, 1])
-  assert.deepEqual(messages[2].slice(0, 4), [1, job.first, job.first + job.width - 1, 2])
-  c.receive([193, 0])
+  assert.deepEqual(messages[2].slice(0, 4), [1, job.first, job.first + job.width - 1, 0x82])
+  c.receive(ack)
   return { c, messages }
 }
 test('controller retries across wrap and resends the final blank before disconnect', () => {
@@ -99,6 +99,65 @@ test('controller retries across wrap and resends the final blank before disconne
   assert.deepEqual(messages.at(-1), [3])
   c.receive([195, 6, 1, 0, 1])
   assert.equal(c.phase, 'last')
+})
+test('only a verified compact start enables short replies, including retries after wrap', () => {
+  const { pixels, masks } = require('./flower.cjs')
+  const job = jobFor(pixels, { repeat: true })
+  for (const ack of [
+    [193, 0],
+    [193, 0, 128],
+    [193, 0, 128, 0x75],
+  ]) {
+    const { c, messages } = machine(job, ack)
+    c.receive([130, 0, 0])
+    assert.equal(messages.at(-1)[0], 0x42)
+    assert.equal(messages.at(-1).length, 30)
+  }
+  const { c, messages } = machine(job, [193, 0, 128, 0x74])
+  for (let i = 0; i < 300; i++) {
+    c.receive([130, i & 255, 0])
+    const payload = [0x43, i & 255, passAt(job, i).yarn, 24, masks[i % masks.length]]
+    assert.deepEqual(messages.at(-1), [...payload, crc(payload)])
+    c.receive([130, i & 255, 0])
+    assert.deepEqual(messages.at(-1), messages.at(-2))
+  }
+})
+test('compact rows cover the last KH-270 byte, escaped data, dense fallback and final blank', () => {
+  const j = jobFor(
+    [
+      [1, 1, 1, 1, 1, 1, 1, 1],
+      [2, 2, 2, 2, 2, 2, 1, 1],
+    ],
+    { mode: 'single', machine: 2, align: 'right' },
+  )
+  const { c, messages } = machine(j, [193, 0, 128, 0x74])
+  c.receive([130, 0, 0])
+  c.receive([130, 1, 0])
+  assert.deepEqual(messages.at(-1).slice(0, -1), [0x43, 1, 0, 26, 192])
+  c.receive([130, 2, 0])
+  assert.deepEqual(messages.at(-2).slice(0, -1), [0x43, 2, 0, 1])
+  assert.deepEqual(messages.at(-1), [3])
+  const dense = machine(jobFor([Array(200).fill(0)], { mode: 'single' }), [193, 0, 128, 0x74])
+  dense.c.receive([130, 0, 0])
+  assert.deepEqual(dense.messages.at(-1).slice(0, -1), [0x42, 0, 0, 0, ...Array(25).fill(255)])
+})
+test('color reduction preserves weighted colors and first-use ordering', () => {
+  assert.deepEqual(
+    indexPixels(
+      [
+        [0, 0x234567, 0x234567, 0x808080, 0xffffff],
+        [0xffffff, 0xeac121, 0xabcdef, 0x123456, 0],
+      ],
+      3,
+    ),
+    {
+      colors: ['#12263a', '#b5a151', '#e3eefa'],
+      rows: [
+        [0, 0, 0, 1, 2],
+        [2, 1, 2, 0, 0],
+      ],
+    },
+  )
 })
 test('reject unsupported APIs, wrong pass and controller errors', () => {
   const job = jobFor([[1, 2]])
@@ -158,7 +217,7 @@ test('continuous ribber uses the working bed, muted start flags and KH-270 carri
   c.receive([195, 6, 1, 0, 0])
   c.receive([197, 0])
   c.receive([132, 0, 2, 2, 0, 2, 0, 3, 2, 1])
-  assert.deepEqual(sent.at(-1).slice(0, 4), [1, 1, 100, 1])
+  assert.deepEqual(sent.at(-1).slice(0, 4), [1, 1, 100, 0x81])
   assert.equal(j.first, 99)
   c.receive([193, 0])
   for (let i = 0; i < 300; i++) c.receive([130, i & 255, 0])

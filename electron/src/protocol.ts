@@ -1,19 +1,29 @@
 import { Job, mask, passAt } from './pattern'
 
+// API 6 extension on this fork. Older R3/R4 firmware ignores the high
+// start bit and receives ordinary, full-width 0x42 replies throughout.
+const compactLines = 0x80
+const table = Uint8Array.from({ length: 256 }, (_, b) => {
+  for (let j = 0; j < 8; j++) b = (b >> 1) ^ (b & 1 ? 0x8c : 0)
+  return b
+})
 export function crc(data: number[]) {
   let hash = 0
-  for (const value of data) {
-    hash ^= value
-    for (let j = 0; j < 8; j++) hash = (hash >> 1) ^ (hash & 1 ? 0x8c : 0)
-  }
+  for (const b of data) hash = table[hash ^ b]
   return hash
 }
 export function frame(data: number[]) {
-  return Buffer.from([
-    192,
-    ...data.flatMap((b) => (b === 192 ? [219, 220] : b === 219 ? [219, 221] : [b])),
-    192,
-  ])
+  const bytes = Buffer.allocUnsafe(data.length * 2 + 2)
+  let n = 0
+  bytes[n++] = 192
+  for (const b of data) {
+    if (b === 192 || b === 219) {
+      bytes[n++] = 219
+      bytes[n++] = b === 192 ? 220 : 221
+    } else bytes[n++] = b
+  }
+  bytes[n++] = 192
+  return bytes.subarray(0, n)
 }
 export class Decoder {
   private bytes: number[] = []
@@ -45,6 +55,7 @@ export type Progress = {
   result?: string
 }
 export class Controller {
+  private compact = false
   phase = 'info'
   line = -1
   direction = 0
@@ -75,7 +86,22 @@ export class Controller {
     this.send(frame([3]))
   }
   private write(bytes: number[]) {
-    this.send(frame([...bytes, crc(bytes)]))
+    bytes.push(crc(bytes))
+    this.send(frame(bytes))
+  }
+  private writeLine(n: number, yarn: number, last: boolean, bits: number[]) {
+    if (this.compact) {
+      let start = 0,
+        end = bits.length
+      while (end && bits[end - 1] === 0) end--
+      while (start < end && bits[start] === 0) start++
+      // Bit zero remains the final-pass flag. The upper bits are a byte offset.
+      if (end - start < bits.length) {
+        this.write([0x43, n, yarn, (start << 1) | Number(last), ...bits.slice(start, end)])
+        return
+      }
+    }
+    this.write([0x42, n, yarn, Number(last), ...bits])
   }
   receive(packet: number[]) {
     const [type, n] = packet
@@ -119,9 +145,12 @@ export class Controller {
             '.',
         )
       this.phase = 'start'
-      this.write([1, job.left, job.right, job.flags])
-    } else if (type === 0xc1 && this.phase === 'start') this.phase = 'select'
-    else if (type === 0x82 && ['select', 'knit', 'flush'].includes(this.phase)) {
+      this.write([1, job.left, job.right, job.flags | compactLines])
+    } else if (type === 0xc1 && this.phase === 'start') {
+      this.compact =
+        packet.length === 4 && packet[2] === compactLines && packet[3] === crc(packet.slice(0, 3))
+      this.phase = 'select'
+    } else if (type === 0x82 && ['select', 'knit', 'flush'].includes(this.phase)) {
       if (packet[2]) throw Error('The controller reported a row error.')
       if (
         n === ((this.line + 1) & 255) &&
@@ -132,7 +161,7 @@ export class Controller {
         throw Error('Unexpected pass request. Stop and restart the job.')
       const passIndex = job.resume + this.line
       const pass = passAt(job, passIndex)
-      this.write([0x42, n, pass?.yarn ?? 0, pass ? 0 : 1, ...mask(job, passIndex)])
+      this.writeLine(n, pass?.yarn ?? 0, !pass, mask(job, passIndex))
       this.phase = pass ? 'knit' : 'flush'
       // A final blank selects no needles while knitting the last pass.
       // Wait for the info response before allowing the port to close.

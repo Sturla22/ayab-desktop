@@ -40,6 +40,25 @@ async function main() {
           path: path.join(process.env.SHOT_DIR, name + '.png'),
         })
     }
+    if (process.env.BENCH_PREVIEW) {
+      console.log(
+        await win.evaluate(() => {
+          const timings = {}
+          for (const id of ['chart', 'fabric']) {
+            const button = document.getElementById(id)
+            button.click()
+            const samples = Array.from({ length: 15 }, () => {
+              const start = performance.now()
+              button.click()
+              return performance.now() - start
+            })
+            timings[id + 'Ms'] = samples.sort((a, b) => a - b)[7]
+          }
+          return timings
+        }),
+      )
+      return
+    }
     await shot('electron')
     await win.click('#review')
     await win.fill('#name0', 'Moss')
@@ -249,9 +268,12 @@ async function wireless(win, shot) {
           3: [195, 6, 1, 0, 0],
           5: [197, 0],
           4: [196, 0],
-          42: [238, ...Buffer.from('Hall 512')],
         }[p[0]]
         if (reply) socket.send(frame(reply))
+        if (p[0] === 42)
+          socket.send(
+            Buffer.concat(['Hall ', '51', '2'].map((text) => frame([238, ...Buffer.from(text)]))),
+          )
         if (p[0] === 47) quit = true
         if (p[0] === 5)
           setTimeout(() => {
@@ -276,8 +298,15 @@ async function wireless(win, shot) {
     await win.click('#choose')
     await win.click('#utilities')
     await win.click('#diagnose')
+    await win.evaluate(() => {
+      window.logs = []
+      window.ayab.progress((p) => {
+        if (p.result?.startsWith('Hall ')) window.logs.push(p.result)
+      })
+    })
     await win.click('[data-code="42"]')
     await win.waitForFunction(() => document.querySelector('#log').textContent.includes('Hall 512'))
+    assert.deepEqual([...new Set(await win.evaluate(() => window.logs))], ['Hall 512'])
     await win.click('#diagnostics .primary')
     for (let i = 0; i < 30 && !quit; i++) await new Promise((r) => setTimeout(r, 50))
     assert.ok(quit)

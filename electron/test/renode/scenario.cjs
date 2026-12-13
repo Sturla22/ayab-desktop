@@ -14,7 +14,7 @@ module.exports = function scenario(send, onDrop) {
   const requests = []
   const controller = new Controller(job, (raw) => {
     decoder.read(raw, (p) => {
-      if (p[0] === 0x42) {
+      if (p[0] === 0x42 || p[0] === 0x43) {
         requests.push(p[1])
         const bits = Array(25).fill(0)
         if (p[1] === 0) {
@@ -28,7 +28,7 @@ module.exports = function scenario(send, onDrop) {
           }
           assert.deepEqual(raw, lost)
         } else assert.equal(p[3], 1)
-        assert.deepEqual(p.slice(4, -1), bits)
+        assert.deepEqual(p.slice(4, -1), p[0] === 0x42 ? bits : bits.slice(0, p[1] === 0 ? 2 : 0))
       }
       send(raw)
     })

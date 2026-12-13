@@ -52,7 +52,15 @@ async function session(round, version, rig) {
   const port = new SerialPort({ path: await target(), baudRate: 115200, autoOpen: false })
   const decoder = new Decoder()
   const packets = []
-  port.on('data', (data) => decoder.read(data, (p) => packets.push(p)))
+  let received = 0
+  let lastPacket = 0
+  port.on('data', (data) => {
+    received += data.length
+    decoder.read(data, (p) => {
+      lastPacket = performance.now()
+      packets.push(p)
+    })
+  })
   let fault
   port.on('error', (e) => (fault = e))
   async function take(ms = 1500) {
@@ -124,6 +132,26 @@ async function session(round, version, rig) {
       driver.command(id)
       for (let i = 0; i < 16 && !pattern.test(driver.result); i++) driver.receive(await take())
       assert.match(driver.result, pattern)
+    }
+    if (round === 1 && process.env.BENCH_USB) {
+      const times = []
+      received = 0
+      for (let i = 0; i < 101; i++) {
+        const start = performance.now()
+        driver.command(0x2b)
+        let packet
+        do {
+          packet = await take()
+          assert.equal(packet[0], 0xee)
+        } while (packet.length !== 2 || packet[1] !== 10)
+        times.push(lastPacket - start)
+      }
+      times.sort((a, b) => a - b)
+      console.log('Encoder diagnostics', {
+        medianMs: times[50],
+        p95Ms: times[95],
+        bytes: received / times.length,
+      })
     }
     driver.command(0x2f)
     assert.deepEqual(await request(checked([5, 1])), [0xc5, 0])

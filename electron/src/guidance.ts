@@ -1,4 +1,4 @@
-import { Job, passAt } from './pattern'
+import { Job, passAt, Pattern } from './pattern'
 
 export function location(job: Job, index: number) {
   const pass = passAt(job, index)
@@ -60,7 +60,7 @@ export function floats(job: Job, threshold: number) {
   return spans
 }
 
-export function reductions(pixels: number[][], palette: string[], rows: number[][]) {
+export function reductions(pixels: number[][], palette: string[], rows: Pattern['rows']) {
   const colors = palette.map((c) => parseInt(c.slice(1), 16))
   let changed = 0
   const original = new Set<number>()

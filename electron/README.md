@@ -52,6 +52,12 @@ Run `npm run smoke` after building to exercise the Electron window with Playwrig
 
 The TypeScript planner and serial controller are independent of the UI. Tests compare the 68 yarn and needle selections for pattern 391 against the Qt reference and exercise CRC, SLIP framing, retry, wrap and completion handling. Electron builds use separate prerelease tags so the Qt stable update feed stays independent.
 
+## Performance checks
+
+Run `npm run benchmark` to measure incremental job heap, planning, image reduction, controller time and outgoing SLIP bytes per reply. The benchmark uses synthetic requests with a compact-line acknowledgment. It excludes device and USB latency. Use `BENCH_PREVIEW=1 npm run smoke` on Linux to time repeated chart and fabric draws in a test window. Set `BENCH_USB=1` on the [bare Uno test](test/fixture/README.md) to measure 101 encoder diagnostic replies. Compare runs on the same system.
+
+This fork requests compact API 6 lines with start flag `0x80`. Only a valid `C1 00 80 74` reply enables them. The controller then trims zero bytes at the edges of each mask, preserving the yarn, byte position, final flag and CRC. Full-width replies, retries and older firmware still work. No previous mask is needed to decode a line.
+
 ## Real firmware integration
 
 See [USB, two-board fixture and physical swatch tests](test/fixture/README.md) for the opt-in physical suites.
@@ -67,7 +73,7 @@ export RENODE_AVR=/path/to/renode-avr/renode
 npm run test:uno -- /path/to/ayab_monolithic_uno.hex
 ```
 
-The R3 runner also checks the 68-pass multicolor and six-pass ribber traces against active-low expander outputs at two speeds. For the patched firmware, add `--candidate` after the HEX path to enable the one-step reversal and quit/reinitialization regressions. The released v1.0.1 is the straight-traverse baseline and is known to fail the reversal case.
+The R3 runner also checks the 68-pass multicolor and six-pass ribber traces against active-low expander outputs at two speeds. For the patched firmware, add `--candidate` after the HEX path to enable the one-step reversal and quit/reinitialization regressions. Add `--compact` alongside `--candidate` for the optimized R3 firmware to verify negotiation and retry a corrupted compact line. The released v1.0.1 is the straight-traverse baseline and is known to fail the reversal case.
 
 CI verifies and boots the [v1.0.1 release HEX](https://github.com/Sturla22/ayab-firmware/releases/tag/v1.0.1) at address zero. The firmware executes unchanged, including Arduino initialization, interrupts, timers and serial routines. Renode drives Hall voltages on A0/A1 and encoder transitions on D2/D3, sends Electron packets through USART0 and records GPIO register writes to both I²C expander addresses. This excludes the bootloader, USB bridge, physical expander electronics and machine timing.
 

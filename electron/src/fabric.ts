@@ -52,6 +52,10 @@ function loop(color: string, variant: number) {
   }
   return tile
 }
+// Keep only the most recent palette. Repainting or zooming can reuse its tiles.
+let palette = ''
+let tiles: HTMLCanvasElement[][] = []
+
 export function draw(
   canvas: HTMLCanvasElement,
   job: Job,
@@ -77,7 +81,6 @@ export function draw(
   const c = canvas.getContext('2d')!,
     dx = w / width,
     dy = h / height
-  const tiles = colors.map((color) => Array.from({ length: 6 }, (_, i) => loop(color, i)))
   for (let r = 0; r < height; r++) {
     const y = (height - 1 - r) * dy
     rows[r].forEach((id, x) => {
@@ -86,6 +89,11 @@ export function draw(
     })
   }
   if (fabric && dy > 2) {
+    const key = colors.join(',')
+    if (palette !== key) {
+      tiles = colors.map((color) => Array.from({ length: 6 }, (_, i) => loop(color, i)))
+      palette = key
+    }
     c.fillStyle = '#0a0b134f'
     c.fillRect(0, 0, w, h)
     for (let r = 0; r < height; r++) {
