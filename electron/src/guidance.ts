@@ -4,7 +4,7 @@ export function location(job: Job, index: number) {
   const pass = passAt(job, index)
   if (!pass) return 'End of pattern'
   const repeat =
-    index < job.passes.length ? 1 : 2 + Math.floor((index - job.passes.length) / job.cycle.length)
+    index < job.passCount ? 1 : 2 + Math.floor((index - job.passCount) / job.cycleLength)
   return (
     (job.repeat ? 'Repeat ' + repeat + ' · ' : '') +
     'Row ' +
@@ -26,7 +26,10 @@ export function selectionSide(first: number, index: number) {
 export function changeOrder(job: Job) {
   const changes: number[] = []
   if (job.mode !== 'single')
-    for (const p of job.passes) if (p.yarn !== changes.at(-1)) changes.push(p.yarn)
+    for (let i = 0; i < job.passCount; i++) {
+      const { yarn } = passAt(job, i)!
+      if (yarn !== changes.at(-1)) changes.push(yarn)
+    }
   return changes
 }
 export function yarnCue(job: Job, index: number, first = false) {

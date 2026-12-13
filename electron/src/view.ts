@@ -154,7 +154,7 @@ $('review').onclick = () => {
       settings.start +
       1 +
       ' design rows · ' +
-      job.passes.length +
+      job.passCount +
       ' passes · ' +
       Math.max(0, sequence.length - 1) +
       ' yarn changes' +
@@ -278,8 +278,7 @@ function nextPassInstructions(i: number) {
 }
 function restartPreview() {
   const i = input('restartIndex').valueAsNumber - 1
-  btn('setPass').disabled =
-    !Number.isSafeInteger(i) || i < 0 || (!job.repeat && i >= job.passes.length)
+  btn('setPass').disabled = !Number.isSafeInteger(i) || i < 0 || (!job.repeat && i >= job.passCount)
   if (btn('setPass').disabled) {
     text('restartPreview', 'Choose a valid pass in this job.')
     return -1
@@ -421,8 +420,8 @@ function rebuild(preserve = false) {
   text(
     'passCount',
     (job.repeat ? '∞ · ' : '') +
-      job.passes.length.toLocaleString() +
-      (job.passes.length === 1 ? ' pass' : ' passes') +
+      job.passCount.toLocaleString() +
+      (job.passCount === 1 ? ' pass' : ' passes') +
       (endRow ? ' · through row ' + endRow : ''),
   )
   text('unselected', mode === 'single' ? 'Yarn 2' : 'Slip')
@@ -504,16 +503,15 @@ function stopPlaying() {
 function jump(i: number) {
   if (hardware) return
   stopPlaying()
-  index = job.repeat ? Math.max(0, i) : Math.min(Math.max(0, i), job.passes.length - 1)
-  finished = !job.repeat && i >= job.passes.length
+  index = job.repeat ? Math.max(0, i) : Math.min(Math.max(0, i), job.passCount - 1)
+  finished = !job.repeat && i >= job.passCount
   render()
 }
 function render() {
   const pass = passAt(job, index)!,
     prev = passAt(job, index - 1),
     later = passAt(job, index + 1)
-  const lap =
-    index < job.passes.length ? 0 : 1 + Math.floor((index - job.passes.length) / job.cycle.length)
+  const lap = index < job.passCount ? 0 : 1 + Math.floor((index - job.passCount) / job.cycleLength)
   text('sensors', hardware?.sensors ?? (job.repeat ? 'Repeat ' + (lap + 1) : ''))
   const phase = hardware?.phase
   const preparing = hardware && hardware.line < 1 ? hardware : undefined
@@ -609,8 +607,8 @@ function render() {
       (finished
         ? 100
         : (lap
-            ? ((index - job.passes.length) % job.cycle.length) / job.cycle.length
-            : index / job.passes.length) * 100) +
+            ? ((index - job.passCount) % job.cycleLength) / job.cycleLength
+            : index / job.passCount) * 100) +
       '%',
   )
   $('cursor').hidden = (!index && !playing && !hardware) || finished
@@ -618,7 +616,7 @@ function render() {
   $('cursor').style.height = 100 / job.height + '%'
   const steps = $('steps')
   steps.replaceChildren()
-  const length = job.repeat ? Infinity : job.passes.length
+  const length = job.repeat ? Infinity : job.passCount
   const start = Math.max(0, Math.min(length - 5, index - 2))
   for (let i = start; i < Math.min(length, start + 5); i++) {
     const p = passAt(job, i)!,
@@ -655,7 +653,7 @@ function simulate() {
     }
     alertPass(true)
     playing = window.setInterval(() => {
-      if (!job.repeat && index === job.passes.length - 1) {
+      if (!job.repeat && index === job.passCount - 1) {
         finished = true
         stopPlaying()
       } else {
@@ -967,7 +965,7 @@ $('play').onclick = async () => {
       hardware = undefined
       interrupted = ''
       firstDirection = 0
-      jump(job.passes.length)
+      jump(job.passCount)
     } else checkpoint()
   } else {
     const start = finished ? 0 : index

@@ -1,3 +1,4 @@
+const { passAt } = require('../../dist/pattern')
 const { SerialPort, ReadlineParser } = require('serialport')
 const { once } = require('node:events')
 const { setTimeout: delay } = require('node:timers/promises')
@@ -55,7 +56,7 @@ module.exports = async function fixture(path, session, long) {
         const [low, high] = await move(steps, ms)
         assert.equal(low ^ 255, design.masks[i], 'Mask on pass ' + (i + 1))
         assert.equal(high, 255)
-        assert.equal(design.job.passes[i].yarn + 1, Number(design.yarns[i]))
+        assert.equal(passAt(design.job, i).yarn + 1, Number(design.yarns[i]))
         await move(clear, ms)
         await receive(0x82)
       }

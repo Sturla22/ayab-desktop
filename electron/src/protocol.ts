@@ -1,8 +1,10 @@
 import { Job, mask, passAt } from './pattern'
 
 // API 6 extension on this fork. Older R3/R4 firmware ignores the high
-// start bit and receives ordinary, full-width 0x42 replies throughout.
+// start bits and receives ordinary, full-width 0x42 replies throughout.
 const compactLines = 0x80
+const repeatingLines = 0x20
+const requested = compactLines | repeatingLines
 const table = Uint8Array.from({ length: 256 }, (_, b) => {
   for (let j = 0; j < 8; j++) b = (b >> 1) ^ (b & 1 ? 0x8c : 0)
   return b
@@ -55,7 +57,9 @@ export type Progress = {
   result?: string
 }
 export class Controller {
-  private compact = false
+  private formats = 0
+  private pair = -1
+  private pairBits: number[] = []
   phase = 'info'
   line = -1
   direction = 0
@@ -90,11 +94,23 @@ export class Controller {
     this.send(frame(bytes))
   }
   private writeLine(n: number, yarn: number, last: boolean, bits: number[]) {
-    if (this.compact) {
+    if (this.formats) {
       let start = 0,
         end = bits.length
       while (end && bits[end - 1] === 0) end--
       while (start < end && bits[start] === 0) start++
+      // A repeated prefix describes the entire bed, including a partial
+      // final repeat. Require savings even if the new CRC needs escaping.
+      if (this.formats & repeatingLines && end - start > bits.length / 2) {
+        for (let period = 1; period <= bits.length / 2; period++) {
+          let i = period
+          while (i < bits.length && bits[i] === bits[i - period]) i++
+          if (i === bits.length) {
+            this.write([0x44, n, yarn, Number(last), ...bits.slice(0, period)])
+            return
+          }
+        }
+      }
       // Bit zero remains the final-pass flag. The upper bits are a byte offset.
       if (end - start < bits.length) {
         this.write([0x43, n, yarn, (start << 1) | Number(last), ...bits.slice(start, end)])
@@ -145,23 +161,31 @@ export class Controller {
             '.',
         )
       this.phase = 'start'
-      this.write([1, job.left, job.right, job.flags | compactLines])
+      this.write([1, job.left, job.right, job.flags | requested])
     } else if (type === 0xc1 && this.phase === 'start') {
-      this.compact =
-        packet.length === 4 && packet[2] === compactLines && packet[3] === crc(packet.slice(0, 3))
+      if (
+        packet.length === 4 &&
+        (packet[2] === compactLines || packet[2] === requested) &&
+        packet[3] === crc(packet.slice(0, 3))
+      )
+        this.formats = packet[2]
       this.phase = 'select'
     } else if (type === 0x82 && ['select', 'knit', 'flush'].includes(this.phase)) {
       if (packet[2]) throw Error('The controller reported a row error.')
-      if (
-        n === ((this.line + 1) & 255) &&
-        (job.repeat || this.line + job.resume < job.passes.length)
-      )
+      if (n === ((this.line + 1) & 255) && (job.repeat || this.line + job.resume < job.passCount))
         this.line++
       else if (this.line < 0 || n !== (this.line & 255))
         throw Error('Unexpected pass request. Stop and restart the job.')
       const passIndex = job.resume + this.line
       const pass = passAt(job, passIndex)
-      this.writeLine(n, pass?.yarn ?? 0, !pass, mask(job, passIndex))
+      // Slip selects the same needles on both traverses. Cache only that
+      // pair, keyed by absolute position so wrap and recovery are unambiguous.
+      const pair = Math.floor(passIndex / 2)
+      if (job.mode !== 'slip' || pair !== this.pair) {
+        this.pairBits = mask(job, passIndex, pass)
+        this.pair = pair
+      }
+      this.writeLine(n, pass?.yarn ?? 0, !pass, this.pairBits)
       this.phase = pass ? 'knit' : 'flush'
       // A final blank selects no needles while knitting the last pass.
       // Wait for the info response before allowing the port to close.

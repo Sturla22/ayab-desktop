@@ -2,14 +2,20 @@ const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const { indexPixels, plan, passAt, mask, garden, needle } = require('../dist/pattern')
 const { crc, frame, Decoder, Controller } = require('../dist/protocol')
+const passes = (job) => Array.from({ length: job.passCount }, (_, i) => passAt(job, i))
 const options = { machine: 1, mode: 'slip', start: 1, copies: 1, offset: 0, mirror: false }
 const jobFor = (pixels, opts = {}) => plan(indexPixels(pixels, 6), { ...options, ...opts })
 
 test('391 matches Qt yarn numbers and all 68 centered needle masks', () => {
   const { pixels, yarns, masks } = require('./flower.cjs')
   const job = jobFor(pixels)
-  assert.equal(job.passes.map((p) => p.yarn + 1).join(''), yarns)
-  job.passes.forEach((p, i) => {
+  assert.equal(
+    passes(job)
+      .map((p) => p.yarn + 1)
+      .join(''),
+    yarns,
+  )
+  passes(job).forEach((p, i) => {
     const expected = Array(25).fill(0)
     // Printed chart reads left to right. Serial bytes put the left needle in bit 0.
     expected[12] = masks[i]
@@ -25,12 +31,12 @@ test('manual changes skip absent yarns, preserve numbers on mirror and start at 
     { start: 2, mirror: true, copies: 2 },
   )
   assert.deepEqual(
-    job.passes.map((p) => p.yarn),
+    passes(job).map((p) => p.yarn),
     [1, 1, 2, 2, 3, 3],
   )
   assert.deepEqual(job.rows[1], [3, 1, 1, 2, 3, 1, 1, 2])
-  assert.equal(job.passes[5].ordinal, 6)
-  assert.equal(job.passes[0].row, 2)
+  assert.equal(passes(job)[5].ordinal, 6)
+  assert.equal(passes(job)[0].row, 2)
 })
 test('KH-270 width, placement and single-bed two-color selection', () => {
   const job = jobFor(
@@ -40,7 +46,7 @@ test('KH-270 width, placement and single-bed two-color selection', () => {
     ],
     { machine: 2, offset: -55, mode: 'single' },
   )
-  assert.equal(job.passes.length, 2)
+  assert.equal(job.passCount, 2)
   assert.equal(mask(job, 0).length, 14)
   assert.equal(mask(job, 1)[0], 2)
   assert.equal(needle(55, 112), 'L1')
@@ -51,7 +57,7 @@ test('KH-270 width, placement and single-bed two-color selection', () => {
 })
 test('sample uses four yarns and reduction respects the color limit', () => {
   const pixels = garden()
-  assert.equal(jobFor(pixels).passes.length, 144)
+  assert.equal(jobFor(pixels).passCount, 144)
   assert.equal(indexPixels(pixels, 2).colors.length, 2)
   assert.equal(indexPixels(pixels, 4).colors.length, 4)
 })
@@ -77,19 +83,19 @@ function machine(job, ack = [193, 0]) {
   assert.deepEqual(messages[1], [5, job.machine, crc([5, job.machine])])
   c.receive([197, 0])
   c.receive([132, 0, 0, 0, 0, 0, 0, 0, 0, 1])
-  assert.deepEqual(messages[2].slice(0, 4), [1, job.first, job.first + job.width - 1, 0x82])
+  assert.deepEqual(messages[2].slice(0, 4), [1, job.first, job.first + job.width - 1, 0xa2])
   c.receive(ack)
   return { c, messages }
 }
 test('controller retries across wrap and resends the final blank before disconnect', () => {
   const job = jobFor(Array(66).fill([1, 2]))
   const { c, messages } = machine(job)
-  for (let i = 0; i <= job.passes.length; i++) {
+  for (let i = 0; i <= job.passCount; i++) {
     c.receive([130, i & 255, 0])
     const count = messages.length
     c.receive([130, i & 255, 0])
     assert.equal(c.status().line, i)
-    const line = messages[count - 1 - Number(i === job.passes.length)]
+    const line = messages[count - 1 - Number(i === job.passCount)]
     assert.deepEqual(messages[count], line)
     assert.deepEqual(line.slice(4, -1), mask(job, i))
     assert.equal(line.at(-1), crc(line.slice(0, -1)))
@@ -193,7 +199,7 @@ test('cropped slip excludes unused colors without renumbering the visible yarns'
   const job = jobFor([[1, 2, 3, 4, 5, 6]], { range: [90, 93], mirror: true, repeat: true })
   assert.deepEqual(job.rows, [[4, 3, 2, 1]])
   assert.deepEqual(
-    job.passes.map((p) => p.yarn),
+    passes(job).map((p) => p.yarn),
     [1, 1, 2, 2, 3, 3, 4, 4],
   )
   assert.equal(passAt(job, 8).yarn, 1)
@@ -217,7 +223,7 @@ test('continuous ribber uses the working bed, muted start flags and KH-270 carri
   c.receive([195, 6, 1, 0, 0])
   c.receive([197, 0])
   c.receive([132, 0, 2, 2, 0, 2, 0, 3, 2, 1])
-  assert.deepEqual(sent.at(-1).slice(0, 4), [1, 1, 100, 0x81])
+  assert.deepEqual(sent.at(-1).slice(0, 4), [1, 1, 100, 0xa1])
   assert.equal(j.first, 99)
   c.receive([193, 0])
   for (let i = 0; i < 300; i++) c.receive([130, i & 255, 0])
@@ -248,7 +254,7 @@ test('36-row three-color ribber selects all six background needles once per desi
     const j = jobFor(Array(36).fill(Array(12).fill([1, 2, 3]).flat()), { mode, range: [79, 120] })
     const flanks = [79, 80, 81, 118, 119, 120]
     const totals = Array.from({ length: 36 }, () => flanks.map(() => 0))
-    j.passes.forEach((pass, i) => {
+    passes(j).forEach((pass, i) => {
       const bytes = mask(j, i)
       if (pass.blank) assert.ok(bytes.every((b) => b === 0))
       flanks.forEach((x, k) => (totals[pass.row - 1][k] += (bytes[x >> 3] >> (x % 8)) & 1))
@@ -307,7 +313,7 @@ test('manual yarn cues follow actual changes, including returning to a previous 
   ])
   assert.deepEqual(changeOrder(j), [0, 1, 2, 0, 2])
   assert.deepEqual(
-    j.passes.flatMap((_, i) => (yarnCue(j, i) ? [i] : [])),
+    passes(j).flatMap((_, i) => (yarnCue(j, i) ? [i] : [])),
     [0, 2, 4, 6, 8],
   )
   assert.equal(yarnCue(j, 3, true), true)
@@ -356,17 +362,71 @@ test('a shaped section stops after the full color sequence and a blank, before c
     [1, 3, 2],
   ]
   const first = jobFor(rows, { start: 2, end: 2 })
-  assert.equal(first.passes.length, 6)
+  assert.equal(first.passCount, 6)
   const { c, messages } = machine(first)
   for (let n = 0; n <= 6; n++) c.receive([130, n, 0])
   assert.equal(c.phase, 'flush')
   assert.equal(messages.at(-2)[3], 1)
   const second = jobFor(rows, { start: 3, range: [99, 100] })
   assert.deepEqual(
-    second.passes.map((p) => p.row),
+    passes(second).map((p) => p.row),
     [3, 3, 3, 3],
   )
   assert.equal(second.width, 2)
   assert.throws(() => jobFor(rows, { start: 2, end: 1 }))
   assert.throws(() => jobFor(rows, { end: 2, repeat: true }))
+})
+
+test('full-bed periods require a verified extension and survive retries and partial repeats', () => {
+  const make = (width, prefix) =>
+    plan(
+      {
+        colors: ['a', 'b'],
+        rows: [
+          Array.from(
+            { length: width },
+            (_, x) => 1 - ((prefix[(x >> 3) % prefix.length] >> (x & 7)) & 1),
+          ),
+        ],
+      },
+      { ...options, mode: 'single', machine: width === 112 ? 2 : 1 },
+    )
+  const ack = [193, 0, 0xa0, 0x57]
+  const job = make(200, [0x41, 0x10, 4])
+  for (const old of [
+    [193, 0],
+    [193, 0, 128, 0x74],
+    [193, 0, 0xa0, 0x56],
+  ]) {
+    const { c, messages } = machine(job, old)
+    c.receive([130, 0, 0])
+    assert.deepEqual(messages.at(-1).slice(0, -1), [0x42, 0, 0, 0, ...mask(job, 0)])
+  }
+  for (const width of [112, 200])
+    for (const prefix of [[0x55], [0, 4, 0], [0xc0, 0xdb, 13], [0x41, 0x10, 4]]) {
+      const j = make(width, prefix)
+      const { c, messages } = machine(j, ack)
+      const payload = [0x44, 0, 0, 0, ...prefix]
+      for (let retry = 0; retry < 2; retry++) {
+        c.receive([130, 0, 0])
+        assert.deepEqual(messages.at(-1), [...payload, crc(payload)])
+      }
+      c.receive([130, 1, 0])
+      assert.deepEqual(messages.at(-2).slice(0, -1), [0x43, 1, 0, 1])
+    }
+  const irregular = make(
+    200,
+    Array.from({ length: 25 }, (_, i) => i + 1),
+  )
+  const { c, messages } = machine(irregular, ack)
+  c.receive([130, 0, 0])
+  assert.deepEqual(messages.at(-1).slice(0, -1), [0x42, 0, 0, 0, ...mask(irregular, 0)])
+})
+
+test('maximum six-yarn plan keeps row and ordinal at section and repeat boundaries', () => {
+  const j = jobFor(Array(2000).fill([0, 1, 2, 3, 4, 5]), { start: 1999, repeat: true })
+  assert.equal(j.passCount, 24)
+  assert.equal(j.cycleLength, 24000)
+  assert.deepEqual(passAt(j, 23), { row: 2000, yarn: 5, ordinal: 12, count: 12, blank: false })
+  assert.deepEqual(passAt(j, 24024), { row: 1, yarn: 0, ordinal: 1, count: 12, blank: false })
 })

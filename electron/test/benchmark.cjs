@@ -20,7 +20,9 @@ const retainedKiB = median(() => {
   const start = process.memoryUsage().heapUsed
   held = plan(large, options)
   global.gc()
-  return (process.memoryUsage().heapUsed - start) / 1024
+  // ArrayBuffer GC can lag behind V8 heap collection. Count live buffers directly.
+  const buffers = held.starts.byteLength + (held.pairs?.byteLength ?? 0)
+  return (process.memoryUsage().heapUsed - start + buffers) / 1024
 })
 console.log('200 × 2000, six yarns', {
   retainedKiB,
@@ -36,7 +38,7 @@ for (const [name, pattern] of [
   ['full', large],
 ]) {
   const job = plan(pattern, { ...options, repeat: true })
-  const count = Math.ceil(12000 / job.passes.length) * job.passes.length
+  const count = Math.ceil(12000 / job.passCount) * job.passCount
   let bytes = 0
   const usPerReply = median(() => {
     const c = new Controller(job, (b) => {
@@ -45,7 +47,7 @@ for (const [name, pattern] of [
     c.receive([195, 6, 1, 0, 1])
     c.receive([197, 0])
     c.receive([132, 0, 0, 0, 0, 0, 0, 0, 0, 1])
-    const ack = [193, 0, 128]
+    const ack = [193, 0, 0xa0]
     c.receive([...ack, crc(ack)])
     bytes = 0
     const start = performance.now()

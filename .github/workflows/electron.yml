@@ -123,3 +123,18 @@ jobs:
           echo '7f25e45c23f642c040b4a9350617e295bfc8a27869d24798d2ee12cd8a760ae6  uno.hex' | sha256sum -c -
           npm ci
           RENODE_AVR="$PWD/../renode-avr/renode" npm run test:uno -- uno.hex
+      - uses: actions/checkout@v4
+        with:
+          repository: Sturla22/ayab-firmware
+          ref: 21f4db6079fcd02e14c888e6350e3d53d71bf931
+          submodules: recursive
+          path: firmware
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Exercise negotiated spans and repeating lines on the fork
+        working-directory: electron
+        run: |
+          python -m pip install platformio==6.1.18
+          pio run -d ../firmware -e uno
+          RENODE_AVR="$PWD/../renode-avr/renode" node test/renode/uno.cjs ../firmware/.pio/build/uno/firmware.hex --candidate --compact --periodic

@@ -67,9 +67,9 @@ The TypeScript planner and serial controller are independent of the UI. Tests co
 
 ## Performance checks
 
-Run `npm run benchmark` to measure incremental job heap, planning, image reduction, controller time and outgoing SLIP bytes per reply. The benchmark uses synthetic requests with a compact-line acknowledgment. It excludes device and USB latency. Use `BENCH_PREVIEW=1 npm run smoke` on Linux to time repeated chart and fabric draws in a test window. Set `BENCH_USB=1` on the [bare Uno test](test/fixture/README.md) to measure 101 encoder diagnostic replies. Compare runs on the same system.
+Run `npm run benchmark` to measure incremental job heap and live plan buffers, planning, image reduction, controller time and outgoing SLIP bytes per reply. The benchmark uses synthetic requests with a compact-line acknowledgment. It excludes device and USB latency. Use `BENCH_PREVIEW=1 npm run smoke` on Linux to time repeated chart and fabric draws in a test window. Set `BENCH_USB=1` on the [bare Uno test](test/fixture/README.md) to measure 101 encoder diagnostic replies. Compare runs on the same system.
 
-This fork requests compact API 6 lines with start flag `0x80`. Only a valid `C1 00 80 74` reply enables them. The controller then trims zero bytes at the edges of each mask, preserving the yarn, byte position, final flag and CRC. Full-width replies, retries and older firmware still work. No previous mask is needed to decode a line.
+This fork requests compact API 6 lines and repeating masks with start flags `0xA0`. A verified `C1 00 80 74` enables only compact spans. A verified `C1 00 A0 57` also enables `44` packets for masks that repeat a short byte sequence across the bed. A partial final repetition is allowed. Other acknowledgments keep the standard full-width format. Every reply carries its own yarn, flags, mask data and CRC, so retries are independent of earlier packets.
 
 ## Real firmware integration
 
@@ -86,7 +86,7 @@ export RENODE_AVR=/path/to/renode-avr/renode
 npm run test:uno -- /path/to/ayab_monolithic_uno.hex
 ```
 
-The R3 runner also checks the 68-pass multicolor and six-pass ribber traces against active-low expander outputs at two speeds. For the patched firmware, add `--candidate` after the HEX path to enable the one-step reversal and quit/reinitialization regressions. Add `--compact` alongside `--candidate` for the optimized R3 firmware to verify negotiation and retry a corrupted compact line. The released v1.0.1 is the straight-traverse baseline and is known to fail the reversal case.
+The R3 runner also checks the 68-pass multicolor and six-pass ribber traces against active-low expander outputs at two speeds. For the patched firmware, add `--candidate` after the HEX path to enable the one-step reversal and quit/reinitialization regressions. Add `--compact` alongside `--candidate` for the optimized R3 firmware to verify negotiation and retry a corrupted compact line. For firmware with repeating masks, also add `--periodic` to check a 200-needle traverse with a corrupted packet, retry and final blank. The released v1.0.1 is the straight-traverse baseline and is known to fail the reversal case.
 
 CI verifies and boots the [v1.0.1 release HEX](https://github.com/Sturla22/ayab-firmware/releases/tag/v1.0.1) at address zero. The firmware executes unchanged, including Arduino initialization, interrupts, timers and serial routines. Renode drives Hall voltages on A0/A1 and encoder transitions on D2/D3, sends Electron packets through USART0 and records GPIO register writes to both I²C expander addresses. This excludes the bootloader, USB bridge, physical expander electronics and machine timing.
 

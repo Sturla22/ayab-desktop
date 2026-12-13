@@ -72,7 +72,12 @@ export function plan(pattern: Pattern, settings: Settings) {
     !['single', 'slip', 'classic', 'middle', 'pluto', 'circular'].includes(mode)
   )
     throw Error('Check the pattern width, needle position and start row.')
-  const cycle: Pass[] = []
+  // Only slip has a variable number of passes per row. Store one entry per
+  // outbound/return pair and a sentinel offset after the last row.
+  const pairs = mode === 'slip' ? new Uint16Array(height * n) : undefined
+  const starts = new Uint16Array(height + 1)
+  const fixedCount =
+    mode === 'single' ? 1 : mode === 'circular' || (mode === 'classic' && n > 2) ? 2 * n : 2 * n - 2
   const rows = pattern.rows.map((original, i) => {
     if (
       original.length * copies !== full ||
@@ -89,48 +94,36 @@ export function plan(pattern: Pattern, settings: Settings) {
       }
       row = transformed
     }
-    const used: number[] = []
-    if (mode === 'slip') {
+    if (pairs) {
       let present = 0
       for (const id of row) present |= 1 << id
-      for (let y = 0; y < colors.length; y++) if (present & (1 << y)) used.push(y)
-    }
-    const count =
-      mode === 'slip'
-        ? 2 * used.length
-        : mode === 'single'
-          ? 1
-          : mode === 'circular' || (mode === 'classic' && n > 2)
-            ? 2 * n
-            : 2 * n - 2
-    for (let k = 0; k < count; k++) {
-      const selection =
-        mode === 'slip' ? { yarn: used[k >> 1], blank: false } : separation(mode, n, i, k, count)
-      cycle.push({
-        row: i + 1,
-        ordinal: k + 1,
-        count,
-        yarn: selection.yarn,
-        blank: selection.blank,
-      })
-    }
+      let pair = starts[i] / 2
+      // 11 bits for the design row (0–1999), 3 for the yarn (0–5).
+      for (let y = 0; y < colors.length; y++) if (present & (1 << y)) pairs[pair++] = (i << 3) | y
+      starts[i + 1] = pair * 2
+    } else starts[i + 1] = starts[i] + fixedCount
     return row
   })
   const end = settings.end ?? height
   if (!Number.isInteger(end) || end < start || end > height || (end < height && settings.repeat))
     throw Error('Choose a valid final design row or turn off repeat.')
-  const passes =
-    start === 1 && end === height ? cycle : cycle.filter((p) => p.row >= start && p.row <= end)
+  const firstPass = starts[start - 1]
+  const passCount = starts[end] - firstPass
+  const cycleLength = starts[height]
   const resume = settings.resume ?? 0
-  if (!Number.isSafeInteger(resume) || resume < 0 || (!settings.repeat && resume >= passes.length))
+  if (!Number.isSafeInteger(resume) || resume < 0 || (!settings.repeat && resume >= passCount))
     throw Error('Choose a pass in this pattern.')
   return {
     resume,
     end,
     selectionDirection: settings.selectionDirection,
     rows,
-    passes,
-    cycle,
+    firstPass,
+    passCount,
+    cycleLength,
+    starts,
+    pairs,
+    fixedCount,
     width,
     height,
     colors,
@@ -149,17 +142,33 @@ export function plan(pattern: Pattern, settings: Settings) {
 
 // Keep ribber yarn rotations running across repeats, even with an odd image height.
 export function passAt(job: Job, index: number): Pass | undefined {
-  if (index < job.passes.length || !job.repeat) return job.passes[index]
-  const offset = index - job.passes.length
-  const pass = job.cycle[offset % job.cycle.length]
-  if (!job.ribber) return pass
-  const row = pass.row - 1 + job.height * (1 + Math.floor(offset / job.cycle.length))
-  return { ...pass, ...separation(job.mode, job.n, row, pass.ordinal - 1, pass.count) }
+  if (index < 0 || (!job.repeat && index >= job.passCount)) return
+  const absolute = job.firstPass + index
+  const position = absolute % job.cycleLength
+  if (job.pairs) {
+    const pair = job.pairs[position >> 1]
+    const row = pair >> 3
+    return {
+      row: row + 1,
+      ordinal: position - job.starts[row] + 1,
+      count: job.starts[row + 1] - job.starts[row],
+      yarn: pair & 7,
+      blank: false,
+    }
+  }
+  const count = job.fixedCount
+  const row = Math.floor(absolute / count)
+  const k = absolute % count
+  return {
+    row: (row % job.height) + 1,
+    ordinal: k + 1,
+    count,
+    ...separation(job.mode, job.n, row, k, count),
+  }
 }
 
-export function mask(job: Job, index: number) {
+export function mask(job: Job, index: number, pass = passAt(job, index)) {
   const bits = Array<number>(job.bed / 8).fill(0)
-  const pass = passAt(job, index)
   if (!pass || pass.blank) return bits
   const row = job.rows[pass.row - 1]
   // Ribber yarn zero also selects the unused needles either side of the artwork.
@@ -185,9 +194,25 @@ export function rgb(n: number) {
 // Preserve flat artwork exactly. For photos reduce the weighted color histogram
 // before assigning yarn numbers, so their order is independent of mirroring.
 export function indexPixels(pixels: number[][], limit: number, printed = false) {
-  const histogram = new Map<number, number>()
-  for (const row of pixels) for (const c of row) histogram.set(c, (histogram.get(c) ?? 0) + 1)
-  const values = [...histogram.keys()]
+  // Assign each RGB value a dense index once. Reuse the output rows for
+  // these indices until the palette is ready, avoiding another hash lookup.
+  const ids = new Map<number, number>()
+  const values: number[] = []
+  const counts: number[] = []
+  const rows = pixels.map((row) =>
+    row.map((color) => {
+      let id = ids.get(color)
+      if (id === undefined) {
+        id = values.length
+        ids.set(color, id)
+        values.push(color)
+        counts.push(0)
+      }
+      counts[id]++
+      return id
+    }),
+  )
+  if (values.length <= limit) return { colors: values.map(rgb), rows }
   const dist = (a: number, b: number) => {
     const r = (a >> 16) - (b >> 16)
     const g = ((a >> 8) & 255) - ((b >> 8) & 255)
@@ -196,39 +221,39 @@ export function indexPixels(pixels: number[][], limit: number, printed = false) 
     const chroma = printed ? (r - g) ** 2 + (g - blue) ** 2 + (blue - r) ** 2 : 0
     return r * r + g * g + blue * blue + chroma
   }
-  let palette = values.slice(0, limit)
-  if (values.length > limit) {
-    palette = []
-    const counts = values.map((v) => histogram.get(v)!)
-    const nearest = new Uint32Array(values.length).fill(1e6)
-    while (palette.length < limit) {
-      let best = -1,
-        choice = 0
-      values.forEach((v, i) => {
-        if (palette.length) nearest[i] = Math.min(nearest[i], dist(v, palette[palette.length - 1]))
-        const score = nearest[i] * Math.sqrt(counts[i])
-        if (score > best) {
-          best = score
-          choice = v
-        }
-      })
-      palette.push(choice)
-    }
-    for (let n = 0; n < 6; n++) {
-      const sums = palette.map(() => [0, 0, 0, 0])
-      for (let i = 0; i < values.length; i++) {
-        const color = values[i]
-        const s = sums[closest(color)],
-          w = counts[i]
-        s[0] += (color >> 16) * w
-        s[1] += ((color >> 8) & 255) * w
-        s[2] += (color & 255) * w
-        s[3] += w
+  let palette: number[] = []
+  const nearest = new Uint32Array(values.length).fill(1e6)
+  while (palette.length < limit) {
+    let best = -1,
+      choice = 0
+    const last = palette.at(-1)
+    for (let i = 0; i < values.length; i++) {
+      const v = values[i]
+      if (last !== undefined) nearest[i] = Math.min(nearest[i], dist(v, last))
+      const score = nearest[i] * Math.sqrt(counts[i])
+      if (score > best) {
+        best = score
+        choice = v
       }
-      palette = sums.map(([r, g, b, w], i) =>
-        w ? (Math.round(r / w) << 16) | (Math.round(g / w) << 8) | Math.round(b / w) : palette[i],
-      )
     }
+    palette.push(choice)
+  }
+  for (let n = 0; n < 6; n++) {
+    const sums = palette.map(() => [0, 0, 0, 0])
+    for (let i = 0; i < values.length; i++) {
+      const color = values[i]
+      const s = sums[closest(color)],
+        w = counts[i]
+      s[0] += (color >> 16) * w
+      s[1] += ((color >> 8) & 255) * w
+      s[2] += (color & 255) * w
+      s[3] += w
+    }
+    const next = sums.map(([r, g, b, w], i) =>
+      w ? (Math.round(r / w) << 16) | (Math.round(g / w) << 8) | Math.round(b / w) : palette[i],
+    )
+    if (next.every((c, i) => c === palette[i])) break
+    palette = next
   }
   function closest(c: number) {
     let winner = 0,
@@ -242,15 +267,19 @@ export function indexPixels(pixels: number[][], limit: number, printed = false) 
     }
     return winner
   }
-  // Counts are no longer needed. Reuse the histogram for pixel to yarn lookup.
-  const swatches = palette.map(rgb)
+  // Reuse the counts as a dense RGB index to yarn table.
   const colors: string[] = []
-  for (const v of values) {
-    const color = swatches[closest(v)]
-    if (!colors.includes(color)) colors.push(color)
-    histogram.set(v, colors.indexOf(color))
+  const yarns: number[] = []
+  for (let i = 0; i < values.length; i++) {
+    const swatch = closest(values[i])
+    if (yarns[swatch] === undefined) {
+      yarns[swatch] = colors.length
+      colors.push(rgb(palette[swatch]))
+    }
+    counts[i] = yarns[swatch]
   }
-  return { colors, rows: pixels.map((row) => row.map((v) => histogram.get(v)!)) }
+  for (const row of rows) for (let x = 0; x < row.length; x++) row[x] = counts[row[x]]
+  return { colors, rows }
 }
 
 // An original 20-needle repeat. Each character represents one stitch.
