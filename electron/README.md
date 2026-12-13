@@ -1,5 +1,7 @@
 # AYAB Electron
 
+The fork publishes a Windows x64 portable executable and a Linux x86-64 AppImage. Both run alongside Qt Desktop.
+
 An alternative desktop app for single-bed and ribber work on Brother machines using AYAB API 6. This is a preview. Start in **Simulation**. The controller has been exercised with virtual ports and compiled firmware in Renode. Physical knitting and firmware installation still need hardware testing.
 
 ![AYAB Electron showing the Nordic bloom sample](preview.png)
