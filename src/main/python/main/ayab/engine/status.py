@@ -21,7 +21,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any, Literal, Optional, TypeAlias
+from typing import Any, Literal, Optional
 from bitarray import bitarray
 
 from PySide6.QtCore import QCoreApplication
@@ -96,9 +96,6 @@ class Carriage(Enum):
         return text
 
 
-ColorSymbolType: TypeAlias = Literal["", "A", "B", "C", "D", "E", "F"]
-
-
 class Status(object):
     """
     Data object for updating the status tab, progress bar, and knit progress window.
@@ -115,7 +112,8 @@ class Status(object):
     passes_per_row: int
     bits: bitarray
     color: int
-    color_symbol: ColorSymbolType
+    color_symbol: str
+    slip_pass: int
     current_row: int
     firmware_state: int
     line_number: int
@@ -138,6 +136,7 @@ class Status(object):
         self.machine_width = -1
         self.knit_start_needle = -1
         self.passes_per_row = 1
+        self.slip_pass = 0
         self.alt_color = None
         self.bits = bitarray()
         self.color = -1
@@ -167,6 +166,7 @@ class Status(object):
         self.machine_width = status.machine_width
         self.knit_start_needle = status.knit_start_needle
         self.passes_per_row = status.passes_per_row
+        self.slip_pass = status.slip_pass
         self.bits = status.bits
         self.hall_l = status.hall_l
         self.hall_r = status.hall_r

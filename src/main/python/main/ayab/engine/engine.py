@@ -256,7 +256,9 @@ class Engine(SignalSender, QDockWidget):
         status_copy = Status()
         status_copy.copy(self.status)
         self.emit_knit_progress_updater(status_copy)
-        self.emit_progress_bar_updater(status_copy)
+        # In slip mode KnitProgress shows the yarn for the previous selection.
+        if not status_copy.slip_pass:
+            self.emit_progress_bar_updater(status_copy)
 
     def cancel(self) -> None:
         self.__canceled = True

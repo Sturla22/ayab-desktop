@@ -28,9 +28,10 @@ from ..machine import Machine
 
 class Pattern(object):
     def __init__(self, image: Image.Image, config: OptionsTab, num_colors: int = 2):
-        self.__pattern = (
-            image.transpose(Image.FLIP_LEFT_RIGHT) if config.auto_mirror else image
-        )
+        self.__pattern = image
+        self.__auto_mirror = config.auto_mirror
+        if config.auto_mirror and config.mode != Mode.SINGLEBED_SLIP:
+            self.__pattern = image.transpose(Image.FLIP_LEFT_RIGHT)
         self.__num_colors = num_colors
         self.__alignment = Alignment.CENTER
         self.__pat_start_needle: int = -1
@@ -62,31 +63,28 @@ class Pattern(object):
             for j in range(self.__num_colors * self.__pat_height)
         ]
 
-        # Limit number of colors in pattern
-        # self.__pattern = self.__pattern.quantize(num_colors, dither=None)
-        self.__pattern = self.__pattern.quantize(self.__num_colors)
-
-        # Order colors most-frequent first
-        # NB previously they were ordered lightest-first
-        histogram = self.__pattern.histogram()
-        if self.__mode != Mode.SINGLEBED:
-            dest_map = sorted(
-                range(self.__num_colors),
-                key=lambda color_index: histogram[color_index],
-            )
+        if self.__mode == Mode.SINGLEBED_SLIP:
+            # Assign yarns by first appearance, bottom left first. Mirroring
+            # changes needle positions but must not renumber the yarns.
+            pattern = self.__pattern.convert("RGB").quantize(self.__num_colors)
+            indices = list(dict.fromkeys(pattern.tobytes()))
+            indices.extend(i for i in range(self.__num_colors) if i not in indices)
+            pattern = pattern.remap_palette(indices)
+            if self.__auto_mirror:
+                pattern = pattern.transpose(Image.FLIP_LEFT_RIGHT)
         else:
-            # For single bed, leave the colors as is but
-            # map them down to [0:__num_colors]
-            # https://pillow.readthedocs.io/en/stable/reference/Image.html#PIL.Image.Image.remap_palette
-            # `list(range(256))` is the identity tranform
-            dest_map = list(range(self.__num_colors))
-
-        # reverse it to get to zero as the first color
-        dest_map.reverse()
-        self.__pattern = self.__pattern.remap_palette(dest_map)
+            # Preserve the existing modes' palette ordering on each conversion.
+            pattern = self.__pattern.quantize(self.__num_colors)
+            indices = list(range(self.__num_colors))
+            if self.__mode.is_ribber:
+                histogram = pattern.histogram()
+                indices.sort(key=lambda i: histogram[i])
+            indices.reverse()
+            pattern = pattern.remap_palette(indices)
+            self.__pattern = pattern
 
         # reduce number of colors if necessary
-        actual_num_colors = sum(map(lambda x: x > 0, self.__pattern.histogram()))
+        actual_num_colors = sum(map(lambda x: x > 0, pattern.histogram()))
         if actual_num_colors < self.__num_colors:
             # TODO: issue warning if number of colors is less than expected
             # TODO: reduce number of colors
@@ -95,7 +93,7 @@ class Pattern(object):
             pass
 
         # get palette
-        rgb = self.__pattern.getpalette()
+        rgb = pattern.getpalette()
         if rgb is None:
             raise ValueError("Quantized pattern has no palette")
         self.palette = [
@@ -106,7 +104,7 @@ class Pattern(object):
         # Make internal representations of pattern
         for row in range(self.__pat_height):
             for col in range(self.__pat_width):
-                pxl = self.__pattern.getpixel((col, row))
+                pxl = pattern.getpixel((col, row))
                 for color in range(self.__num_colors):
                     if pxl == color:
                         # color map

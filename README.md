@@ -5,6 +5,27 @@ This is the GUI interface for AYAB.
 For information on how to install the release version of the software, see
 [http://manual.ayab-knitting.com](http://manual.ayab-knitting.com)
 
+## Single-bed multicolor slip
+
+Open a full-color stitch image and choose **Singlebed: Multicolor Slip**.
+Set **Colors** to the number of yarns (2–6). AYAB reduces the image to that
+many colors if needed. For exact stitch placement, use a flat-color PNG
+with one pixel per needle and design row. Try **Simulation** first.
+
+* AYAB numbers yarns in order of first appearance, scanning left to right
+  from the bottom row upwards. Mirroring preserves the numbers.
+* Use the main bed with slip enabled in both directions and one yarn at a
+  time. Each yarn present on the working needles knits out and back on the
+  same needles. A three-color row takes six passes. Each needle knits twice
+  per design row, so swatch to check height and floats.
+* The left margin shows the yarn number and swatch for each pass. Solid
+  cells knit and hatched cells slip. **To Be Selected** shows the next
+  selection. Follow the yarn prompt below the chart for the current pass.
+  Change yarn manually at the carriage stop when prompted.
+* **Start Row** counts rows of the original image. The pass count restarts
+  at each design row. Supply the original artwork without separating colors
+  or doubling rows.
+
 ## Branching Model
 
 **Development of the latest and upcoming features happens on the 'main' branch.** For each major release, a dedicated maintenance branch is created to manage bug fixes, security patches, and backporting for that specific release. These branches follow the naming convention <version>-maint (e.g. *0.95-maint*). This approach allows us to continue forward development while ensuring stability and long-term support for previous versions.

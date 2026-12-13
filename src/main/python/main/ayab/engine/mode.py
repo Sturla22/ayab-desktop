@@ -38,10 +38,18 @@ class Mode(Enum):
     MIDDLECOLORSTWICE_RIBBER = 2
     HEARTOFPLUTO_RIBBER = 3
     CIRCULAR_RIBBER = 4
+    SINGLEBED_SLIP = 5
+
+    @property
+    def is_ribber(self) -> bool:
+        return self not in (Mode.SINGLEBED, Mode.SINGLEBED_SLIP)
 
     def row_multiplier(self, ncolors: int) -> int:
         if self.name == "SINGLEBED":
             return 1
+        if self == Mode.SINGLEBED_SLIP:
+            # Only count yarns present on this design row.
+            return 2 * ncolors
         if (
             self.name == "CLASSIC_RIBBER" and ncolors > 2
         ) or self.name == "CIRCULAR_RIBBER":
@@ -58,6 +66,8 @@ class Mode(Enum):
             return ncolors
 
     def good_ncolors(self, ncolors: int) -> int:
+        if self == Mode.SINGLEBED_SLIP:
+            return 2 <= ncolors <= 6
         if self.name == "SINGLEBED" or self.name == "CIRCULAR_RIBBER":
             return ncolors == 2
         else:
@@ -87,6 +97,7 @@ class Mode(Enum):
         box.addItem(tr_("KnitMode", "Ribber: Middle-Colors-Twice"))
         box.addItem(tr_("KnitMode", "Ribber: Heart of Pluto"))
         box.addItem(tr_("KnitMode", "Ribber: Circular"))
+        box.addItem(tr_("KnitMode", "Singlebed: Multicolor Slip"))
 
 
 if TYPE_CHECKING:
@@ -129,6 +140,20 @@ class ModeFunc(object):
         last_line = control.pat_row == control.pat_height - 1
 
         return color, row_index, blank_line, last_line
+
+    @staticmethod
+    def _singlebed_slip(control: Control, line_number: int) -> ModeTuple:
+        # Each yarn knits the same needles out and back before a manual change.
+        pair, direction = divmod(line_number, 2)
+        pair += control.slip_start
+        if control.inf_repeat:
+            pair %= len(control.slip_pairs)
+        row_index, ordinal, count = control.slip_pairs[pair]
+        control.pat_row, color = divmod(row_index, control.num_colors)
+        control.status.slip_pass = 2 * ordinal + direction + 1
+        control.status.passes_per_row = control.mode.row_multiplier(count)
+        last_line = pair == len(control.slip_pairs) - 1 and direction == 1
+        return color, row_index, False, last_line
 
     # doublebed, 2 color
     @staticmethod

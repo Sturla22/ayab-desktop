@@ -107,14 +107,37 @@ class Control(SignalSender):
                 self.pattern.pat_width + self.pattern.pat_start_needle,
                 self.machine.width,
             )
+            if self.mode == Mode.SINGLEBED_SLIP:
+                self.start_needle = max(self.start_needle, pattern.knit_start_needle)
+                self.end_needle = min(self.end_needle, pattern.knit_end_needle)
             self.start_pixel = self.start_needle - self.pattern.pat_start_needle
             self.end_pixel = self.end_needle - self.pattern.pat_start_needle
+            if self.mode == Mode.SINGLEBED_SLIP:
+                self.__prepare_slip_pairs()
             self.initial_carriage = Carriage.Unknown
             self.initial_position = -1
             self.initial_direction = Direction.Unknown
             self.reset_status()
         self.portname = options.portname
         self.state = State.CONNECT
+
+    def __prepare_slip_pairs(self) -> None:
+        # Index the existing masks once so retries and repeats are random access.
+        self.slip_pairs: list[tuple[int, int, int]] = []
+        self.slip_start = 0
+        masks = self.pattern.pattern_expanded
+        for row in range(self.pat_height):
+            if row == self.start_row:
+                self.slip_start = len(self.slip_pairs)
+            first = row * self.num_colors
+            used = [
+                i
+                for i in range(first, first + self.num_colors)
+                if masks[i][self.start_pixel : self.end_pixel].any()
+            ]
+            self.slip_pairs.extend(
+                (index, ordinal, len(used)) for ordinal, index in enumerate(used)
+            )
 
     def stop(self) -> None:
         try:
@@ -152,7 +175,7 @@ class Control(SignalSender):
 
         self.status.machine_width = self.machine.width
 
-        if self.FLANKING_NEEDLES and self.mode != Mode.SINGLEBED:
+        if self.FLANKING_NEEDLES and self.mode.is_ribber:
             self.status.knit_start_needle = self.pattern.knit_start_needle
         else:
             # in single-bed mode, only the pattern bits are emitted, no extra needles
@@ -239,7 +262,9 @@ class Control(SignalSender):
             msg += " color: " + str(self.COLOR_SYMBOLS[color])
         self.logger.debug(msg)
 
-        # get status to send to GUI
+        # A retransmission does not complete another pass or repeat.
+        if self.status.line_number == line_number:
+            return last_line and not self.inf_repeat
         self.__update_status(line_number, color, bits)
 
         if not last_line:
@@ -261,16 +286,23 @@ class Control(SignalSender):
         flags = 1  # this is the last line
         self.com.cnf_line_API6(requested_line, color, flags, bits.tobytes())
 
+        if self.mode == Mode.SINGLEBED_SLIP:
+            # The final blank advances the last selection into the knitting row.
+            self.status.line_number += 1
+            self.status.color_symbol = ""
+
     def __update_status(self, line_number: int, color: int, bits: bitarray) -> None:
         self.status.total_rows = self.pat_height
         self.status.current_row = self.pat_row + 1
         self.status.line_number = line_number
         if self.inf_repeat:
             self.status.repeats = self.pattern_repeats
-        if self.mode != Mode.SINGLEBED:
-            self.status.color_symbol = self.COLOR_SYMBOLS[color]  # type: ignore
+        if self.mode == Mode.SINGLEBED_SLIP:
+            self.status.color_symbol = str(color + 1)
+        elif self.mode.is_ribber:
+            self.status.color_symbol = self.COLOR_SYMBOLS[color]
         self.status.color = self.pattern.palette[color]
-        if self.FLANKING_NEEDLES and self.mode != Mode.SINGLEBED:
+        if self.FLANKING_NEEDLES and self.mode.is_ribber:
             self.status.bits = bits[
                 self.pattern.knit_start_needle : self.pattern.knit_end_needle
             ]
@@ -289,10 +321,7 @@ class Control(SignalSender):
 
         # select needles flanking the pattern
         # if necessary to knit the background color
-        if (
-            self.mode.flanking_needles(color, self.num_colors)
-            and self.mode != Mode.SINGLEBED
-        ):
+        if self.mode.is_ribber and self.mode.flanking_needles(color, self.num_colors):
             bits[0 : self.start_needle] = True
             bits[self.end_needle : self.machine.width] = True
 

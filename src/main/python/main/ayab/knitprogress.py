@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QAbstractItemView,
 )
-from PySide6.QtGui import QBrush, QColor
+from PySide6.QtGui import QBrush, QColor, QIcon, QPixmap
 from typing import TYPE_CHECKING, Optional, cast, List
 from math import floor
 
@@ -72,6 +72,9 @@ class KnitProgress(QTableWidget):
         self.currentItemChanged.connect(self.onStitchSelect)
 
     def start(self) -> None:
+        self.previousStatus = None
+        self.last_yarn = ""
+        self.__progbar.reset()
         self.clearContents()
         self.clearSelection()
         self.setRowCount(0)
@@ -81,6 +84,10 @@ class KnitProgress(QTableWidget):
     def uiStateChanged(self, status: Status) -> bool:
         if not self.previousStatus:
             return True
+
+        if status.slip_pass:
+            # Sensor updates and retries must not advance the yarn prompt.
+            return status.line_number != self.previousStatus.line_number
 
         if status == self.previousStatus:
             return False
@@ -108,6 +115,17 @@ class KnitProgress(QTableWidget):
         if status.current_row < 0:
             return
 
+        if status.slip_pass:
+            self.show_slip_yarn(status)
+            if not status.color_symbol:
+                self.make_row_with_spacer()
+                self.setVerticalHeaderItem(
+                    0,
+                    QTableWidgetItem(QCoreApplication.translate("KnitProgress", "End")),
+                )
+                self.previousStatus = status
+                return
+
         columns: List[QTableWidgetItem] = []
         if status.color_symbol == "":
             self.color = False
@@ -131,12 +149,45 @@ class KnitProgress(QTableWidget):
         self.previousStatus = status
 
         # update bar in Scene
-        self.scene.row_progress = status.current_row
+        if not status.slip_pass:
+            self.scene.row_progress = status.current_row
+
+    def show_slip_yarn(self, selection: Status) -> None:
+        # One pass ahead, the carriage selects the needles for the next yarn.
+        tr_ = QCoreApplication.translate
+        knitting = self.previousStatus
+        if knitting is None:
+            self.__progbar.update(selection, tr_("KnitProgress", "Prepare yarn"))
+            return
+        if not self.last_yarn:
+            action = tr_("KnitProgress", "Load yarn")
+        elif knitting.color_symbol != self.last_yarn:
+            action = tr_("KnitProgress", "Change to yarn")
+        else:
+            action = tr_("KnitProgress", "Keep yarn")
+        self.__progbar.update(knitting, action)
+        self.scene.row_progress = knitting.current_row
+        self.last_yarn = knitting.color_symbol
+
+    @staticmethod
+    def yarn_header(status: Status, text: str) -> QTableWidgetItem:
+        swatch = QPixmap(14, 14)
+        swatch.fill(QColor.fromRgb(status.color))
+        return QTableWidgetItem(QIcon(swatch), f"{status.color_symbol}   {text}")
 
     def load_columns_from_status(
         self, status: Status, columns: List[QTableWidgetItem]
     ) -> None:
         for c in range(0, len(status.bits)):
+            if status.slip_pass and not status.bits[c]:
+                # A yarn can match either bed color. Hatch slipped needles so
+                # only selected stitches appear as solid color.
+                slip = QTableWidgetItem()
+                slip.setBackground(
+                    QBrush(self.palette().mid().color(), Qt.BrushStyle.BDiagPattern)
+                )
+                columns.append(slip)
+                continue
             needle = status.knit_start_needle + c
             needle_number_from_r1 = needle - status.machine_width // 2
             if needle_number_from_r1 < 0:
@@ -152,12 +203,13 @@ class KnitProgress(QTableWidget):
     def instantiate_row_from_columns(
         self, status: Status, columns: List[QTableWidgetItem]
     ) -> None:
-        self.setVerticalHeaderItem(
-            0,
-            QTableWidgetItem(
-                QCoreApplication.translate("KnitProgress", "To Be Selected")
-            ),
+        label = QCoreApplication.translate("KnitProgress", "To Be Selected")
+        header = (
+            self.yarn_header(status, label)
+            if status.slip_pass
+            else QTableWidgetItem(label)
         )
+        self.setVerticalHeaderItem(0, header)
         for i, col in enumerate(columns):
             self.setItem(0, i, col)
             self.setColumnWidth(i, self.__prefs.value("lower_display_stitch_width"))
@@ -200,15 +252,18 @@ class KnitProgress(QTableWidget):
         tr_ = QCoreApplication.translate
         info_header = QTableWidgetItem()
         info_text = ""
-        swipe = status.line_number % status.passes_per_row
+        swipe = status.slip_pass or (status.line_number % status.passes_per_row + 1)
         # row "Row [1]"
         info_text = tr_("KnitProgress", "Row") + " " + str(status.current_row)
 
         # pass, see Mode object. "Pass [1,2,3]"
         if status.passes_per_row > 1:
             info_text = info_text + (
-                f' {tr_("KnitProgress", "Pass")} {swipe + 1}/{status.passes_per_row}'
+                f" {tr_('KnitProgress', 'Pass')} {swipe}/{status.passes_per_row}"
             )
+
+        if status.slip_pass:
+            return self.yarn_header(status, info_text)
 
         # color "Color [A,B,C,D]"
         if self.color is True:
@@ -275,6 +330,6 @@ class KnitProgress(QTableWidget):
         else:
             side = "Left"
         selection_string = f"""Selection: {
-            self.verticalHeaderItem(current.row()).text()} stitch {side}-{
-            header.text() if header else ''}"""
+            self.verticalHeaderItem(current.row()).text()
+        } stitch {side}-{header.text() if header else ""}"""
         self.__progbar.set_selection_label(selection_string)

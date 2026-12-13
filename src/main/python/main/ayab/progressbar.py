@@ -43,19 +43,21 @@ class ProgressBar(object):
         self.total = -1
         self.repeats = -1
         self.color = ""
+        self.color_label = "Color"
         self.background_color = 0xFFFFFF
         self.__row_label.setText("")
         self.__color_label.setText("")
         self.__status_label.setText("")
         self.__selection_label.setText("")
 
-    def update(self, status: Status) -> bool:
+    def update(self, status: Status, color_label: str = "Color") -> bool:
         if status.current_row < 0:
             return False
         self.row = status.current_row
         self.total = status.total_rows
         self.repeats = status.repeats
         self.color = status.color_symbol
+        self.color_label = color_label
         self.background_color = status.color
         self.refresh()
         return True
@@ -71,7 +73,7 @@ class ProgressBar(object):
         if self.color == "":
             color_text = ""
         else:
-            color_text = "Color " + self.color
+            color_text = self.color_label + " " + self.color
             bg_color = QColor.fromRgb(self.background_color)
             if bg_color.lightness() < 128:
                 fg_color = 0xFFFFFF
