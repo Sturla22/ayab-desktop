@@ -331,16 +331,19 @@ class Control(SignalSender):
     ) -> bitarray:
         bits = bitarray(self.machine.width, endian="little")
 
+        bits.setall(False)
+        if blank_line:
+            return bits
+
         # select needles flanking the pattern
         # if necessary to knit the background color
         if self.mode.is_ribber and self.mode.flanking_needles(color, self.num_colors):
             bits[0 : self.start_needle] = True
             bits[self.end_needle : self.machine.width] = True
 
-        if not blank_line:
-            bits[self.start_needle : self.end_needle] = (self.pattern.pattern_expanded)[
-                row_index
-            ][self.start_pixel : self.end_pixel]
+        bits[self.start_needle : self.end_needle] = self.pattern.pattern_expanded[
+            row_index
+        ][self.start_pixel : self.end_pixel]
 
         return bits
 

@@ -305,6 +305,15 @@ class TestControl(unittest.TestCase):
         assert Mode.HEARTOFPLUTO_RIBBER.knit_func(4) == "_heartofpluto_ribber"
         assert Mode.CIRCULAR_RIBBER.knit_func(2) == "_circular_ribber"
 
+    def test_blank_return_does_not_select_background_needles(self):
+        for mode in (Mode.CLASSIC_RIBBER, Mode.HEARTOFPLUTO_RIBBER):
+            control = Control(self.parent, self.parent.engine)
+            control.machine = Machine(0)
+            control.mode = mode
+            control.num_colors = 3
+            control.start_needle, control.end_needle = 82, 118
+            assert not control.select_needles_API6(0, 0, True).any()
+
     def test_flanking_needles(self):
         assert Mode.SINGLEBED.flanking_needles(0, 2)
         assert not Mode.SINGLEBED.flanking_needles(1, 2)
