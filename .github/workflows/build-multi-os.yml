@@ -341,6 +341,7 @@ jobs:
           cd squashfs-root
           rm AppRun
           cp linux-build/appimage/AppRun .
+          ./AppRun --help
 
       - name: Add icon
         run: |

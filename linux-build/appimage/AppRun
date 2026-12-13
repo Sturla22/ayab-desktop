@@ -1,15 +1,11 @@
-#! /bin/bash
+#!/bin/bash
+set -e
 
-# Export APPRUN if running from an extracted image
-self="$(readlink -f -- $0)"
-here="${self%/*}"
-APPDIR="${APPDIR:-${here}}"
-
-# Export TCl/Tk
-export TCL_LIBRARY="${APPDIR}/usr/share/tcltk/tcl8.5"
-export TK_LIBRARY="${APPDIR}/usr/share/tcltk/tk8.5"
-export TKPATH="${TK_LIBRARY}"
-
-#cd $APPDIR #removed to preserve relative paths when passing cli args
-#opt/python3.11/bin/fbs run "$@"
-exec "$APPDIR/opt/ayab/ayab" "$@"
+# fbs looks for resources from the project root. Resolve the optional
+# pattern path before changing directory, preserving symlinks.
+if [[ $# -eq 1 && $1 != /* && $1 != -* ]]; then
+    set -- "$PWD/$1"
+fi
+cd "${APPDIR:-$(dirname "$(readlink -f -- "$0")")}"
+export PYTHONPATH="$PWD/src/main/python"
+exec "$PWD/usr/bin/python3" -m main.main "$@"
