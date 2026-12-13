@@ -34,7 +34,6 @@ export function traceDialog(
   const { options } = editor
   const photo = element<HTMLCanvasElement>('tracePhoto')
   const output = element<HTMLCanvasElement>('traceOutput')
-  const view = element('traceView')
   const mode = element<HTMLSelectElement>('traceMode')
   const colors = element<HTMLSelectElement>('traceColors')
   const width = field('traceWidth'),
@@ -95,6 +94,7 @@ export function traceDialog(
     button('traceRepeats').ariaPressed = String(repeats)
     button('traceAdjust').disabled = !!tile
     button('traceRepeats').disabled = learning || apply.disabled
+    button('expandPaint').disabled = learning || apply.disabled || !!activeIssue()
     button('traceLearn').hidden = !symbols
     button('traceLearn').disabled = apply.disabled && !learning
     button('traceLearn').textContent = learning ? 'Cancel key' : learned ? 'Reset key' : 'Learn key'
@@ -167,7 +167,7 @@ export function traceDialog(
       right = Math.max(...xs),
       top = Math.min(...ys),
       bottom = Math.max(...ys)
-    const padding = focus ? 58 : 16
+    const padding = focus ? Math.min(48, photo.height * 0.1) : 16
     const ratio = Math.min(
       (photo.width - 2 * padding) / (right - left),
       (photo.height - 2 * padding) / (bottom - top),
@@ -230,7 +230,7 @@ export function traceDialog(
     c.stroke(polygon)
     for (const p of points) {
       c.beginPath()
-      c.arc(p.x, p.y, 6, 0, 2 * Math.PI)
+      c.arc(p.x, p.y, 10, 0, 2 * Math.PI)
       c.fillStyle = 'white'
       c.fill()
       c.strokeStyle = '#006d63'
@@ -271,6 +271,7 @@ export function traceDialog(
     fit.textContent = focus ? 'Show page' : 'Zoom to crop'
   }
   function resize() {
+    if (!photo.parentElement!.clientWidth) return
     photo.width = photo.parentElement!.clientWidth
     photo.height = photo.parentElement!.clientHeight
     drawSource()
@@ -583,6 +584,7 @@ export function traceDialog(
   let anchor: Point | undefined,
     dragged = false,
     corner = -1
+  let handle: Point
   photo.addEventListener(
     'pointerdown',
     (e) => {
@@ -594,7 +596,17 @@ export function traceDialog(
       }
       dragged = false
       anchor = pointer(e)
-      corner = corners.findIndex((p) => distance(p, anchor!) * layout().ratio < 14)
+      const ratio = layout().ratio
+      corner = -1
+      let nearest = 22
+      corners.forEach((pt, i) => {
+        const d = distance(pt, anchor!) * ratio
+        if (d < nearest) {
+          corner = i
+          nearest = d
+        }
+      })
+      handle = corners[corner]
       photo.setPointerCapture(e.pointerId)
     },
     options,
@@ -605,7 +617,12 @@ export function traceDialog(
     // A single screen pixel can span several source pixels on a full book page.
     if (!dragged && distance(p, anchor) * layout().ratio < (corner < 0 ? 2 : 0.25)) return
     dragged = true
-    if (corner >= 0) corners[corner] = p
+    // Keep the user's grab offset so a wide handle never pulls the corner off its line.
+    if (corner >= 0)
+      corners[corner] = {
+        x: clamp(handle.x + p.x - anchor.x, 0, w),
+        y: clamp(handle.y + p.y - anchor.y, 0, h),
+      }
     else
       corners = rectangle(
         Math.min(p.x, anchor.x),
@@ -741,7 +758,7 @@ export function traceDialog(
   )
   full()
   const observer = new ResizeObserver(resize)
-  observer.observe(view)
+  observer.observe(photo.parentElement!)
   update()
   return editor.result.finally(() => {
     observer.disconnect()

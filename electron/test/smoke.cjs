@@ -9,6 +9,9 @@ async function main() {
     executablePath: process.env.APP_BINARY || require('electron'),
     args: [
       ...(process.env.APP_BINARY ? [] : ['.']),
+      ...(process.platform === 'linux' && process.env.AYAB_HEADLESS !== '0'
+        ? ['--ozone-platform=headless']
+        : []),
       '--disable-gpu',
       '--force-device-scale-factor=1',
     ],
@@ -97,6 +100,17 @@ async function main() {
     await win.click('#reset')
     await win.setViewportSize({ width: 960, height: 704 })
     await shot('electron-compact')
+    await win.check('#largeText')
+    assert.equal(
+      await win.evaluate(() => JSON.parse(localStorage.getItem('preferences')).largeText),
+      true,
+    )
+    await win.click('#focus')
+    assert.ok(await win.isHidden('aside'))
+    assert.ok(await win.isHidden('.passes'))
+    await win.click('#focus')
+    assert.ok(await win.isVisible('aside'))
+    assert.ok(await win.isVisible('.passes'))
     assert.equal(await win.evaluate(() => document.body.scrollWidth > innerWidth), false)
     const png = await win.evaluate(() => {
       const c = document.createElement('canvas')
@@ -120,6 +134,23 @@ async function main() {
       document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data }))
     }, png)
     await win.waitForFunction(() => document.getElementById('name').textContent === 'Clipboard')
+    assert.ok(
+      await win.locator('#knit').evaluate((el) => el.clientWidth > 180),
+      'tiny charts fill the preview',
+    )
+    await win.setViewportSize({ width: 1390, height: 920 })
+    await win.click('#edit')
+    await win.fill('#across', '1')
+    await win.fill('#up', '5')
+    await win.click('[data-edit=stretch]')
+    await win.fill('#across', '2')
+    await win.fill('#up', '1')
+    await win.click('#editor .primary')
+    await win.waitForSelector('main.beside')
+    await win.waitForFunction(() => document.getElementById('knit').clientHeight > 500)
+    await win.setViewportSize({ width: 960, height: 704 })
+    await win.waitForSelector('main:not(.beside)')
+    await win.uncheck('#largeText')
     await win.setInputFiles('#file', {
       name: 'Tricolor.png',
       mimeType: 'image/png',
@@ -381,6 +412,11 @@ async function traceImage(win) {
   await open()
   await win.click('#findGrid')
   assert.equal(await win.innerText('#traceSize'), '12 × 6', await win.innerText('#trace'))
+  await win.click('#expandPaint')
+  assert.ok(await win.isHidden('#tracePhoto'))
+  assert.ok(await win.isVisible('#traceOutput'))
+  await win.click('#expandPaint')
+  await win.waitForSelector('#tracePhoto', { state: 'visible' })
   await win.click('#snapGrid')
   assert.equal(await win.innerText('#snapGrid'), 'Revert snap')
   await win.click('#snapGrid')
@@ -475,8 +511,21 @@ async function traceImage(win) {
   await editPixels()
   const canvas = win.locator('#traceOutput')
   assert.equal(await canvas.evaluate((c) => c.toDataURL()), expected)
+  await win.click('#pixelFill')
+  await win.click('#pixelFit')
   await win.click('#traceZoom')
   await win.click('#traceOut')
+  await win.mouse.move(1, 1)
+  await canvas.focus()
+  await win.keyboard.press('ArrowUp')
+  await win.keyboard.press('ArrowRight')
+  assert.match(await win.innerText('#pixelPosition'), /Column 2 .* Row 2/)
+  const yarn = await win.innerText('#pixelPosition')
+  await win.keyboard.press(yarn.endsWith('1') ? '2' : '1')
+  await win.keyboard.press('Space')
+  assert.notEqual(await win.innerText('#pixelPosition'), yarn)
+  await win.keyboard.press('Control+z')
+  assert.equal(await canvas.evaluate((c) => c.toDataURL()), expected)
   const box = await canvas.boundingBox()
   const x = (i) => box.x + ((i + 0.5) * box.width) / 12,
     y = box.y + box.height / 12

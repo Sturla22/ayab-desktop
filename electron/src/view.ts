@@ -418,7 +418,10 @@ function rebuild(preserve = false) {
   }
   savePreferences()
   $('rangeSetup').ariaPressed = String(!!range || !!endRow || !!job.repeat || align !== 'center')
-  $('steps').style.minWidth = 200 + (job.right - job.left + 1) * value('stitch', 1, 32) + 'px'
+  $('steps').style.setProperty(
+    '--needles',
+    (job.right - job.left + 1) * value('stitch', 1, 32) + 'px',
+  )
   const { width, height } = job
   text('name', title)
   text('size', width + ' stitches × ' + height + ' rows')
@@ -472,15 +475,38 @@ function palette() {
     $('yarns').append(label)
   })
 }
+// Compare both layouts against the same outer box. Measuring the resized
+// preview instead would make the pass chart flip back and forth.
+let visiblePasses = 5
+function arrangePreview(ratio: number) {
+  const main = document.querySelector('main')!
+  const sideWidth = Math.max(390, Math.round(main.clientWidth * 0.39))
+  const width = main.clientWidth - 42
+  const height = main.clientHeight - 106
+  const row = parseFloat(getComputedStyle(main).getPropertyValue('--step'))
+  const available = height - 72
+  const side = width - sideWidth
+  const beside =
+    side >= 550 &&
+    Math.min(side / ratio, height) > 1.1 * Math.min(width / ratio, available - 3 * row)
+  main.classList.toggle('beside', beside)
+  main.style.setProperty('--pass-width', sideWidth + 'px')
+  // Prefer more context when there is room without shrinking the design.
+  if (beside) visiblePasses = main.clientHeight >= 850 ? 9 : main.clientHeight >= 670 ? 7 : 5
+  else visiblePasses = available - 5 * row >= width / ratio - row / 2 ? 5 : 3
+}
 function preview() {
+  const aspect = Number(input('aspect').value)
+  const stitchRatio = fabric ? 0.76 : aspect
+  arrangePreview(job.width / (job.height * stitchRatio))
   const v = $('viewport')
   const pad = getComputedStyle(v)
   const w = v.clientWidth - 2 - parseFloat(pad.paddingLeft) * 2
   const h = v.clientHeight - 2 - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom)
   if (w <= 0 || h <= 0) return
-  const aspect = Number(input('aspect').value)
-  const scale = Math.min(w / job.width, h / job.height / (fabric ? 0.76 : aspect), 60) * zoom
+  const scale = Math.min(w / job.width, h / job.height / stitchRatio) * zoom
   const canvas = $<HTMLCanvasElement>('knit')
+  canvas.classList.toggle('chart', !fabric)
   draw(canvas, job, fabric, scale, aspect)
   if (!fabric && input('showFloats').checked) {
     const ctx = canvas.getContext('2d')!
@@ -622,8 +648,9 @@ function render() {
   const steps = $('steps')
   steps.replaceChildren()
   const length = job.repeat ? Infinity : job.passCount
-  const start = Math.max(0, Math.min(length - 5, index - 2))
-  for (let i = start; i < Math.min(length, start + 5); i++) {
+  const count = visiblePasses
+  const start = Math.max(0, Math.min(length - count, index - Math.floor(count / 2)))
+  for (let i = start; i < Math.min(length, start + count); i++) {
     const p = passAt(job, i)!,
       color = job.colors[p.yarn] ?? '#ffffff'
     const row = document.createElement('button')
@@ -821,10 +848,12 @@ $('revert').onclick = () => {
 $('fabric').onclick = () => {
   fabric = true
   preview()
+  render()
 }
 $('chart').onclick = () => {
   fabric = false
   preview()
+  render()
 }
 $('fit').onclick = () => {
   zoom = 1
@@ -841,7 +870,10 @@ $('minus').onclick = () => {
 $('focus').onclick = () => {
   const table = document.querySelector<HTMLElement>('.passes')!
   table.hidden = !table.hidden
+  document.querySelector('aside')!.hidden = table.hidden
   $('focus').ariaPressed = String(table.hidden)
+  $('focus').title = table.hidden ? 'Show setup and passes' : 'Enlarge preview'
+  $('focus').querySelector('span')!.textContent = table.hidden ? 'Restore' : 'Enlarge'
 }
 $('prev').onclick = () => jump(finished ? index : index - 1)
 $('forward').onclick = () => jump(index + 1)
@@ -1015,7 +1047,9 @@ function cue() {
   tone.stop(audio.currentTime + 0.09)
 }
 
+$('largeText').onchange = savePreferences
 const prefKeys = [
+  'largeText',
   'mode',
   'align',
   'mirror',

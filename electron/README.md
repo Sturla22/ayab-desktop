@@ -17,6 +17,13 @@ An alternative desktop app for single-bed and ribber work on Brother machines us
 
 Image reduction can give different palette choices from Qt, especially on photographs and anti-aliased edges. Check the pass chart before knitting. Preferences include chart aspect ratio, minimum stitch width, sound, hardware reporting and language. Existing translations come from Qt. New and untranslated text appears in English.
 
+## Make the pattern easier to see
+
+- Select **Aa** in the header for larger text and controls. AYAB remembers this setting on the computer.
+- At **100%**, the preview fits the whole design to the available space, preserving the stitch proportions. The pass chart moves beside tall patterns when that gives you larger stitches. Choose **Enlarge** in the preview toolbar to hide setup and passes together. Press the same button to restore them.
+- In Trace, **Enlarge painting** gives the editor the whole window. **Show original** brings the photo back. **Fit** shows the whole design. **Fill** enlarges it to fill the editing area so you can scroll through the details.
+- For precise edits, tab to the stitch canvas. The arrow keys move the outlined stitch, **1–6** select a yarn, and **Space** paints. Check the column, row and current yarn above the canvas.
+
 ## Trace a photo or printed chart
 
 Click **Trace** to use any supported image. **Open image**, drop and paste also start tracing for JPEGs and oversized images. Stitch-sized PNGs still open directly. Processing runs locally. Large photos are sampled at up to 3,072 pixels on the longest side.
@@ -72,7 +79,7 @@ npm test
 npm start
 ```
 
-Run `npm run smoke` after building to exercise the Electron window with Playwright. On headless Linux, use `xvfb-run -a npm run smoke`. Set `SHOT_DIR` to an existing directory to save screenshots. Run `npm run package` to build for the current platform. The result is in the versioned folder under `release/`. The Python build freezes the existing converters and flash tools. End users do not need Python.
+Run `npm run smoke` after building to exercise the Electron window with Playwright. On Linux the tests run headlessly by default. Use `AYAB_HEADLESS=0 npm run smoke` to watch them. Set `SHOT_DIR` to an existing directory to save screenshots. Run `npm run package` to build for the current platform. The result is in the versioned folder under `release/`. The Python build freezes the existing converters and flash tools. End users do not need Python.
 
 The TypeScript planner and serial controller are independent of the UI. Tests compare the 68 yarn and needle selections for pattern 391 against the Qt reference and exercise CRC, SLIP framing, retry, wrap and completion handling. Electron builds use separate prerelease tags so the Qt stable update feed stays independent.
 

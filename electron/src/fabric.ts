@@ -123,15 +123,15 @@ export function strip(canvas: HTMLCanvasElement, job: Job, index: number) {
     h = (canvas.height = canvas.clientHeight * 2)
   const dx = w / (job.right - job.left + 1),
     c = canvas.getContext('2d')!
-  c.fillStyle = '#f5f8f9'
+  c.fillStyle = '#eef3f5'
   c.fillRect(0, 0, w, h)
   c.beginPath()
   for (let x = -h; x < w; x += 10) {
     c.moveTo(x, h)
     c.lineTo(x + h, 0)
   }
-  c.strokeStyle = '#d2dce0'
-  c.lineWidth = 1.4
+  c.strokeStyle = '#79919c'
+  c.lineWidth = 2.5
   c.stroke()
   for (let x = job.left; x <= job.right; x++) {
     const i = x - job.left

@@ -38,6 +38,10 @@
       <button id="utilities" title="Machine tools and updates">
         <i data-lucide="wrench"></i><span>Tools</span>
       </button>
+      <label class="typeSize" title="Large text and controls">
+        <input id="largeText" type="checkbox" aria-label="Large text and controls" />
+        <b aria-hidden="true">Aa</b><span>Large text</span>
+      </label>
       <button id="prefs" title="Preferences"><i data-lucide="settings"></i></button>
       <button id="feedback" title="Send feedback on GitHub">
         <i data-lucide="message-square"></i><span>Feedback</span>
@@ -119,8 +123,8 @@
               ><button id="fit" title="Fit to window">100%</button
               ><button id="plus" aria-label="Zoom in"><i data-lucide="plus"></i></button>
             </div>
-            <button id="focus" title="Toggle large preview">
-              <i data-lucide="maximize-2"></i>
+            <button id="focus" aria-pressed="false" title="Enlarge preview">
+              <i data-lucide="maximize-2"></i><span>Enlarge</span>
             </button>
           </div>
           <div id="viewport">
@@ -246,6 +250,8 @@
         <h2 id="traceTitle">Trace a pattern</h2>
         <span id="traceName"></span>
         <div class="spacer"></div>
+        <span id="pixelPosition" role="status"></span>
+        <button id="expandPaint" aria-pressed="false">Enlarge painting</button>
         <button data-trace-cancel aria-label="Close"><i data-lucide="x"></i></button>
       </div>
       <div class="traceControls">
@@ -362,20 +368,28 @@
             <button id="traceRedo" aria-label="Redo" title="Redo (Ctrl+Y)">
               <i data-lucide="rotate-cw"></i>
             </button>
-            <button id="traceZoom" aria-label="Zoom in on stitches">
-              <i data-lucide="plus"></i>
-            </button>
-            <button id="traceOut" aria-label="Zoom out of stitches">
+            <button id="traceOut" aria-label="Zoom out of stitches" title="Zoom out">
               <i data-lucide="minus"></i>
+            </button>
+            <button id="pixelFill" title="Fill the available area and scroll to see the rest">
+              Fill
+            </button>
+            <button id="pixelFit" title="Fit pattern to window">Fit</button>
+            <button id="traceZoom" aria-label="Zoom in on stitches" title="Zoom in">
+              <i data-lucide="plus"></i>
             </button>
           </div>
           <div class="traceStage" id="traceView">
             <div id="traceCanvas">
               <canvas
                 id="traceOutput"
-                title="Click or drag to paint. Right-click to pick a yarn."
+                tabindex="0"
+                role="application"
+                aria-label="Stitch editor. Arrow keys move, Space paints, numbers choose yarn."
+                title="Click or drag to paint. Right-click to pick a yarn. Use arrow keys and Space for precision."
               ></canvas
-              ><span hidden id="pixelLines"></span><span hidden id="traceMarker"></span>
+              ><span hidden id="pixelLines"></span><span hidden id="pixelCursor"></span
+              ><span hidden id="traceMarker"></span>
             </div>
           </div>
           <div class="line" id="traceYarns"></div>

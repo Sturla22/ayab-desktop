@@ -36,6 +36,95 @@ export function stitchEditor(name: string, direct = false) {
   apply.disabled = false
   el('traceMarker').hidden = true
   grid.checked = direct
+  const expand = button('expandPaint')
+  expand.hidden = direct
+  expand.ariaPressed = 'false'
+  expand.textContent = 'Enlarge painting'
+  expand.addEventListener(
+    'click',
+    () => {
+      const large = dialog.classList.toggle('painting')
+      expand.ariaPressed = String(large)
+      expand.textContent = large ? 'Show original' : 'Enlarge painting'
+      el('traceMessage').textContent = large
+        ? 'Click or drag to paint. Use arrow keys to move, 1–6 to select a yarn and Space to paint.'
+        : 'Compare the stitches with the original. Changing the crop or settings resets edits.'
+    },
+    options,
+  )
+  const cursor = el('pixelCursor'),
+    position = el('pixelPosition')
+  let selected: Point | undefined
+  function pointAt(p?: Point) {
+    selected = p
+    cursor.hidden = !p
+    position.textContent = p
+      ? 'Column ' +
+        (p.x + 1) +
+        ' · Row ' +
+        (output.height - p.y) +
+        ' · Yarn ' +
+        (chart.rows[p.y][p.x] + 1)
+      : ''
+    if (!p) return
+    Object.assign(cursor.style, {
+      left: (100 * p.x) / output.width + '%',
+      top: (100 * p.y) / output.height + '%',
+      width: 100 / output.width + '%',
+      height: 100 / output.height + '%',
+    })
+  }
+  function moveTo(p: Point) {
+    pointAt(p)
+    cursor.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }
+  button('pixelFit').addEventListener('click', () => magnify(1), options)
+  button('pixelFill').addEventListener(
+    'click',
+    () => {
+      const x = (view.clientWidth - 24) / output.width,
+        y = (view.clientHeight - 24) / output.height
+      magnify(Math.max(x, y) / Math.min(x, y))
+    },
+    options,
+  )
+  output.addEventListener(
+    'keydown',
+    (e) => {
+      if (display.locked || e.ctrlKey || e.altKey || e.metaKey) return
+      const { x, y } = selected ?? { x: 0, y: output.height - 1 }
+      if (e.key === 'ArrowUp') moveTo({ x, y: Math.max(0, y - 1) })
+      else if (e.key === 'ArrowDown') moveTo({ x, y: Math.min(output.height - 1, y + 1) })
+      else if (e.key === 'ArrowLeft') moveTo({ x: Math.max(0, x - 1), y })
+      else if (e.key === 'ArrowRight') moveTo({ x: Math.min(output.width - 1, x + 1), y })
+      else if (e.key === ' ' || e.key === 'Enter') {
+        if (chart.rows[y][x] !== brush) {
+          editor.beforeEdit()
+          correct(x, y, brush)
+        }
+        moveTo({ x, y })
+      } else if (/^[1-6]$/.test(e.key) && Number(e.key) <= chart.colors.length)
+        palette(Number(e.key) - 1)
+      else return
+      e.preventDefault()
+    },
+    options,
+  )
+  output.addEventListener(
+    'focus',
+    () => {
+      if (!display.locked && !selected) moveTo({ x: 0, y: output.height - 1 })
+    },
+    options,
+  )
+  output.addEventListener(
+    'pointerleave',
+    () => {
+      if (document.activeElement !== output) pointAt()
+    },
+    options,
+  )
+  output.addEventListener('blur', () => pointAt(), options)
   const observer = new ResizeObserver(resize)
   dialog.showModal()
   observer.observe(view)
@@ -53,16 +142,16 @@ export function stitchEditor(name: string, direct = false) {
     button('traceZoom').disabled = zoom >= 64
     button('traceOut').disabled = zoom <= 1
   }
-  function magnify(factor: number) {
+  function magnify(scale: number) {
     const x = (view.scrollLeft + view.clientWidth / 2) / Math.max(1, view.scrollWidth)
     const y = (view.scrollTop + view.clientHeight / 2) / Math.max(1, view.scrollHeight)
-    zoom *= factor
+    zoom = Math.max(1, Math.min(64, scale))
     resize()
     view.scrollLeft = x * view.scrollWidth - view.clientWidth / 2
     view.scrollTop = y * view.scrollHeight - view.clientHeight / 2
   }
-  button('traceZoom').addEventListener('click', () => magnify(2), options)
-  button('traceOut').addEventListener('click', () => magnify(0.5), options)
+  button('traceZoom').addEventListener('click', () => magnify(zoom * 2), options)
+  button('traceOut').addEventListener('click', () => magnify(zoom / 2), options)
   grid.addEventListener('change', resize, options)
   function paint(x: number, y: number, id: number) {
     chart.rows[y][x] = id
@@ -84,7 +173,12 @@ export function stitchEditor(name: string, direct = false) {
       b.append(dot, display.symbols ? ['Blank', 'Dot', 'Cross', 'Fill'][i] : String(i + 1))
       if (display.examples?.[i]) b.dataset.learned = 'yes'
       b.title = (display.examples ? 'Teach symbol for yarn ' : 'Paint with yarn ') + b.textContent
-      b.onclick = () => palette(i)
+      b.onclick = () => {
+        brush = i
+        for (const swatch of yarns.querySelectorAll('button[aria-pressed]'))
+          swatch.ariaPressed = String(swatch === b)
+        picker.value = chart.colors[i]
+      }
       yarns.append(b)
     })
     const picker = document.createElement('input')
@@ -118,6 +212,7 @@ export function stitchEditor(name: string, direct = false) {
   function reset() {
     past.length = future.length = 0
     last = stroke = undefined
+    pointAt()
     output.hidden = true
     el('pixelLines').hidden = true
     el('traceYarns').replaceChildren()
@@ -129,8 +224,10 @@ export function stitchEditor(name: string, direct = false) {
     settings: Display = {},
     selected = Math.min(1, next.colors.length - 1),
   ) {
+    pointAt()
     chart = next
     display = settings
+    output.tabIndex = display.locked ? -1 : 0
     output.width = chart.rows[0].length
     output.height = chart.rows.length
     output.hidden = false
@@ -156,6 +253,7 @@ export function stitchEditor(name: string, direct = false) {
     last = stroke = undefined
     for (const { x, y, before, after } of edits) paint(x, y, reverse ? before : after)
     ;(reverse ? future : past).push(edits)
+    if (selected) pointAt(selected)
     buttons()
   }
   undo.addEventListener('click', () => history(true), options)
@@ -205,6 +303,7 @@ export function stitchEditor(name: string, direct = false) {
       if (display.locked || !e.isPrimary) return
       const p = cell(e)
       if (!p) return
+      pointAt(p)
       if (e.button === 2 || e.altKey) {
         palette(chart.rows[p.y][p.x])
         return
@@ -215,20 +314,25 @@ export function stitchEditor(name: string, direct = false) {
       last = undefined
       stroke = []
       draw(p)
+      pointAt(p)
     },
     options,
   )
   output.addEventListener(
     'pointermove',
     (e) => {
-      if (output.hasPointerCapture(e.pointerId)) draw(cell(e))
+      const p = cell(e)
+      if (output.hasPointerCapture(e.pointerId)) draw(p)
+      if (!display.locked) pointAt(p)
     },
     options,
   )
   output.addEventListener(
     'pointerup',
     (e) => {
-      if (output.hasPointerCapture(e.pointerId)) draw(cell(e))
+      const p = cell(e)
+      if (output.hasPointerCapture(e.pointerId)) draw(p)
+      if (!display.locked) pointAt(p)
     },
     options,
   )
@@ -286,7 +390,7 @@ export function stitchEditor(name: string, direct = false) {
 export async function editPixels(pattern: Pattern, name: string, limit: number) {
   const editor = stitchEditor(name, true)
   el('traceMessage').textContent =
-    'Paint the base pattern before mirroring and repeats. Right-click to pick a yarn. Applying saves the yarn colors and clears row notes.'
+    'Right-click to pick a yarn. Use arrows to move, 1–6 to choose yarn and Space to paint. Applying edits clears row notes.'
   const chart = { rows: pattern.rows.map((row) => [...row]).reverse(), colors: [...pattern.colors] }
   editor.show(chart, { limit })
   const result = await editor.result
