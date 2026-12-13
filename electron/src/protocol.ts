@@ -1,0 +1,90 @@
+import { Job, mask } from './pattern'
+
+export function crc(data: number[]) {
+  let hash = 0
+  for (const value of data) {
+    hash ^= value
+    for (let j = 0; j < 8; j++) hash = (hash >> 1) ^ (hash & 1 ? 0x8c : 0)
+  }
+  return hash
+}
+export function frame(data: number[]) {
+  return Buffer.from([
+    192,
+    ...data.flatMap((b) => (b === 192 ? [219, 220] : b === 219 ? [219, 221] : [b])),
+    192,
+  ])
+}
+export class Decoder {
+  private bytes: number[] = []
+  private escape = false
+  private bad = false
+  read(chunk: Buffer, receive: (packet: number[]) => void) {
+    for (const b of chunk) {
+      if (b === 192) {
+        if (this.bytes.length && !this.bad && !this.escape) receive(this.bytes)
+        this.bytes = []
+        this.escape = this.bad = false
+      } else if (this.bytes.length >= 128) this.bad = true
+      else if (this.escape) {
+        if (b !== 220 && b !== 221) this.bad = true
+        this.bytes.push(b === 220 ? 192 : 219)
+        this.escape = false
+      } else if (b === 219) this.escape = true
+      else this.bytes.push(b)
+    }
+  }
+}
+
+export type Progress = { phase: string; line: number; direction: number; version: string }
+export class Controller {
+  phase = 'info'
+  line = -1
+  direction = 0
+  version = ''
+  constructor(
+    private job: Job,
+    private send: (packet: Buffer) => void,
+  ) {}
+  status(): Progress {
+    return { phase: this.phase, line: this.line, direction: this.direction, version: this.version }
+  }
+  info() {
+    this.send(frame([3]))
+  }
+  private write(bytes: number[]) {
+    this.send(frame([...bytes, crc(bytes)]))
+  }
+  receive(packet: number[]) {
+    const [type, n] = packet
+    const job = this.job
+    if (packet.length < 2) return
+    if ((type === 0xc5 || type === 0xc1 || type === 0x84) && n !== 0)
+      throw Error('Controller error 0x' + n.toString(16) + '. Stop and check the machine.')
+    if (type === 0xc3 && this.phase === 'info') {
+      if (n !== 6 || packet.length < 5) throw Error('This machine needs AYAB API 6.')
+      this.version = packet.slice(2, 5).join('.')
+      this.phase = 'init'
+      this.write([5, job.machine])
+    } else if (type === 0xc5 && this.phase === 'init') this.phase = 'calibrate'
+    else if (type === 0x84 && this.phase === 'calibrate' && packet.length >= 10) {
+      if (packet[7] !== 0 || packet[9] > 1)
+        throw Error('Use the knitting carriage and check its direction.')
+      this.direction = packet[9] === 1 ? 1 : -1
+      this.phase = 'start'
+      this.write([1, job.first, job.first + job.width - 1, 2])
+    } else if (type === 0xc1 && this.phase === 'start') this.phase = 'select'
+    else if (type === 0x82 && ['select', 'knit', 'flush'].includes(this.phase)) {
+      if (packet[2]) throw Error('The controller reported a row error.')
+      if (n === ((this.line + 1) & 255) && this.line < job.passes.length) this.line++
+      else if (this.line < 0 || n !== (this.line & 255))
+        throw Error('Unexpected pass request. Stop and restart the job.')
+      const pass = job.passes[this.line]
+      this.write([0x42, n, pass?.yarn ?? 0, pass ? 0 : 1, ...mask(job, this.line)])
+      this.phase = pass ? 'knit' : 'flush'
+      // A final blank selects no needles while knitting the last pass.
+      // Wait for the info response before allowing the port to close.
+      if (!pass) this.info()
+    } else if (type === 0xc3 && this.phase === 'flush') this.phase = 'last'
+  }
+}

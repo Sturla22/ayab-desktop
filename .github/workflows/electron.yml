@@ -1,0 +1,40 @@
+name: AYAB Electron
+on:
+  push:
+    branches: [electron]
+    paths: ['electron/**', '.github/workflows/electron.yml']
+  pull_request:
+    paths: ['electron/**', '.github/workflows/electron.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: electron
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: electron/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+      - name: Exercise packaged app
+        if: runner.os == 'Linux'
+        run: APP_BINARY="$PWD/release/linux-unpacked/ayab-electron" xvfb-run -a npm run smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: electron-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            electron/release/*.AppImage
+            electron/release/*.exe
+            electron/release/*.zip

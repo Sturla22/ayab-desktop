@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'"
+    />
+    <title>AYAB Electron</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="../dist/view.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="icon.svg" alt="" />AYAB <span>Electron</span></div>
+      <button id="open"><i data-lucide="folder-open"></i>Open image</button>
+      <input id="file" type="file" accept="image/png,image/jpeg,image/bmp,image/webp" hidden />
+      <button id="save" title="Save the current design as PNG">
+        <i data-lucide="download"></i>Export PNG
+      </button>
+      <div class="spacer"></div>
+      <button id="device">
+        <span class="light"></span><span id="deviceName">Simulation</span
+        ><i data-lucide="chevron-down"></i>
+      </button>
+      <button id="feedback" title="Send feedback on GitHub">
+        <i data-lucide="message-square"></i> Feedback
+      </button>
+      <button id="help" aria-label="Help and releases"><i data-lucide="circle-help"></i></button>
+    </header>
+    <div id="layout">
+      <aside>
+        <fieldset id="setup">
+          <h2>Machine setup</h2>
+          <label
+            >Knitting machine
+            <select id="machine">
+              <option value="1">Brother KH-930</option>
+              <option value="1">Brother KH-900</option>
+              <option value="0">Brother KH-910</option>
+              <option value="1">Brother KH-940</option>
+              <option value="0">Brother KH-950i</option>
+              <option value="1">Brother KH-965i</option>
+              <option value="2">Brother KH-270</option>
+            </select></label
+          >
+          <label
+            >Knitting mode<select id="mode">
+              <option value="slip">Multicolor slip</option>
+              <option value="single">Two-color Fair Isle</option>
+            </select></label
+          >
+          <div class="pair">
+            <label>Yarn colors<input type="number" id="limit" value="4" min="2" max="6" /></label>
+            <label>Start row<input type="number" id="start" value="1" min="1" /></label>
+          </div>
+          <div class="divider"></div>
+          <h2>Needle bed</h2>
+          <div class="pair">
+            <label>Repeats<input type="number" id="copies" value="1" min="1" /></label>
+            <label>Offset<input type="number" id="offset" value="0" /></label>
+          </div>
+          <div id="bed"><div id="range"></div></div>
+          <div id="bedlabels">
+            <span id="left"></span><strong id="needles"></strong><span id="right"></span>
+          </div>
+          <label class="switch">Mirror horizontally<input id="mirror" type="checkbox" /></label>
+          <div class="divider"></div>
+          <div class="line">
+            <h2>Yarn palette</h2>
+            <button id="revert" title="Restore original colors" type="button">
+              <i data-lucide="rotate-ccw"></i>
+            </button>
+          </div>
+          <div id="yarns"></div>
+        </fieldset>
+      </aside>
+      <main>
+        <section class="workspace" id="drop">
+          <div class="toolbar">
+            <div>
+              <h1 id="name"></h1>
+              <div id="size"></div>
+            </div>
+            <div class="spacer"></div>
+            <div class="segment">
+              <button id="fabric" aria-pressed="true"><i data-lucide="layers"></i>Fabric</button
+              ><button id="chart" aria-pressed="false"><i data-lucide="grid-3x3"></i>Chart</button>
+            </div>
+            <div class="zoom">
+              <button id="minus" aria-label="Zoom out"><i data-lucide="minus"></i></button
+              ><button id="fit" title="Fit to window">100%</button
+              ><button id="plus" aria-label="Zoom in"><i data-lucide="plus"></i></button>
+            </div>
+            <button id="focus" title="Toggle large preview">
+              <i data-lucide="maximize-2"></i>
+            </button>
+          </div>
+          <div id="viewport">
+            <div id="swatch">
+              <canvas id="knit" aria-label="Pattern preview"></canvas>
+              <div id="cursor"></div>
+            </div>
+          </div>
+          <div id="drag">Drop a pattern image here</div>
+        </section>
+        <section class="passes">
+          <div class="line">
+            <h2>Pass chart</h2>
+            <span id="passCount"></span>
+            <div class="spacer"></div>
+            <span class="legend"><b></b>Knit <b></b><span id="unselected">Slip</span></span>
+          </div>
+          <div id="steps"></div>
+        </section>
+      </main>
+    </div>
+    <footer>
+      <div id="progress"><div></div></div>
+      <div id="position"><strong id="row"></strong><small id="pass"></small></div>
+      <div id="thread"></div>
+      <div id="readout" aria-live="polite">
+        <strong id="action"></strong><small id="next"></small>
+      </div>
+      <div class="spacer"></div>
+      <div id="transport">
+        <button id="reset" aria-label="Restart" title="Restart">
+          <i data-lucide="rotate-ccw"></i>
+        </button>
+        <button id="prev" aria-label="Previous pass" title="Previous pass (Left arrow)">
+          <i data-lucide="step-back"></i>
+        </button>
+        <button id="forward" aria-label="Next pass" title="Next pass (Right arrow)">
+          <i data-lucide="step-forward"></i>
+        </button>
+      </div>
+      <button class="primary" id="play"></button>
+    </footer>
+    <dialog id="connection">
+      <form method="dialog">
+        <div class="line">
+          <h2>Connection</h2>
+          <button aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <p>
+          Use simulation to rehearse the pass sequence, or choose an AYAB API 6 controller. Close
+          other apps using the port first.
+        </p>
+        <div class="line">
+          <select id="port" aria-label="Serial port"></select
+          ><button type="button" id="refresh" title="Refresh ports">
+            <i data-lucide="refresh-cw"></i>
+          </button>
+        </div>
+        <button class="primary" id="choose" value="choose">Use connection</button>
+      </form>
+    </dialog>
+    <dialog id="about">
+      <form method="dialog">
+        <div class="line">
+          <h2>AYAB Electron 0.1.0</h2>
+          <button aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+      </form>
+      <p>
+        Open or drop an image. Each pixel is one stitch. Rows run from the bottom up. Choose a yarn
+        swatch to recolor the pattern. Export PNG saves the design with its current repeats and
+        orientation.
+      </p>
+      <p>
+        For single-bed slip, enable slip in both directions. Knit one yarn out and back before
+        changing at the carriage stop. Each needle knits twice per design row. For Fair Isle, use
+        both yarns each pass. Yarn 1 marks selected needles.
+      </p>
+      <p>
+        In simulation, press Space to play or pause. Step with the arrow keys or click a pass to
+        jump. For hardware, use a knitting carriage and start with a small swatch. A selection pass
+        comes first. Follow the yarn prompt through the final pass.
+      </p>
+      <p>
+        This preview has not been tested on a physical machine. Stop the carriage before
+        disconnecting.
+      </p>
+      <div class="line">
+        <button id="releases"><i data-lucide="external-link"></i>Electron releases</button
+        ><button id="firmware"><i data-lucide="external-link"></i>Firmware</button>
+      </div>
+      <button id="demo"><i data-lucide="flower-2"></i>Load sample pattern</button>
+    </dialog>
+    <dialog id="notice">
+      <form method="dialog">
+        <h2 id="subject"></h2>
+        <p id="message"></p>
+        <div class="line">
+          <button id="cancel" value="cancel">Cancel</button
+          ><button class="primary" id="okay" value="ok">OK</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

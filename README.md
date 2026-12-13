@@ -1,4 +1,10 @@
-# AYAB - All Yarns Are Beautiful
+# AYAB Electron preview
+
+[Download the Electron preview](https://github.com/Sturla22/ayab-desktop/releases/tag/electron-v0.1.0) or [run it from source](electron/README.md). This branch contains an independent TypeScript app for single-bed knitting. The [Qt desktop app](https://github.com/Sturla22/ayab-desktop/tree/main) remains on main.
+
+![AYAB Electron](electron/preview.png)
+
+## Qt application
 
 This is the GUI interface for AYAB.
 

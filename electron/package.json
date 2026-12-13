@@ -1,0 +1,60 @@
+{
+  "name": "ayab-electron",
+  "productName": "AYAB Electron",
+  "version": "0.1.0",
+  "description": "Single-bed knitting with AYAB controllers",
+  "author": "AYAB contributors",
+  "license": "GPL-3.0-or-later",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc && node build.cjs",
+    "test": "npm run build && node test/knitting.test.cjs",
+    "start": "npm run build && electron .",
+    "package": "npm run build && electron-builder --publish never",
+    "smoke": "node test/smoke.cjs"
+  },
+  "build": {
+    "appId": "io.github.sturla22.ayab.electron",
+    "artifactName": "AYAB-Electron-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "ui/**",
+      "LICENSE.txt"
+    ],
+    "npmRebuild": false,
+    "linux": {
+      "target": "AppImage",
+      "category": "Utility",
+      "icon": "ui/icon.png"
+    },
+    "win": {
+      "target": "portable",
+      "icon": "ui/icon.png"
+    },
+    "mac": {
+      "target": "zip",
+      "identity": "-",
+      "icon": "ui/icon.png"
+    },
+    "asarUnpack": [
+      "**/*.node"
+    ]
+  },
+  "dependencies": {
+    "serialport": "13.0.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@types/node": "24.19.5",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "lucide": "1.91.0",
+    "playwright-core": "1.66.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3"
+  }
+}
