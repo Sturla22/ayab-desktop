@@ -8,7 +8,7 @@
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc && node build.cjs",
-    "test": "npm run build && node test/knitting.test.cjs",
+    "test": "npm run build && node test/knitting.test.cjs && node test/trace.test.cjs",
     "start": "npm run build && electron .",
     "package": "npm run build && electron-builder --publish never",
     "benchmark": "npm run build && node --expose-gc test/benchmark.cjs",

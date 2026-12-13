@@ -1,5 +1,6 @@
 import {
   Library,
+  Scan,
   Crop,
   Settings as Gear,
   Wrench,
@@ -41,12 +42,14 @@ import {
   sizeEstimate,
   yarnCue,
 } from './guidance'
+import { traceDialog } from './trace-dialog'
 import { draw, strip } from './fabric'
 import type { Progress } from './protocol'
 
 createIcons({
   icons: {
     Library,
+    Scan,
     Crop,
     Settings: Gear,
     Wrench,
@@ -524,7 +527,7 @@ function render() {
   $('memo').title = note || ''
   const locked = !!hardware || !!playing
   $<HTMLFieldSetElement>('setup').disabled = locked
-  for (const key of ['open', 'demo', 'device', 'browse', 'edit', 'prefs', 'utilities'])
+  for (const key of ['open', 'traceFile', 'demo', 'device', 'browse', 'edit', 'prefs', 'utilities'])
     btn(key).disabled = locked
   $('transport').hidden = !!hardware
   btn('prev').disabled = index === 0 && !finished
@@ -664,8 +667,8 @@ function simulate() {
   }
   render()
 }
-async function load(file?: File | string) {
-  if (!file || hardware || playing) return
+async function load(file?: File | string, traceFile = false) {
+  if (!file || hardware || playing || dialog('trace').open) return
   try {
     const path = typeof file === 'string' ? file : window.ayab.path(file)
     if (typeof file === 'string' || /\.(tiff?|pat|stp|cut)$/i.test(file.name)) {
@@ -676,32 +679,40 @@ async function load(file?: File | string) {
     const bed = input('machine').value === '2' ? 112 : 200
     const w = img.width,
       h = img.height
-    if (w < 2 || w > bed || h > 2000) {
-      img.close()
-      throw Error(
-        'Use an image 2–' +
-          bed +
-          ' pixels wide and up to 2,000 rows tall. One pixel is one stitch.',
-      )
-    }
+    const tracing =
+      traceFile || w > bed || h > 2000 || /\.jpe?g$/i.test(file.name) || file.type === 'image/jpeg'
     const canvas = document.createElement('canvas')
-    canvas.width = w
-    canvas.height = h
-    const ctx = canvas.getContext('2d')!
-    ctx.fillStyle = '#fff'
-    ctx.fillRect(0, 0, w, h)
-    ctx.drawImage(img, 0, 0)
-    img.close()
-    const data = ctx.getImageData(0, 0, w, h).data
-    if (hardware || playing) return
-    pixels = Array.from({ length: h }, (_, r) =>
-      Array.from({ length: w }, (_, x) => {
-        const k = ((h - 1 - r) * w + x) * 4
-        return data[k] * 65536 + data[k + 1] * 256 + data[k + 2]
-      }),
-    )
+    try {
+      if (hardware || playing || dialog('trace').open) return
+      if (w < 2) throw Error('Choose an image at least two pixels wide.')
+      // Bound the working raster for large phone photos. Preserve stitch-sized images exactly.
+      const scale = Math.min(1, 3072 / Math.max(w, h))
+      canvas.width = Math.max(2, Math.round(w * scale))
+      canvas.height = Math.max(1, Math.round(h * scale))
+      const ctx = canvas.getContext('2d')!
+      ctx.fillStyle = '#fff'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    } finally {
+      img.close()
+    }
+    const image = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
+    const next = tracing
+      ? await traceDialog(canvas, image, file.name + ' · ' + w + ' × ' + h, bed)
+      : Array.from({ length: h }, (_, r) =>
+          Array.from({ length: w }, (_, x) => {
+            const k = ((h - 1 - r) * w + x) * 4
+            return image.data[k] * 65536 + image.data[k + 1] * 256 + image.data[k + 2]
+          }),
+        )
+    if (!next || hardware || playing) return
+    pixels = next
+    if (tracing) {
+      input('mirror').checked = false
+      fabric = false
+    }
     title = file.name.replace(/\.[^.]+$/, '')
-    defaults()
+    defaults(tracing)
     if (path) void window.ayab.remember(path)
   } catch (err) {
     void ask(
@@ -710,7 +721,7 @@ async function load(file?: File | string) {
     )
   }
 }
-function defaults() {
+function defaults(traced = false) {
   for (const k of ['start', 'copies']) input(k).value = '1'
   input('offset').value = '0'
   endRow = undefined
@@ -723,14 +734,24 @@ function defaults() {
     for (const color of row) distinct.add(color)
     if (distinct.size >= 6) break
   }
+  if (traced && distinct.size > 2 && ['single', 'circular'].includes(input('mode').value))
+    input('mode').value = 'slip'
   slipLimit = Math.min(6, Math.max(2, distinct.size))
   input('limit').value = String(slipLimit)
   zoom = 1
   resetPattern()
 }
-$('open').onclick = () => input('file').click()
+let forceTrace = false
+$('open').onclick = () => {
+  forceTrace = false
+  input('file').click()
+}
+$('traceFile').onclick = () => {
+  forceTrace = true
+  input('file').click()
+}
 input('file').onchange = () => {
-  void load(input('file').files?.[0])
+  void load(input('file').files?.[0], forceTrace)
   input('file').value = ''
 }
 $('demo').onclick = () => {

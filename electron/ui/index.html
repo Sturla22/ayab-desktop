@@ -20,6 +20,9 @@
         accept="image/png,image/jpeg,image/bmp,image/webp,image/gif,.tif,.tiff,.pat,.stp,.cut"
         hidden
       />
+      <button id="traceFile" title="Trace a photo or chart" aria-label="Trace a photo or chart">
+        <i data-lucide="scan"></i><span>Trace</span>
+      </button>
       <button id="browse" title="Pattern library">
         <i data-lucide="library"></i><span>Library</span>
       </button>
@@ -236,6 +239,75 @@
       <input type="search" id="search" placeholder="Search by collection, number or name" />
       <div id="recent"></div>
       <div id="tiles"></div>
+    </dialog>
+    <dialog id="trace" aria-labelledby="traceTitle">
+      <div class="line traceTitle">
+        <i data-lucide="scan"></i>
+        <h2 id="traceTitle">Trace a pattern</h2>
+        <span id="traceName"></span>
+        <div class="spacer"></div>
+        <button data-trace-cancel aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="traceControls">
+        <label
+          >Source<select id="traceMode">
+            <option value="art">Artwork or fabric</option>
+            <option value="blocks">Printed blocks</option>
+            <option value="symbols">Chart symbols</option>
+          </select></label
+        >
+        <label>Stitches<input id="traceWidth" type="number" min="2" required /></label>
+        <label>Rows<input id="traceHeight" type="number" min="1" max="2000" required /></label>
+        <button id="findGrid"><i data-lucide="grid-3x3"></i>Find grid</button>
+        <label
+          >Yarns<select id="traceColors">
+            <option>2</option>
+            <option>3</option>
+            <option>4</option>
+            <option>5</option>
+            <option>6</option>
+          </select></label
+        >
+        <label id="traceCutoffLabel"
+          >Ink threshold <output id="inkValue"></output>
+          <input type="range" min="1" max="255" id="traceCutoff"
+        /></label>
+      </div>
+      <div class="tracePair">
+        <section>
+          <div class="line">
+            <strong>Original</strong>
+            <div class="spacer"></div>
+            <label><input type="checkbox" id="traceGrid" /> Grid</label>
+            <button id="traceFit">Zoom to crop</button><button id="traceReset">Full image</button>
+          </div>
+          <div class="traceStage"><canvas id="tracePhoto"></canvas></div>
+          <div class="traceHint">
+            Drag a box around one motif. Move the four corners to its outer edges.
+          </div>
+        </section>
+        <section>
+          <div class="line">
+            <strong>Stitch preview</strong><span id="traceSize"></span>
+            <div class="spacer"></div>
+            <button id="traceUndo"><i data-lucide="rotate-ccw"></i>Undo</button>
+            <button id="traceZoom" aria-label="Zoom in on stitches">
+              <i data-lucide="plus"></i>
+            </button>
+            <button id="traceOut" aria-label="Zoom out of stitches">
+              <i data-lucide="minus"></i>
+            </button>
+          </div>
+          <div class="traceStage" id="traceView"><canvas id="traceOutput"></canvas></div>
+          <div class="line" id="traceYarns"></div>
+        </section>
+      </div>
+      <div class="line traceFoot">
+        <div id="traceMessage" role="status"></div>
+        <div class="spacer"></div>
+        <button data-trace-cancel>Cancel</button
+        ><button id="useTrace" class="primary">Use pattern</button>
+      </div>
     </dialog>
     <dialog id="editor">
       <div class="line">

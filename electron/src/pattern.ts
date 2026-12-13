@@ -184,14 +184,18 @@ export function rgb(n: number) {
 
 // Preserve flat artwork exactly. For photos reduce the weighted color histogram
 // before assigning yarn numbers, so their order is independent of mirroring.
-export function indexPixels(pixels: number[][], limit: number): Pattern {
+export function indexPixels(pixels: number[][], limit: number, printed = false) {
   const histogram = new Map<number, number>()
   for (const row of pixels) for (const c of row) histogram.set(c, (histogram.get(c) ?? 0) + 1)
   const values = [...histogram.keys()]
-  const dist = (a: number, b: number) =>
-    ((a >> 16) - (b >> 16)) ** 2 +
-    (((a >> 8) & 255) - ((b >> 8) & 255)) ** 2 +
-    ((a & 255) - (b & 255)) ** 2
+  const dist = (a: number, b: number) => {
+    const r = (a >> 16) - (b >> 16)
+    const g = ((a >> 8) & 255) - ((b >> 8) & 255)
+    const blue = (a & 255) - (b & 255)
+    // Emphasize ink color over shadows on a printed page.
+    const chroma = printed ? (r - g) ** 2 + (g - blue) ** 2 + (blue - r) ** 2 : 0
+    return r * r + g * g + blue * blue + chroma
+  }
   let palette = values.slice(0, limit)
   if (values.length > limit) {
     palette = []

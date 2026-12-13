@@ -8,7 +8,7 @@ An alternative desktop app for single-bed and ribber work on Brother machines us
 
 ## Try a pattern
 
-1. Open or drop a PNG, JPEG, WebP, GIF, BMP, TIFF, PAT, STP or CUT. Keep the matching PAL file beside a CUT file. **Library** includes bundled patterns and the five most recent files. **Edit** offers rotation, reflection, stretching, repeat, inversion, flips and undo/redo. Each pixel represents one stitch. Use flat colors and two to six yarns for predictable results. The image must be 2–200 stitches wide (112 on a KH-270) and at most 2,000 rows tall.
+1. Open or drop a PNG, JPEG, WebP, GIF, BMP, TIFF, PAT, STP or CUT. Keep the matching PAL file beside a CUT file. **Library** includes bundled patterns and the five most recent files. **Edit** offers rotation, reflection, stretching, repeat, inversion, flips and undo/redo. Each pixel represents one stitch. Use flat colors and two to six yarns for predictable results. The finished pattern must be 2–200 stitches wide (112 on a KH-270) and at most 2,000 rows tall. JPEGs and larger pictures open the tracing window.
 2. Select your Brother model, knitting mode, horizontal repeats, start row and needle offset. Check the range on the needle bed. Row 1 is the bottom of your artwork. In slip mode, yarn numbers follow first appearance from the bottom left. Mirroring preserves the numbers.
 3. Choose a yarn swatch to change its color. **Fabric** approximates a knitted surface. **Chart** shows the exact grid. **Export PNG** saves that grid, including repeats and mirroring. It does not save machine settings or the pass sequence.
 4. Play the simulation, use the left and right arrow keys, or click a pass. In **Multicolor slip**, use one yarn at a time and slip in both directions. Knit each yarn out and back on the same needles. Three colors in one design row give six passes. Each stitch is worked twice, so swatch to check height and floats. **Two-color Fair Isle** uses both yarns in one pass per row. Yarn 1 marks the selected needles.
@@ -16,6 +16,19 @@ An alternative desktop app for single-bed and ribber work on Brother machines us
 5. For double-bed work, select **Classic**, **Middle-Colors-Twice**, **Heart of Pluto** or **Circular**. The chart marks empty returns and the working range. Use the sliders beside **Needle bed** to align, crop or include background needles and enable continuous repeats. Start row applies to the first repeat only. Hover over a chart stitch for its needle number.
 
 Image reduction can give different palette choices from Qt, especially on photographs and anti-aliased edges. Check the pass chart before knitting. Preferences include chart aspect ratio, minimum stitch width, sound, hardware reporting and language. Existing translations come from Qt. New and untranslated text appears in English.
+
+## Trace a photo or printed chart
+
+Click **Trace** to use any supported image. **Open image**, drop and paste also start tracing for JPEGs and oversized images. Stitch-sized PNGs still open directly. Processing runs locally. Large photos are sampled at up to 3,072 pixels on the longest side.
+
+1. Drag a rectangle around one motif or repeat. Move the four handles to the outer corners and use **Zoom to crop** for finer adjustments. Leave out captions and row numbers.
+2. Pick a source type.
+   - **Printed blocks** samples the center of each stitch. Try **Find grid** after cropping a regular chart. Check that the lines follow the block edges. For faint grids, curved pages or charts over 256 rows, enter the counts yourself.
+   - **Chart symbols** reads blanks, dots, crosses and filled squares on light paper. With four yarns, select each symbol and change its color with the square color picker to match the printed key. With two yarns, all marks become one color.
+   - **Artwork or fabric** averages each stitch area. Choose the stitch width first, then adjust the rows for your gauge. Photos of finished knitting approximate the visible motif and can miss stitches at folds or seams.
+3. For two yarns, adjust **Ink threshold** to control which cells turn black. For colored art and blocks, three to six yarns use local color clustering. Check the preview before knitting.
+4. Select a yarn and paint corrections directly onto the preview. **Undo** reverses a brush stroke. Finish crop and sampling changes before painting because they regenerate the preview.
+5. Select **Use pattern**, then **Export PNG**. Each stitch becomes one pixel. Tracing clears mirroring and switches two-color-only modes to multicolor slip when the result needs more yarns. Cancel leaves the current design unchanged.
 
 ## Before knitting
 

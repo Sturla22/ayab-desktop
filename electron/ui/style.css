@@ -1018,3 +1018,204 @@ dialog button:not(.primary):enabled:hover,
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* Image tracing */
+#traceFile {
+  width: auto;
+  padding: 0 10px;
+}
+@media (max-width: 1320px) {
+  #traceFile span {
+    display: none;
+  }
+}
+#trace {
+  width: min(1280px, 96vw);
+  max-width: none;
+  height: min(846px, 94vh);
+  max-height: none;
+  padding: 18px 24px;
+}
+#trace[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(260px, 1fr) auto;
+  gap: 14px;
+}
+#trace .line {
+  gap: 8px;
+  justify-content: flex-start;
+}
+.traceTitle > svg {
+  color: var(--green);
+  width: 24px;
+  height: 24px;
+}
+.traceTitle h2 {
+  font-size: 21px;
+  white-space: nowrap;
+}
+#traceName,
+#traceSize {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#traceName {
+  margin-left: 6px;
+}
+.traceControls {
+  display: grid;
+  grid-template-columns: minmax(160px, 1.6fr) 92px 86px auto 80px minmax(125px, 1fr);
+  gap: 14px;
+  align-items: end;
+  background: #f1f6f6;
+  padding: 12px 16px 15px;
+  border-radius: 10px;
+}
+#trace label {
+  margin: 0;
+}
+#trace select {
+  margin-top: 6px;
+}
+#trace #findGrid {
+  background: var(--soft);
+  border: 1px solid #acd8ce;
+  height: 37px;
+}
+#trace #findGrid:hover {
+  background: #cce8df;
+}
+#traceCutoff {
+  display: block;
+  accent-color: var(--green);
+  width: 100%;
+  height: 37px;
+  margin: 6px 0 0;
+  cursor: pointer;
+}
+#inkValue {
+  float: right;
+  color: var(--green);
+}
+.tracePair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  min-height: 0;
+}
+.tracePair section {
+  display: grid;
+  grid-template-rows: 34px minmax(0, 1fr) 44px;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+.tracePair .line button {
+  font-size: 13px;
+  padding: 0 9px;
+  height: 31px;
+}
+.tracePair strong {
+  font-size: 15px;
+}
+.traceStage {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  border-radius: 9px;
+  background: #e8eeef;
+}
+#tracePhoto,
+#traceOutput {
+  cursor: crosshair;
+  touch-action: none;
+  display: block;
+}
+#traceView {
+  overflow: auto;
+  background:
+    radial-gradient(#d7e1e2 0.9px, transparent 1px) 0 0 / 10px 10px,
+    #f3f6f6;
+}
+#traceOutput {
+  image-rendering: pixelated;
+  flex: none;
+  margin: auto;
+  box-shadow: 0 1px 6px #182c3926;
+}
+.traceHint,
+#traceMessage {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.traceHint {
+  align-self: center;
+}
+.traceFoot {
+  border-top: 1px solid var(--edge);
+  padding-top: 14px;
+}
+#traceMessage {
+  max-width: 70%;
+  color: var(--green);
+}
+#traceYarns {
+  overflow-x: auto;
+}
+#traceYarns button {
+  border: 2px solid transparent;
+  padding: 3px 5px;
+  gap: 4px;
+  color: var(--ink);
+  background: white;
+  height: 34px;
+}
+#traceYarns button[aria-pressed='true'] {
+  border-color: var(--green);
+}
+#traceYarns i {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #1425313a;
+}
+#traceYarns input {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  cursor: pointer;
+}
+#traceGrid {
+  accent-color: var(--green);
+  vertical-align: middle;
+}
+@media (max-width: 1080px) {
+  #trace {
+    padding: 12px 16px;
+  }
+  #trace[open] {
+    gap: 10px;
+  }
+  .traceControls {
+    gap: 9px;
+    padding: 10px 12px;
+  }
+  .tracePair {
+    gap: 14px;
+  }
+  #traceYarns {
+    gap: 3px;
+  }
+}
+
+.traceControls:has(#traceCutoffLabel[hidden]) {
+  grid-template-columns: 1.6fr 1fr 1fr auto 1fr;
+}
+#traceYarns input {
+  margin-left: 4px;
+}

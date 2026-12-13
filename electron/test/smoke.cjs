@@ -172,6 +172,7 @@ async function main() {
         await win.click('#demo')
       }
     }
+    await traceImage(win)
     await win.click('#prefs')
     await win.check('#silent')
     await win.click('#prefsDone')
@@ -349,4 +350,66 @@ async function wireless(win, shot) {
     for (const client of server.clients) client.terminate()
     server.close()
   }
+}
+
+async function traceImage(win) {
+  const photo = await win.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 240
+    canvas.height = 120
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0, 0, 240, 120)
+    ctx.fillStyle = 'black'
+    for (let y = 0; y < 6; y++)
+      for (let x = 0; x < 12; x++) if ((x + y) % 2) ctx.fillRect(x * 20, y * 20, 20, 20)
+    return canvas.toDataURL().split(',')[1]
+  })
+  const open = async () => {
+    await win.setInputFiles('#file', {
+      name: 'Big grid.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(photo, 'base64'),
+    })
+    await win.waitForSelector('#trace[open]')
+  }
+  const previous = await win.innerText('#name')
+  await open()
+  await win.click('#trace [data-trace-cancel]')
+  await win.waitForSelector('#trace', { state: 'hidden' })
+  assert.equal(await win.innerText('#name'), previous)
+  await open()
+  await win.click('#findGrid')
+  assert.equal(await win.innerText('#traceSize'), '12 × 6', await win.innerText('#trace'))
+  await win.fill('#traceWidth', '201')
+  assert.ok(await win.isDisabled('#useTrace'))
+  await win.fill('#traceWidth', '12')
+  const color = () =>
+    win
+      .locator('#traceOutput')
+      .evaluate((el) => el.getContext('2d').getImageData(0, 0, 1, 1).data[0])
+  assert.equal(await color(), 255)
+  await win.click('#traceOutput', { position: { x: 10, y: 10 } })
+  assert.equal(await color(), 0)
+  await win.click('#traceUndo')
+  assert.equal(await color(), 255)
+  await win.click('#traceOutput', { position: { x: 10, y: 10 } })
+  const expected = await win.locator('#traceOutput').evaluate((canvas) => canvas.toDataURL())
+  await win.click('#useTrace')
+  await win.waitForFunction(() => document.getElementById('name').textContent === 'Big grid')
+  assert.match(await win.innerText('#size'), /12 stitches × 6 rows/)
+  const exported = await win.evaluate(() => {
+    let url
+    const click = HTMLAnchorElement.prototype.click
+    HTMLAnchorElement.prototype.click = function () {
+      url = this.href
+    }
+    try {
+      document.getElementById('save').click()
+    } finally {
+      HTMLAnchorElement.prototype.click = click
+    }
+    return url
+  })
+  assert.equal(exported, expected)
 }
