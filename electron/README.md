@@ -1,33 +1,56 @@
 # AYAB Electron
 
-An alternative desktop app for single-bed Brother machines using AYAB API 6. This is a preview. Start in **Simulation**. USB operation has been tested against the protocol, but physical knitting has not been verified.
+An alternative desktop app for single-bed and ribber work on Brother machines using AYAB API 6. This is a preview. Start in **Simulation**. The controller has been exercised with virtual ports and compiled firmware in Renode. Physical knitting and firmware installation still need hardware testing.
 
 ![AYAB Electron showing the Nordic bloom sample](preview.png)
 
 ## Try a pattern
 
-1. Open or drop a PNG, JPEG, WebP or BMP. Each pixel represents one stitch. Use flat colors and two to six yarns for predictable results. The image must be 2–200 stitches wide (112 on a KH-270) and at most 2,000 rows tall.
+1. Open or drop a PNG, JPEG, WebP, GIF, BMP, TIFF, PAT, STP or CUT. Keep the matching PAL file beside a CUT file. **Library** includes bundled patterns and the five most recent files. **Edit** offers rotation, reflection, stretching, repeat, inversion, flips and undo/redo. Each pixel represents one stitch. Use flat colors and two to six yarns for predictable results. The image must be 2–200 stitches wide (112 on a KH-270) and at most 2,000 rows tall.
 2. Select your Brother model, knitting mode, horizontal repeats, start row and needle offset. Check the range on the needle bed. Row 1 is the bottom of your artwork. In slip mode, yarn numbers follow first appearance from the bottom left. Mirroring preserves the numbers.
 3. Choose a yarn swatch to change its color. **Fabric** approximates a knitted surface. **Chart** shows the exact grid. **Export PNG** saves that grid, including repeats and mirroring. It does not save machine settings or the pass sequence.
 4. Play the simulation, use the left and right arrow keys, or click a pass. In **Multicolor slip**, use one yarn at a time and slip in both directions. Knit each yarn out and back on the same needles. Three colors in one design row give six passes. Each stitch is worked twice, so swatch to check height and floats. **Two-color Fair Isle** uses both yarns in one pass per row. Yarn 1 marks the selected needles.
 
+5. For double-bed work, select **Classic**, **Middle-Colors-Twice**, **Heart of Pluto** or **Circular**. The chart marks empty returns and the working range. Use the sliders beside **Needle bed** to align, crop or include background needles and enable continuous repeats. Start row applies to the first repeat only. Hover over a chart stitch for its needle number.
+
+Image reduction can give different palette choices from Qt, especially on photographs and anti-aliased edges. Check the pass chart before knitting. Preferences include chart aspect ratio, minimum stitch width, sound, hardware reporting and language. Existing translations come from Qt. New and untranslated text appears in English.
+
 ## Using a controller
 
-Close other apps using the serial port. Select the simulation menu, refresh ports and choose the API 6 controller. Confirm the setup before starting. Use the knitting carriage. The first traverse selects needles. Follow the yarn prompt for the pass being knitted while the machine selects the next pass. Finish the last physical pass before confirming completion. Stop the carriage before disconnecting.
+Close other apps using the serial port. Select the Simulation menu and choose a USB port, search for a Wi-Fi controller or enter a WebSocket address. Confirm the setup before starting. The first traverse selects needles. Follow the yarn prompt for the pass being knitted while the machine selects the next pass. Finish the last physical pass before confirming completion. Stop the carriage before disconnecting.
 
-This app uses a separate Electron profile. It leaves Qt settings, patterns and firmware alone. The feedback button opens a public GitHub issue draft. Help links to both release pages. Use the Qt app on [main](https://github.com/Sturla22/ayab-desktop/tree/main) for ribber modes, wireless connections, diagnostics and firmware flashing.
+**Tools** provides an API 6 hardware test and firmware installation. Verify your board, select its USB port and confirm before flashing. The offline images are Uno R3 1.0.0 and Silver Reed ESP32-C3 1.11.1. Linux needs avrdude on PATH for the Uno. The Uno R3 image is incompatible with Uno R4.
+
+This app has a separate profile from [Qt Desktop](https://github.com/Sturla22/ayab-desktop/tree/main). Startup checks can be disabled under Preferences. Tools checks Electron prereleases on Sturla22/ayab-desktop and the latest Uno R3 release on Sturla22/ayab-firmware. Desktop updates open the download for manual installation. Firmware downloads are checked against GitHub's SHA-256 digest. Feedback creates a public issue after submission via an authenticated GitHub CLI, with a browser draft as fallback.
 
 ## Run from source
 
-From the repository root on the `electron` branch with Node.js 24 or newer and npm, run
+From the repository root on the `electron` branch with Node.js 24, npm and a Python 3.11 virtual environment, run
 
 ```sh
+git submodule update --init src/main/resources/base/patterns
 cd electron
 npm ci
+python -m pip install -r requirements.txt
+python build-tools.py
 npm test
 npm start
 ```
 
-Run `npm run smoke` after building to exercise the Electron window with Playwright. On headless Linux, use `xvfb-run -a npm run smoke`. Set `SHOT_DIR` to an existing directory to save screenshots. Run `npm run package` to build for the current platform. The result is in `release/`.
+Run `npm run smoke` after building to exercise the Electron window with Playwright. On headless Linux, use `xvfb-run -a npm run smoke`. Set `SHOT_DIR` to an existing directory to save screenshots. Run `npm run package` to build for the current platform. The result is in the versioned folder under `release/`. The Python build freezes the existing converters and flash tools. End users do not need Python.
 
 The TypeScript planner and serial controller are independent of the UI. Tests compare the 68 yarn and needle selections for pattern 391 against the Qt reference and exercise CRC, SLIP framing, retry, wrap and completion handling. Electron builds use separate prerelease tags so the Qt stable update feed stays independent.
+
+## Real firmware integration
+
+On Linux, install Renode 1.15.3 and PlatformIO. Clone [the firmware fork](https://github.com/Sturla22/ayab-firmware) in a sibling directory called ayab-firmware and check out ayabAsync. CI pins the tested firmware commit in [the workflow](../.github/workflows/electron.yml). From the electron folder after npm ci, run
+
+```sh
+pio run -d ../../ayab-firmware -e uno_r4_wifi
+export ARM_PREFIX="$HOME/.platformio/packages/toolchain-gccarmnoneeabi/bin/arm-none-eabi-"
+npm run test:renode -- ../../ayab-firmware/.pio/build/uno_r4_wifi/firmware.elf
+```
+
+Set RENODE to the executable path if needed. The runner loads the unmodified ELF into Renode's RA4M1 model. It initializes RAM and calls Arduino setup and loop directly. Symbol hooks route UART, clock, pin and I²C calls to the test fixture. PacketSerial, the API, encoder handling, knitter state machine and solenoid mapping run from the firmware. The test excludes board startup, USB hardware, physical timing and the AVR Uno R3.
+
+The Node driver takes two local TCP ports. The first carries SLIP packets. The second accepts carriage stimuli as single bytes (4 for left alignment, 0 to advance time past a retry, 36 for a traverse) and returns low-bank output writes. This separates the Electron checks from the R4 hardware fixture. The test deliberately drops the first line reply, checks the retry and alternating outputs, and verifies the final blank and acknowledgement.

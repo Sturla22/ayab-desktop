@@ -1,4 +1,4 @@
-import { Job, mask } from './pattern'
+import { Job, mask, passAt } from './pattern'
 
 export function crc(data: number[]) {
   let hash = 0
@@ -36,18 +36,40 @@ export class Decoder {
   }
 }
 
-export type Progress = { phase: string; line: number; direction: number; version: string }
+export type Progress = {
+  phase: string
+  line: number
+  direction: number
+  version: string
+  sensors?: string
+  result?: string
+}
 export class Controller {
   phase = 'info'
   line = -1
   direction = 0
   version = ''
+  sensors = ''
+  result = ''
   constructor(
     private job: Job,
     private send: (packet: Buffer) => void,
+    readonly testing = false,
   ) {}
   status(): Progress {
-    return { phase: this.phase, line: this.line, direction: this.direction, version: this.version }
+    return {
+      phase: this.phase,
+      line: this.line,
+      direction: this.direction,
+      version: this.version,
+      sensors: this.sensors,
+      result: this.result,
+    }
+  }
+  command(code: number, ...args: number[]) {
+    if (this.phase !== 'test' || !Number.isInteger(code) || code < 0x25 || code > 0x2f)
+      throw Error('Open a hardware test first.')
+    this.send(frame([code, ...args]))
   }
   info() {
     this.send(frame([3]))
@@ -59,27 +81,46 @@ export class Controller {
     const [type, n] = packet
     const job = this.job
     if (packet.length < 2) return
-    if ((type === 0xc5 || type === 0xc1 || type === 0x84) && n !== 0)
+    if (type === 0x84 && packet.length >= 10) {
+      const carriage = ['Knit', 'Lace', 'Garter', 'Knit 270'][packet[7]] ?? 'Waiting for carriage'
+      this.sensors =
+        carriage +
+        ' · ' +
+        packet[8] +
+        ' · Hall ' +
+        (packet[3] * 256 + packet[4]) +
+        ' / ' +
+        (packet[5] * 256 + packet[6])
+    }
+    if (type === 0xee && this.testing)
+      this.result = (
+        this.result + Buffer.from(packet.slice(1)).toString().replaceAll('\0', '')
+      ).slice(-4000)
+    if (type === 0x84 && this.testing && n === 1) return
+    if ((type === 0xc5 || type === 0xc1 || type === 0xc4 || type === 0x84) && n !== 0)
       throw Error('Controller error 0x' + n.toString(16) + '. Stop and check the machine.')
     if (type === 0xc3 && this.phase === 'info') {
       if (n !== 6 || packet.length < 5) throw Error('This machine needs AYAB API 6.')
       this.version = packet.slice(2, 5).join('.')
       this.phase = 'init'
       this.write([5, job.machine])
-    } else if (type === 0xc5 && this.phase === 'init') this.phase = 'calibrate'
+    } else if (type === 0xc5 && this.phase === 'init') {
+      this.phase = this.testing ? 'testing' : 'calibrate'
+      if (this.testing) this.send(frame([4]))
+    } else if (type === 0xc4 && this.phase === 'testing') this.phase = 'test'
     else if (type === 0x84 && this.phase === 'calibrate' && packet.length >= 10) {
-      if (packet[7] !== 0 || packet[9] > 1)
-        throw Error('Use the knitting carriage and check its direction.')
+      if (packet[7] > 3 || packet[9] > 1) return
       this.direction = packet[9] === 1 ? 1 : -1
       this.phase = 'start'
-      this.write([1, job.first, job.first + job.width - 1, 2])
+      this.write([1, job.left, job.right, job.flags])
     } else if (type === 0xc1 && this.phase === 'start') this.phase = 'select'
     else if (type === 0x82 && ['select', 'knit', 'flush'].includes(this.phase)) {
       if (packet[2]) throw Error('The controller reported a row error.')
-      if (n === ((this.line + 1) & 255) && this.line < job.passes.length) this.line++
+      if (n === ((this.line + 1) & 255) && (job.repeat || this.line < job.passes.length))
+        this.line++
       else if (this.line < 0 || n !== (this.line & 255))
         throw Error('Unexpected pass request. Stop and restart the job.')
-      const pass = job.passes[this.line]
+      const pass = passAt(job, this.line)
       this.write([0x42, n, pass?.yarn ?? 0, pass ? 0 : 1, ...mask(job, this.line)])
       this.phase = pass ? 'knit' : 'flush'
       // A final blank selects no needles while knitting the last pass.

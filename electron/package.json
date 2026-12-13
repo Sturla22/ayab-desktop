@@ -1,8 +1,8 @@
 {
   "name": "ayab-electron",
   "productName": "AYAB Electron",
-  "version": "0.1.0",
-  "description": "Single-bed knitting with AYAB controllers",
+  "version": "0.2.0",
+  "description": "Pattern design and machine knitting with AYAB controllers",
   "author": "AYAB contributors",
   "license": "GPL-3.0-or-later",
   "main": "dist/main.js",
@@ -11,13 +11,14 @@
     "test": "npm run build && node test/knitting.test.cjs",
     "start": "npm run build && electron .",
     "package": "npm run build && electron-builder --publish never",
-    "smoke": "node test/smoke.cjs"
+    "smoke": "node test/smoke.cjs",
+    "test:renode": "npm run build && python3 test/renode/run.py"
   },
   "build": {
     "appId": "io.github.sturla22.ayab.electron",
     "artifactName": "AYAB-Electron-${version}-${os}-${arch}.${ext}",
     "directories": {
-      "output": "release"
+      "output": "release/${version}"
     },
     "files": [
       "dist/**",
@@ -41,14 +42,25 @@
     },
     "asarUnpack": [
       "**/*.node"
+    ],
+    "extraResources": [
+      {
+        "from": "tools",
+        "to": "tools"
+      }
     ]
   },
   "dependencies": {
-    "serialport": "13.0.0"
+    "bonjour-service": "1.4.4",
+    "semver": "7.8.6",
+    "serialport": "13.0.0",
+    "ws": "8.23.2"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
     "@types/node": "24.19.5",
+    "@types/semver": "7.8.0",
+    "@types/ws": "8.18.2",
     "electron": "45.7.0",
     "electron-builder": "26.18.0",
     "esbuild": "0.28.2",

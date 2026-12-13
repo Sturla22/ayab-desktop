@@ -1,10 +1,31 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { Pattern, Settings } from './pattern'
 import type { Progress } from './protocol'
 const bridge = {
   ports: (): Promise<string[]> => ipcRenderer.invoke('ports'),
-  start: (path: string, p: Pattern, s: Settings): Promise<void> =>
-    ipcRenderer.invoke('start', path, p, s),
+  start: (path: string, p: Pattern, s: Settings, testing = false): Promise<void> =>
+    ipcRenderer.invoke('start', path, p, s, testing),
+  command: (code: number, ...args: number[]) => ipcRenderer.invoke('command', code, ...args),
+  discover: (): Promise<string[]> => ipcRenderer.invoke('discover'),
+  catalog: (): Promise<{ names: string[]; strings: string[][] }> => ipcRenderer.invoke('catalog'),
+  history: (): Promise<string[]> => ipcRenderer.invoke('history'),
+  initial: (): Promise<string> => ipcRenderer.invoke('initial'),
+  image: (path: string): Promise<{ bytes: Uint8Array<ArrayBuffer>; name: string }> =>
+    ipcRenderer.invoke('image', path),
+  path: (file: File) => webUtils.getPathForFile(file),
+  remember: (path: string) => ipcRenderer.invoke('remember', path),
+  check: (): Promise<{
+    latest?: string
+    version: string
+    newer: boolean
+    firmware: string
+    available: boolean
+  }> => ipcRenderer.invoke('check'),
+  download: () => ipcRenderer.invoke('download'),
+  flash: (port: string, choice: string): Promise<string> =>
+    ipcRenderer.invoke('flash', port, choice),
+  feedback: (title: string, body: string): Promise<string> =>
+    ipcRenderer.invoke('feedback', title, body),
   stop: (): Promise<void> => ipcRenderer.invoke('stop'),
   visit: (section: string) => ipcRenderer.invoke('visit', section),
   progress: (fn: (p: Progress) => void) => {

@@ -779,3 +779,139 @@ aside {
     padding-block: 12px;
   }
 }
+header button svg {
+  flex-shrink: 0;
+}
+#device {
+  min-width: 90px;
+}
+@media (max-width: 1230px) {
+  header button:not(#device) span {
+    display: none;
+  }
+}
+@media (max-width: 1020px) {
+  header {
+    padding: 0 12px;
+  }
+  header button:not(#device) {
+    padding: 0 8px;
+  }
+}
+#rangeSetup {
+  height: 22px;
+  color: var(--green);
+  padding: 0 3px;
+}
+#rangeSetup[aria-pressed='true'],
+#utilities.update {
+  background: var(--soft);
+  color: var(--green);
+}
+#strips {
+  overflow: auto;
+}
+#steps {
+  padding-bottom: 0;
+}
+#sensors {
+  display: block;
+  font-size: 11px;
+  color: var(--green);
+}
+dialog.wide {
+  width: min(790px, 87vw);
+}
+dialog input[type='text'],
+dialog input[type='search'],
+dialog textarea,
+dialog pre {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+  font: inherit;
+  resize: vertical;
+  margin-top: 8px;
+  user-select: text;
+}
+dialog pre {
+  font: 12px monospace;
+  min-height: 72px;
+  max-height: 110px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+dialog .full {
+  width: 100%;
+  margin-top: 20px;
+}
+dialog .actions,
+#coils {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+#coils {
+  grid-template-columns: repeat(8, 1fr);
+}
+dialog button:not(.primary, [aria-label]) {
+  background: #f1f6f6;
+  color: var(--green);
+}
+dialog button:not(.primary):enabled:hover,
+#coils button[aria-pressed='true'] {
+  background: #d5eee8;
+  color: #005047;
+}
+#scan {
+  margin-top: 14px;
+}
+#tiles {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  max-height: 50vh;
+  overflow: auto;
+}
+#tiles button {
+  height: 128px;
+  flex-direction: column;
+  font-size: 12px;
+  overflow: hidden;
+  padding: 8px;
+}
+#tiles span,
+#recent button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  text-align: left;
+}
+#tiles img {
+  width: 100%;
+  height: 83px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#recent {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 12px;
+}
+#recent button {
+  max-width: 46%;
+}
+#versions,
+#chosen {
+  overflow-wrap: anywhere;
+}
+#context {
+  color: var(--muted);
+}

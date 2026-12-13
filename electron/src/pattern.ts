@@ -1,25 +1,55 @@
 // Rows are stored in knitting order (bottom first). Yarn IDs are zero-based.
 export type Pattern = { rows: number[][]; colors: string[] }
+export type Mode = 'slip' | 'single' | 'classic' | 'circular' | 'middle' | 'pluto'
 export type Settings = {
   machine: number
   start: number
   copies: number
   mirror: boolean
   offset: number
-  slip: boolean
+  mode: Mode
+  repeat?: boolean
+  silent?: boolean
+  continuous?: boolean
+  range?: [number, number]
+  align?: 'left' | 'center' | 'right'
 }
-export type Pass = { row: number; yarn: number; ordinal: number; count: number }
+export type Pass = { row: number; yarn: number; ordinal: number; count: number; blank: boolean }
 export type Job = ReturnType<typeof plan>
 
+function separation(mode: Mode, n: number, row: number, k: number, count: number) {
+  if (mode === 'single') return { yarn: 0, blank: false }
+  if (mode === 'classic' && n === 2) return { yarn: (row + k) % 2, blank: false }
+  const last = k === count - 1
+  if (mode === 'middle')
+    return {
+      yarn: k === 0 ? row % 2 : last ? (row + 1) % 2 : Math.floor((k + 3) / 2),
+      blank: !last && k % 2 === 1,
+    }
+  if (mode === 'pluto')
+    return {
+      yarn: n - 1 - Math.floor(((row * count + k + 1) % (2 * n)) / 2),
+      blank: k > 0 && !last && k % 2 === 0,
+    }
+  return { yarn: k >> 1, blank: k % 2 === 1 }
+}
+
 export function plan(pattern: Pattern, settings: Settings) {
-  const { machine, start, copies, mirror, offset, slip } = settings
+  const { machine, start, copies, mirror, offset, mode, range, align } = settings
   const { colors } = pattern
   const height = pattern.rows.length,
-    width = pattern.rows[0]?.length * copies
+    full = pattern.rows[0]?.length * copies
   const bed = machine === 2 ? 112 : 200
-  const first = Math.round((bed - width) / 2) + offset
+  const [left, right] = range ?? [0, bed - 1]
+  const width = Math.min(full, right - left + 1)
+  const space = right - left + 1 - full
+  const origin =
+    left + (align === 'left' ? 0 : align === 'right' ? space : Math.ceil(space / 2)) + offset
+  const first = Math.max(left, origin)
+  const ribber = mode !== 'slip' && mode !== 'single'
+  const n = Math.max(2, colors.length)
   if (
-    ![machine, start, copies, offset].every(Number.isInteger) ||
+    ![machine, start, copies, offset, left, right].every(Number.isInteger) ||
     machine < 0 ||
     machine > 2 ||
     !height ||
@@ -28,40 +58,82 @@ export function plan(pattern: Pattern, settings: Settings) {
     start > height ||
     copies < 1 ||
     width < 2 ||
-    first < 0 ||
-    first + width > bed ||
-    colors.length < 1 ||
-    colors.length > (slip ? 6 : 2)
+    left < 0 ||
+    right >= bed ||
+    full > bed ||
+    origin > right - width + 1 ||
+    origin + full < left + width ||
+    !colors.length ||
+    n > (mode === 'single' || mode === 'circular' ? 2 : 6) ||
+    !['single', 'slip', 'classic', 'middle', 'pluto', 'circular'].includes(mode)
   )
     throw Error('Check the pattern width, needle position and start row.')
-  const passes: Pass[] = []
+  const cycle: Pass[] = []
   const rows = pattern.rows.map((original, i) => {
     if (
-      original.length * copies !== width ||
+      original.length * copies !== full ||
       original.some((y) => !Number.isInteger(y) || y < 0 || y >= colors.length)
     )
       throw Error('Invalid stitch data.')
-    const row = Array.from({ length: width }, (_, x) => original[x % original.length])
+    let row = Array.from({ length: full }, (_, x) => original[x % original.length])
     if (mirror) row.reverse()
-    if (i + 1 >= start) {
-      const used = slip ? colors.map((_, y) => y).filter((y) => row.includes(y)) : [0]
-      const count = slip ? used.length * 2 : 1
-      for (let j = 0; j < count; j++)
-        passes.push({ row: i + 1, yarn: used[j >> 1], ordinal: j + 1, count })
+    row = row.slice(first - origin, first - origin + width)
+    const used = mode === 'slip' ? [...new Set(row)].sort((a, b) => a - b) : []
+    const count =
+      mode === 'slip'
+        ? 2 * used.length
+        : mode === 'single'
+          ? 1
+          : mode === 'circular' || (mode === 'classic' && n > 2)
+            ? 2 * n
+            : 2 * n - 2
+    for (let k = 0; k < count; k++) {
+      const selection =
+        mode === 'slip' ? { yarn: used[k >> 1], blank: false } : separation(mode, n, i, k, count)
+      cycle.push({ row: i + 1, ordinal: k + 1, count, ...selection })
     }
     return row
   })
-  return { rows, passes, width, height, colors, first, bed, machine, slip }
+  const passes = start === 1 ? cycle : cycle.slice(cycle.findIndex((p) => p.row === start))
+  return {
+    rows,
+    passes,
+    cycle,
+    width,
+    height,
+    colors,
+    first,
+    bed,
+    machine,
+    mode,
+    ribber,
+    n,
+    left: range && ribber ? left : first,
+    right: range && ribber ? right : first + width - 1,
+    repeat: settings.repeat,
+    flags: (settings.silent ? 0 : 2) | (settings.continuous ? 1 : 0),
+  }
+}
+
+// Keep ribber yarn rotations running across repeats, even with an odd image height.
+export function passAt(job: Job, index: number): Pass | undefined {
+  if (index < job.passes.length || !job.repeat) return job.passes[index]
+  const offset = index - job.passes.length
+  const pass = job.cycle[offset % job.cycle.length]
+  if (!job.ribber) return pass
+  const row = pass.row - 1 + job.height * (1 + Math.floor(offset / job.cycle.length))
+  return { ...pass, ...separation(job.mode, job.n, row, pass.ordinal - 1, pass.count) }
 }
 
 export function mask(job: Job, index: number) {
   const bits = Array<number>(job.bed / 8).fill(0)
-  const pass = job.passes[index]
+  const pass = passAt(job, index)
   if (pass)
-    job.rows[pass.row - 1].forEach((y, x) => {
-      const needle = x + job.first
-      if (y === pass.yarn) bits[needle >> 3] |= 1 << (needle % 8)
-    })
+    for (let x = 0; x < job.bed; x++) {
+      const y = job.rows[pass.row - 1][x - job.first]
+      if (y === undefined ? job.ribber && pass.yarn === 0 : !pass.blank && y === pass.yarn)
+        bits[x >> 3] |= 1 << (x % 8)
+    }
   return bits
 }
 

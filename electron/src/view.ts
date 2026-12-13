@@ -1,4 +1,9 @@
 import {
+  Library,
+  Crop,
+  Settings as Gear,
+  Wrench,
+  SlidersHorizontal,
   createIcons,
   createElement,
   FolderOpen,
@@ -26,12 +31,17 @@ import {
   Check,
   Usb,
 } from 'lucide'
-import { garden, indexPixels, needle, plan, Job, Pattern, Settings } from './pattern'
+import { garden, passAt, Mode, indexPixels, needle, plan, Job, Pattern, Settings } from './pattern'
 import { draw, strip } from './fabric'
 import type { Progress } from './protocol'
 
 createIcons({
   icons: {
+    Library,
+    Crop,
+    Settings: Gear,
+    Wrench,
+    SlidersHorizontal,
     FolderOpen,
     Download,
     ChevronDown,
@@ -63,6 +73,8 @@ let pixels = garden(),
   pattern: Pattern,
   job: Job,
   settings: Settings
+let range: Settings['range']
+let align: Settings['align'] = 'center'
 let slipLimit = 4,
   fabric = true,
   zoom = 1,
@@ -91,7 +103,27 @@ function value(id: string, min: number, max: number) {
 }
 function resetPattern() {
   if (hardware) return
-  source = indexPixels(pixels, input('mode').value === 'slip' ? value('limit', 2, 6) : 2)
+  if (['single', 'circular'].includes(input('mode').value)) input('limit').value = '2'
+  source = indexPixels(pixels, value('limit', 2, 6))
+  if (input('mode').value !== 'slip') {
+    const counts = source.colors.map(() => 0)
+    for (const row of source.rows) for (const id of row) counts[id]++
+    const light = (i: number) => {
+      const c = parseInt(source.colors[i].slice(1), 16)
+      return (c >> 16) * 299 + ((c >> 8) & 255) * 587 + (c & 255) * 114
+    }
+    const order = counts
+      .map((_, i) => i)
+      .sort(
+        (a, b) =>
+          (input('mode').value === 'single' ? 0 : counts[b] - counts[a]) || light(a) - light(b),
+      )
+    source = {
+      colors: order.map((i) => source.colors[i]),
+      rows: source.rows.map((row) => row.map((i) => order.indexOf(i))),
+    }
+    while (source.colors.length < Number(input('limit').value)) source.colors.push('#ffffff')
+  }
   pattern = { ...source, colors: [...source.colors] }
   rebuild()
 }
@@ -100,35 +132,49 @@ function rebuild() {
   const machine = Number(input('machine').value),
     bed = machine === 2 ? 112 : 200
   const copies = value('copies', 1, Math.floor(bed / pixels[0].length))
-  const space = bed - pixels[0].length * copies
-  const offset = value('offset', -Math.ceil(space / 2), Math.floor(space / 2))
-  const slip = input('mode').value === 'slip'
-  input('limit').disabled = !slip
-  input('limit').value = slip ? input('limit').value : '2'
+  const space = (range ? range[1] - range[0] + 1 : bed) - pixels[0].length * copies
+  const base = align === 'left' ? 0 : align === 'right' ? space : Math.ceil(space / 2)
+  const offset = value('offset', Math.min(0, space) - base, Math.max(0, space) - base)
+  const mode = input('mode').value as Mode
+  input('limit').disabled = mode === 'single' || mode === 'circular'
   settings = {
     machine,
     copies,
     start: value('start', 1, pixels.length),
     mirror: input('mirror').checked,
     offset,
-    slip,
+    mode,
+    range,
+    align,
+    repeat: input('repeat').checked,
+    silent: input('silent').checked,
+    continuous: input('continuous').checked,
   }
   job = plan(pattern, settings)
+  savePreferences()
+  $('rangeSetup').ariaPressed = String(!!range || !!job.repeat || align !== 'center')
+  $('steps').style.minWidth = 200 + (job.right - job.left + 1) * value('stitch', 1, 32) + 'px'
   index = 0
   finished = false
-  const { width, height, first } = job
+  const { width, height } = job
   text('name', title)
   text('size', width + ' stitches × ' + height + ' rows')
   text(
     'passCount',
-    job.passes.length.toLocaleString() + (job.passes.length === 1 ? ' pass' : ' passes'),
+    (job.repeat ? '∞ · ' : '') +
+      job.passes.length.toLocaleString() +
+      (job.passes.length === 1 ? ' pass' : ' passes'),
   )
-  text('unselected', slip ? 'Slip' : 'Yarn 2')
+  text('unselected', mode === 'single' ? 'Yarn 2' : 'Slip')
   text('left', 'L' + bed / 2)
   text('right', 'R' + bed / 2)
-  text('needles', needle(first, bed) + ' – ' + needle(first + width - 1, bed))
+  text('needles', needle(job.left, bed) + ' – ' + needle(job.right, bed))
   $('range').style.cssText =
-    'margin-left:' + (first * 100) / bed + '%;width:' + (width * 100) / bed + '%'
+    'margin-left:' +
+    (job.left * 100) / bed +
+    '%;width:' +
+    ((job.right - job.left + 1) * 100) / bed +
+    '%'
   palette()
   preview()
   render()
@@ -168,8 +214,9 @@ function preview() {
   const w = v.clientWidth - 2 - parseFloat(pad.paddingLeft) * 2
   const h = v.clientHeight - 2 - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom)
   if (w <= 0 || h <= 0) return
-  const scale = Math.min(w / job.width, h / job.height / (fabric ? 0.76 : 1), 60) * zoom
-  draw($('knit'), job, fabric, scale)
+  const aspect = Number(input('aspect').value)
+  const scale = Math.min(w / job.width, h / job.height / (fabric ? 0.76 : aspect), 60) * zoom
+  draw($('knit'), job, fabric, scale, aspect)
   text('fit', Math.round(zoom * 100) + '%')
   btn('minus').disabled = zoom <= 0.5
   btn('plus').disabled = zoom >= 4
@@ -183,45 +230,52 @@ function stopPlaying() {
 function jump(i: number) {
   if (hardware) return
   stopPlaying()
-  index = Math.min(Math.max(0, i), job.passes.length - 1)
-  finished = i >= job.passes.length
+  index = job.repeat ? Math.max(0, i) : Math.min(Math.max(0, i), job.passes.length - 1)
+  finished = !job.repeat && i >= job.passes.length
   render()
 }
 function render() {
-  const pass = job.passes[index],
-    prev = job.passes[index - 1],
-    later = job.passes[index + 1]
+  const pass = passAt(job, index)!,
+    prev = passAt(job, index - 1),
+    later = passAt(job, index + 1)
+  const lap =
+    index < job.passes.length ? 0 : 1 + Math.floor((index - job.passes.length) / job.cycle.length)
+  text('sensors', hardware?.sensors ?? (job.repeat ? 'Repeat ' + (lap + 1) : ''))
   const phase = hardware?.phase
   const preparing = hardware && hardware.line < 1 ? hardware : undefined
   // The carriage selects on its way out and knits that selection on the return.
   const direction = (i: number) => (hardware ? hardware.direction === -1 : true) === (i % 2 === 0)
   const locked = !!hardware || !!playing
   $<HTMLFieldSetElement>('setup').disabled = locked
-  for (const key of ['open', 'demo', 'device']) btn(key).disabled = locked
+  for (const key of ['open', 'demo', 'device', 'browse', 'edit', 'prefs', 'utilities'])
+    btn(key).disabled = locked
   $('transport').hidden = !!hardware
   btn('prev').disabled = index === 0 && !finished
   btn('forward').disabled = finished
   text('row', 'Row ' + pass.row + ' of ' + job.height)
   text('pass', 'Pass ' + pass.ordinal + ' of ' + pass.count)
-  const action = !job.slip
-    ? index
-      ? 'Keep both yarns'
-      : 'Load both yarns'
-    : (preparing ? 'Prepare' : !prev ? 'Load' : prev.yarn === pass.yarn ? 'Keep' : 'Change to') +
-      ' yarn ' +
-      (pass.yarn + 1)
-  const prompt = direction(index) ? 'Knit left to right' : 'Knit right to left'
+  const action =
+    job.mode === 'single'
+      ? index
+        ? 'Keep both yarns'
+        : 'Load both yarns'
+      : (preparing ? 'Prepare' : !prev ? 'Load' : prev.yarn === pass.yarn ? 'Keep' : 'Change to') +
+        ' yarn ' +
+        (pass.yarn + 1)
+  const prompt =
+    (pass.blank ? 'Ribber return' : 'Knit') +
+    (direction(index) ? ' left to right' : ' right to left')
   const notes: Record<string, string> = {
     info: 'Waiting for controller…',
     init: 'Initializing machine…',
     calibrate: 'Move past the turn mark to initialize',
     start: 'Waiting for the machine…',
     select: 'Waiting for the first selection…',
-    opening: 'Opening USB port…',
+    opening: 'Opening connection…',
   }
   text('action', finished ? 'Pattern complete' : phase && notes[phase] ? notes[phase] : action)
   const next =
-    later && job.slip
+    later && job.mode !== 'single'
       ? later.yarn === pass.yarn
         ? '   ·   Same yarn next pass'
         : '   ·   Next yarn ' + (later.yarn + 1)
@@ -235,10 +289,10 @@ function render() {
           ? preparing.direction === 1
             ? 'Selection pass · Move right'
             : 'Selection pass · Move left'
-          : 'USB · ' + (preparing.version || port)
+          : (port.startsWith('ws') ? 'Wi-Fi · ' : 'USB · ') + (preparing.version || port)
         : prompt + (later ? next : '   ·   Final pass'),
   )
-  $('thread').replaceChildren(ball(job.colors[pass.yarn]))
+  $('thread').replaceChildren(ball(job.colors[pass.yarn] ?? '#ffffff'))
   const button = btn('play')
   const finish = phase === 'last'
   button.replaceChildren(
@@ -259,32 +313,43 @@ function render() {
   )
   $('progress').firstElementChild!.setAttribute(
     'style',
-    'width:' + (finished ? 100 : (index / job.passes.length) * 100) + '%',
+    'width:' +
+      (finished
+        ? 100
+        : (lap
+            ? ((index - job.passes.length) % job.cycle.length) / job.cycle.length
+            : index / job.passes.length) * 100) +
+      '%',
   )
   $('cursor').hidden = (!index && !playing && !hardware) || finished
   $('cursor').style.top = ((job.height - pass.row) / job.height) * 100 + '%'
   $('cursor').style.height = 100 / job.height + '%'
   const steps = $('steps')
   steps.replaceChildren()
-  const start = Math.max(0, Math.min(job.passes.length - 5, index - 2))
-  for (let i = start; i < Math.min(job.passes.length, start + 5); i++) {
-    const p = job.passes[i],
-      color = job.colors[p.yarn]
+  const length = job.repeat ? Infinity : job.passes.length
+  const start = Math.max(0, Math.min(length - 5, index - 2))
+  for (let i = start; i < Math.min(length, start + 5); i++) {
+    const p = passAt(job, i)!,
+      color = job.colors[p.yarn] ?? '#ffffff'
     const row = document.createElement('button')
     row.className = 'step' + (i === index ? ' current' : '')
     row.disabled = !!hardware
     row.onclick = () => jump(i)
     const id = document.createElement('b'),
       chart = document.createElement('canvas')
-    id.textContent = job.slip ? String(p.yarn + 1) : '1+2'
+    id.textContent = job.mode !== 'single' ? String(p.yarn + 1) : '1+2'
     id.style.backgroundColor = color
     const c = parseInt(color.slice(1), 16)
     id.style.color =
       (c >> 16) * 0.299 + ((c >> 8) & 255) * 0.587 + (c & 255) * 0.114 > 149 ? '#16313b' : 'white'
     row.append(id, 'Row ' + p.row)
     const counter = document.createElement('span')
-    counter.textContent = 'Pass ' + p.ordinal + '/' + p.count
+    counter.textContent = (p.blank ? 'Blank ' : 'Pass ') + p.ordinal + '/' + p.count
     row.append(counter, icon(direction(i) ? ArrowRight : ArrowLeft), chart)
+    chart.onmousemove = (e) => {
+      const x = job.left + Math.floor((e.offsetX / chart.clientWidth) * (job.right - job.left + 1))
+      chart.title = needle(x, job.bed)
+    }
     steps.append(row)
     strip(chart, job, i)
   }
@@ -297,7 +362,7 @@ function simulate() {
       finished = false
     }
     playing = window.setInterval(() => {
-      if (index === job.passes.length - 1) {
+      if (!job.repeat && index === job.passes.length - 1) {
         finished = true
         stopPlaying()
       } else index++
@@ -306,9 +371,14 @@ function simulate() {
   }
   render()
 }
-async function load(file?: File) {
+async function load(file?: File | string) {
   if (!file || hardware || playing) return
   try {
+    const path = typeof file === 'string' ? file : window.ayab.path(file)
+    if (typeof file === 'string' || /\.(tiff?|pat|stp|cut)$/i.test(file.name)) {
+      const data = await window.ayab.image(path)
+      file = new File([data.bytes], data.name)
+    }
     const img = await createImageBitmap(file)
     const bed = input('machine').value === '2' ? 112 : 200
     const w = img.width,
@@ -339,6 +409,7 @@ async function load(file?: File) {
     )
     title = file.name.replace(/\.[^.]+$/, '')
     defaults()
+    if (path) void window.ayab.remember(path)
   } catch (err) {
     void ask(
       'Could not open image',
@@ -349,8 +420,9 @@ async function load(file?: File) {
 function defaults() {
   for (const k of ['start', 'copies']) input(k).value = '1'
   input('offset').value = '0'
-  input('mirror').checked = false
-  input('mode').value = 'slip'
+  original = pixels
+  past.length = future.length = 0
+  range = undefined
   slipLimit = Math.min(6, Math.max(2, new Set(pixels.flat()).size))
   input('limit').value = String(slipLimit)
   zoom = 1
@@ -402,6 +474,7 @@ $('machine').onchange = () => {
     select.selectedIndex = machineIndex
     return void ask('Too many stitches', 'The KH-270 supports up to 112 needles.')
   }
+  range = undefined
   machineIndex = select.selectedIndex
   rebuild()
 }
@@ -456,6 +529,15 @@ document.onkeydown = (e) => {
     (e.target as HTMLElement).matches('input,select')
   )
     return
+  if (e.metaKey || e.ctrlKey) {
+    const key = e.key.toLowerCase()
+    if (['o', 's', 'z', 'y'].includes(key) && !playing) {
+      e.preventDefault()
+      if (key === 'o' || key === 's') btn(key === 'o' ? 'open' : 'save').click()
+      else btn(key === 'y' || e.shiftKey ? 'redo' : 'undo').click()
+    }
+    return
+  }
   if (e.key === 'ArrowLeft') btn('prev').click()
   if (e.key === 'ArrowRight') btn('forward').click()
   if (e.key === ' ' && !port && !(e.target as HTMLElement).matches('button:focus-visible')) {
@@ -464,10 +546,11 @@ document.onkeydown = (e) => {
   }
 }
 $('help').onclick = () => dialog('about').showModal()
-for (const key of ['feedback', 'releases', 'firmware'])
-  $(key).onclick = () => window.ayab.visit(key)
+$('manualLink').onclick = () => window.ayab.visit('manual')
+for (const key of ['releases', 'firmware']) $(key).onclick = () => window.ayab.visit(key)
 const ports = $<HTMLSelectElement>('port')
 async function refresh() {
+  input('url').value = port.startsWith('ws') ? port : ''
   ports.replaceChildren(new Option('Simulation', ''))
   try {
     for (const path of await window.ayab.ports())
@@ -482,18 +565,44 @@ $('device').onclick = () => {
 }
 $('refresh').onclick = refresh
 $('choose').onclick = () => {
-  port = ports.value
+  const url = input('url').value.trim()
+  if (url && (!/^wss?:\/\//.test(url) || !URL.canParse(url))) {
+    void ask('Connection', 'Use a WebSocket address such as ws://machine.local/ws')
+    return
+  }
+  port = url || ports.value
   text('deviceName', port || 'Simulation')
   jump(0)
   render()
 }
 function failure(message: string) {
+  if (dialog('diagnostics').open) {
+    dialog('diagnostics').close()
+    void ask('Test stopped', message)
+    return
+  }
   hardware = undefined
   jump(0)
   void ask('Knitting stopped', message)
 }
 window.ayab.failure(failure)
 window.ayab.progress((progress) => {
+  if (dialog('diagnostics').open) {
+    text('state', progress.phase + ' · ' + progress.version + ' ' + progress.sensors)
+    $<HTMLFieldSetElement>('commands').disabled = progress.phase !== 'test'
+    if (progress.result) {
+      text('log', progress.result)
+      $('log').scrollTop = $('log').scrollHeight
+    }
+    return
+  }
+  if (!hardware) return
+  if (progress.line === hardware.line && progress.phase === hardware.phase) {
+    hardware = progress
+    text('sensors', progress.sensors || '')
+    return
+  }
+  if (progress.line !== hardware.line && progress.line > 0) cue()
   hardware = progress
   index = Math.max(0, progress.line - 1)
   render()
@@ -518,7 +627,7 @@ $('play').onclick = async () => {
   } else {
     if (
       !(await ask(
-        'Start a USB job?',
+        port.startsWith('ws') ? 'Start a Wi-Fi job?' : 'Start a USB job?',
         port +
           ' · ' +
           $('needles').textContent +
@@ -538,8 +647,390 @@ $('play').onclick = async () => {
     }
   }
 }
-resetPattern()
-new ResizeObserver(() => {
-  preview()
-  render()
-}).observe($('viewport'))
+
+// Dialogs keep setup and editing out of the knitting workspace.
+const select = (id: string) => $<HTMLSelectElement>(id)
+for (const el of document.querySelectorAll<HTMLElement>('[data-close]'))
+  el.onclick = () => el.closest('dialog')!.close()
+let audio: AudioContext | undefined
+function cue() {
+  if (input('quiet').checked) return
+  audio ??= new AudioContext()
+  const tone = audio.createOscillator(),
+    gain = audio.createGain()
+  gain.gain.value = 0.06
+  tone.connect(gain).connect(audio.destination)
+  tone.start()
+  tone.stop(audio.currentTime + 0.09)
+}
+
+const prefKeys = [
+  'mode',
+  'align',
+  'mirror',
+  'repeat',
+  'aspect',
+  'stitch',
+  'silent',
+  'quiet',
+  'continuous',
+  'autoUpdate',
+  'language',
+]
+function savePreferences() {
+  const prefs: Record<string, string | boolean | number> = { machine: machineIndex }
+  for (const id of prefKeys)
+    prefs[id] = input(id).type === 'checkbox' ? input(id).checked : input(id).value
+  localStorage.setItem('preferences', JSON.stringify(prefs))
+}
+$('prefs').onclick = () => dialog('preferences').showModal()
+dialog('preferences').onclose = () => {
+  translate()
+  rebuild()
+}
+$('rangeSetup').onclick = () => {
+  const bed = job.bed
+  for (const id of ['from', 'to']) {
+    select(id).replaceChildren(
+      ...Array.from({ length: bed }, (_, i) => new Option(needle(i, bed), String(i))),
+    )
+    select(id).selectedIndex = id === 'from' ? (range?.[0] ?? 0) : (range?.[1] ?? bed - 1)
+    select(id).disabled = !range
+  }
+  input('manual').checked = !!range
+  input('align').value = align!
+  input('repeat').checked = !!job.repeat
+  dialog('placement').showModal()
+}
+$('manual').onchange = () => {
+  select('from').disabled = select('to').disabled = !input('manual').checked
+}
+$('place').onclick = () => {
+  const l = select('from').selectedIndex,
+    r = select('to').selectedIndex
+  if (input('manual').checked && l >= r)
+    return void ask('Needle bed', 'Choose at least two needles, from left to right.')
+  range = input('manual').checked ? [l, r] : undefined
+  align = input('align').value as Settings['align']
+  input('offset').value = '0'
+  dialog('placement').close()
+  rebuild()
+}
+dialog('placement').onclose = () => {
+  input('align').value = align!
+  input('repeat').checked = !!job.repeat
+}
+
+let original = pixels
+const past: number[][][] = [],
+  future: number[][][] = []
+function dimensions() {
+  text('dimensions', pixels[0].length + ' stitches × ' + pixels.length + ' rows')
+  btn('undo').disabled = !past.length
+  btn('redo').disabled = !future.length
+}
+$('edit').onclick = () => {
+  dimensions()
+  dialog('editor').showModal()
+}
+function apply(next: number[][]) {
+  pixels = next
+  resetPattern()
+  dimensions()
+}
+function edit(next: number[][]) {
+  past.push(pixels)
+  if (past.length > 12) past.shift()
+  future.length = 0
+  apply(next)
+}
+$('undo').onclick = () => {
+  future.push(pixels)
+  apply(past.pop()!)
+}
+$('redo').onclick = () => {
+  past.push(pixels)
+  apply(future.pop()!)
+}
+$('original').onclick = () => edit(original)
+for (const el of document.querySelectorAll<HTMLElement>('[data-edit]'))
+  el.onclick = () => {
+    const op = el.dataset.edit
+    const w = pixels[0].length,
+      h = pixels.length
+    const [l, r, t, b] = ['Left', 'Right', 'Top', 'Bottom'].map((s) =>
+      value('reflect' + s, 0, 2000),
+    )
+    const dx = value('across', 1, 200),
+      dy = value('up', 1, 2000)
+    const rotate = op === 'left' || op === 'right',
+      expand = op === 'stretch' || op === 'repeat'
+    const width = rotate ? h : expand ? w * dx : op === 'reflect' ? w * (1 + l + r) : w
+    const height = rotate ? w : expand ? h * dy : op === 'reflect' ? h * (1 + t + b) : h
+    if (width > job.bed || width < 2 || height > 2000)
+      return void ask('Image size', 'Use 2–' + job.bed + ' stitches and up to 2,000 rows.')
+    function pixel(x: number, y: number) {
+      switch (op) {
+        case 'left':
+          return pixels[h - 1 - x][y]
+        case 'right':
+          return pixels[x][w - 1 - y]
+        case 'horizontal':
+          return pixels[y][w - 1 - x]
+        case 'vertical':
+          return pixels[h - 1 - y][x]
+        case 'invert':
+          return pixels[y][x] ^ 0xffffff
+        case 'stretch':
+          return pixels[Math.floor(y / dy)][Math.floor(x / dx)]
+        case 'reflect': {
+          const coordinate = (i: number, n: number, offset: number) =>
+            (Math.floor(i / n) + offset) % 2 ? n - 1 - (i % n) : i % n
+          return pixels[coordinate(y, h, b)][coordinate(x, w, l)]
+        }
+        default:
+          return pixels[y % h][x % w]
+      }
+    }
+    edit(
+      Array.from({ length: height }, (_, y) =>
+        Array.from({ length: width }, (_, x) => pixel(x, y)),
+      ),
+    )
+  }
+
+let catalog: string[] = []
+function library() {
+  const query = input('search').value.toLowerCase()
+  const tiles = $('tiles')
+  tiles.replaceChildren()
+  for (const name of catalog.filter((s) => s.toLowerCase().includes(query))) {
+    const button = document.createElement('button'),
+      img = new Image(),
+      label = document.createElement('span')
+    img.loading = 'lazy'
+    img.src = '../dist/patterns/' + name.split('/').map(encodeURIComponent).join('/')
+    label.textContent = name.slice(0, -4).replace('/', ' · ')
+    button.title = name
+    button.append(img, label)
+    button.onclick = async () => {
+      dialog('library').close()
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = img.naturalWidth
+      canvas.height = img.naturalHeight
+      canvas.getContext('2d')!.drawImage(img, 0, 0)
+      canvas.toBlob((blob) => {
+        if (blob) void load(new File([blob], name.replace('/', ' ')))
+      })
+    }
+    tiles.append(button)
+  }
+  if (!tiles.childElementCount) tiles.textContent = 'No matching patterns'
+}
+$('search').oninput = library
+$('browse').onclick = async () => {
+  $('recent').replaceChildren()
+  for (const path of await window.ayab.history()) {
+    const button = document.createElement('button')
+    button.title = path
+    button.textContent = path.split(/[\\/]/).pop()!
+    button.onclick = () => {
+      dialog('library').close()
+      void load(path)
+    }
+    $('recent').append(button)
+  }
+  library()
+  dialog('library').showModal()
+}
+ports.onchange = () => (input('url').value = '')
+$('scan').onclick = async () => {
+  btn('scan').disabled = true
+  try {
+    const urls = await window.ayab.discover()
+    for (const url of urls)
+      if (![...ports.options].some((o) => o.value === url)) ports.add(new Option(url, url))
+    if (!urls.length)
+      void ask('Wi-Fi', 'No AYAB controllers found. You can enter a WebSocket address below.')
+  } catch (e) {
+    void ask('Discovery failed', String(e))
+  } finally {
+    btn('scan').disabled = false
+  }
+}
+$('feedback').onclick = () => {
+  text('context', 'Includes app version and operating system. No files or images are attached.')
+  dialog('report').showModal()
+}
+$('submit').onclick = async () => {
+  const title = input('summary').value.trim(),
+    body = input('details').value.trim()
+  if (!title || !body) return void ask('Feedback', 'Add a summary and details first.')
+  btn('submit').disabled = true
+  try {
+    const result = await window.ayab.feedback(title, body)
+    dialog('report').close()
+    if (result.startsWith('Issue created')) input('summary').value = input('details').value = ''
+    void ask('Feedback', result)
+  } catch (e) {
+    void ask('Could not submit', String(e))
+  } finally {
+    btn('submit').disabled = false
+  }
+}
+async function updates() {
+  btn('updates').disabled = true
+  text('versions', 'Checking GitHub…')
+  try {
+    const result = await window.ayab.check()
+    text(
+      'versions',
+      'Electron ' +
+        result.version +
+        (result.newer
+          ? ' → ' + result.latest + ' available'
+          : result.latest
+            ? ' · Up to date'
+            : ' · No release found') +
+        ' · Uno R3 firmware ' +
+        result.firmware,
+    )
+    btn('download').disabled = !result.latest
+    $('utilities').classList.toggle('update', result.newer)
+    $<HTMLOptionElement>('released').disabled = !result.available
+    text('released', 'Brother · Uno R3 · GitHub ' + result.firmware)
+  } catch (e) {
+    text('versions', 'Update check failed. ' + String(e))
+  } finally {
+    btn('updates').disabled = false
+  }
+}
+$('utilities').onclick = () => {
+  text('chosen', port || 'Select a controller to run tests or flash firmware.')
+  btn('diagnose').disabled = !port
+  btn('flash').disabled = !port || port.startsWith('ws')
+  dialog('tools').showModal()
+}
+$('change').onclick = () => {
+  dialog('tools').close()
+  btn('device').click()
+}
+$('updates').onclick = updates
+$('download').onclick = () => window.ayab.download()
+$('flash').onclick = async () => {
+  btn('flash').disabled = true
+  try {
+    text('chosen', 'Waiting for confirmation or firmware installation…')
+    text('chosen', await window.ayab.flash(port, input('board').value))
+  } catch (e) {
+    text('chosen', port)
+    void ask('Flashing failed', String(e))
+  } finally {
+    btn('flash').disabled = false
+  }
+}
+$('diagnose').onclick = async () => {
+  dialog('tools').close()
+  $<HTMLFieldSetElement>('commands').disabled = true
+  text('state', 'Connecting to ' + port)
+  text('log', '')
+  dialog('diagnostics').showModal()
+  try {
+    await window.ayab.start(port, pattern, settings, true)
+  } catch (e) {
+    dialog('diagnostics').close()
+    void ask('Cannot start test', String(e))
+  }
+}
+function coils(on: boolean) {
+  for (const el of document.querySelectorAll('#coils button')) el.ariaPressed = String(on)
+}
+dialog('diagnostics').onclose = () => {
+  coils(false)
+  void window.ayab.stop()
+}
+for (const el of document.querySelectorAll<HTMLElement>('[data-code]'))
+  el.onclick = () => {
+    const code = Number(el.dataset.code)
+    if (code === 46) coils(false)
+    void window.ayab.command(code)
+  }
+for (let i = 0; i < 16; i++) {
+  const button = document.createElement('button')
+  button.textContent = String(i)
+  button.onclick = () => {
+    const on = button.ariaPressed !== 'true'
+    button.ariaPressed = String(on)
+    void window.ayab.command(40, i, Number(on))
+  }
+  $('coils').append(button)
+}
+$('allOn').onclick = () => {
+  coils(true)
+  void window.ayab.command(41, 255, 255)
+}
+$('allOff').onclick = () => {
+  coils(false)
+  void window.ayab.command(41, 0, 0)
+}
+
+let strings: string[][] = []
+const labels = new Map<Node, string>()
+function translate() {
+  const column = select('language').selectedIndex
+  document.documentElement.lang = input('language').value.replace('_', '-')
+  const dictionary = new Map(strings.map((row) => [row[0].toLowerCase(), row[column]]))
+  const aliases: Record<string, string> = {
+    'open image': 'open image file',
+    'knitting machine': 'machine',
+    'yarn colors': 'colors',
+    'multicolor slip': 'singlebed: multicolor slip',
+    'two-color fair isle': 'singlebed',
+    'machine setup': 'knitting options',
+    'yarn palette': 'colors',
+    tools: 'tools',
+  }
+  for (const [node, label] of labels) {
+    if (column === 0) {
+      node.textContent = label
+      continue
+    }
+    const key = label.toLowerCase()
+    node.textContent = dictionary.get(aliases[key] ?? key) || label
+  }
+}
+async function init() {
+  const data = await window.ayab.catalog()
+  catalog = data.names
+  strings = data.strings
+  for (const lang of strings[0]) {
+    const code = lang.replace('_', '-')
+    select('language').add(
+      new Option(new Intl.DisplayNames(code, { type: 'language' }).of(code), lang),
+    )
+  }
+  for (const el of document.querySelectorAll('button,label,h2,option')) {
+    if (el.closest('#language') || el.id === 'play') continue
+    for (const node of el.childNodes)
+      if (node.nodeType === 3 && node.textContent?.trim()) labels.set(node, node.textContent.trim())
+  }
+  const prefs = JSON.parse(localStorage.getItem('preferences') || '{}')
+  for (const id of prefKeys)
+    if (id in prefs) {
+      if (input(id).type === 'checkbox') input(id).checked = prefs[id]
+      else input(id).value = prefs[id]
+    }
+  machineIndex = select('machine').selectedIndex = prefs.machine ?? 0
+  align = input('align').value as Settings['align']
+  translate()
+  resetPattern()
+  new ResizeObserver(() => {
+    preview()
+    render()
+  }).observe($('viewport'))
+  if (input('autoUpdate').checked) void updates()
+  const path = await window.ayab.initial()
+  if (path) void load(path)
+}
+void init()

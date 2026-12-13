@@ -14,17 +14,30 @@
     <header>
       <div class="brand"><img src="icon.svg" alt="" />AYAB <span>Electron</span></div>
       <button id="open"><i data-lucide="folder-open"></i>Open image</button>
-      <input id="file" type="file" accept="image/png,image/jpeg,image/bmp,image/webp" hidden />
+      <input
+        id="file"
+        type="file"
+        accept="image/png,image/jpeg,image/bmp,image/webp,image/gif,.tif,.tiff,.pat,.stp,.cut"
+        hidden
+      />
+      <button id="browse" title="Pattern library">
+        <i data-lucide="library"></i><span>Library</span>
+      </button>
+      <button id="edit" title="Edit image"><i data-lucide="crop"></i><span>Edit</span></button>
       <button id="save" title="Save the current design as PNG">
-        <i data-lucide="download"></i>Export PNG
+        <i data-lucide="download"></i><span>Export PNG</span>
       </button>
       <div class="spacer"></div>
       <button id="device">
         <span class="light"></span><span id="deviceName">Simulation</span
         ><i data-lucide="chevron-down"></i>
       </button>
+      <button id="utilities" title="Machine tools and updates">
+        <i data-lucide="wrench"></i><span>Tools</span>
+      </button>
+      <button id="prefs" title="Preferences"><i data-lucide="settings"></i></button>
       <button id="feedback" title="Send feedback on GitHub">
-        <i data-lucide="message-square"></i> Feedback
+        <i data-lucide="message-square"></i><span>Feedback</span>
       </button>
       <button id="help" aria-label="Help and releases"><i data-lucide="circle-help"></i></button>
     </header>
@@ -48,6 +61,10 @@
             >Knitting mode<select id="mode">
               <option value="slip">Multicolor slip</option>
               <option value="single">Two-color Fair Isle</option>
+              <option value="classic">Ribber: Classic</option>
+              <option value="middle">Ribber: Middle-Colors-Twice</option>
+              <option value="pluto">Ribber: Heart of Pluto</option>
+              <option value="circular">Ribber: Circular</option>
             </select></label
           >
           <div class="pair">
@@ -55,7 +72,12 @@
             <label>Start row<input type="number" id="start" value="1" min="1" /></label>
           </div>
           <div class="divider"></div>
-          <h2>Needle bed</h2>
+          <div class="line">
+            <h2>Needle bed</h2>
+            <button id="rangeSetup" title="Placement and continuous repeat">
+              <i data-lucide="sliders-horizontal"></i>
+            </button>
+          </div>
           <div class="pair">
             <label>Repeats<input type="number" id="copies" value="1" min="1" /></label>
             <label>Offset<input type="number" id="offset" value="0" /></label>
@@ -81,6 +103,7 @@
             <div>
               <h1 id="name"></h1>
               <div id="size"></div>
+              <span id="sensors"></span>
             </div>
             <div class="spacer"></div>
             <div class="segment">
@@ -111,7 +134,7 @@
             <div class="spacer"></div>
             <span class="legend"><b></b>Knit <b></b><span id="unselected">Slip</span></span>
           </div>
-          <div id="steps"></div>
+          <div id="strips"><div id="steps"></div></div>
         </section>
       </main>
     </div>
@@ -136,6 +159,159 @@
       </div>
       <button class="primary" id="play"></button>
     </footer>
+    <dialog id="library" class="wide">
+      <div class="line">
+        <h2>Pattern library</h2>
+        <button data-close aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <input type="search" id="search" placeholder="Search by collection, number or name" />
+      <div id="recent"></div>
+      <div id="tiles"></div>
+    </dialog>
+    <dialog id="editor">
+      <div class="line">
+        <h2>Image actions</h2>
+        <button data-close aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <p id="dimensions"></p>
+      <div class="actions">
+        <button id="undo">Undo</button><button id="redo">Redo</button>
+        <button data-edit="left">Rotate left</button><button data-edit="right">Rotate right</button>
+        <button data-edit="horizontal">Horizontal flip</button
+        ><button data-edit="vertical">Vertical flip</button>
+        <button data-edit="invert">Invert</button><button id="original">Restore original</button>
+      </div>
+      <div class="pair">
+        <label>Across<input type="number" value="2" min="1" id="across" /></label>
+        <label>Up<input type="number" value="1" min="1" id="up" /></label>
+      </div>
+      <div class="actions">
+        <button data-edit="repeat">Repeat</button><button data-edit="stretch">Stretch</button>
+      </div>
+      <div class="pair">
+        <label>Left<input type="number" value="0" min="0" id="reflectLeft" /></label
+        ><label>Right<input type="number" value="1" min="0" id="reflectRight" /></label
+        ><label>Top<input type="number" value="0" min="0" id="reflectTop" /></label
+        ><label>Bottom<input type="number" value="0" min="0" id="reflectBottom" /></label>
+      </div>
+      <div class="actions">
+        <button data-edit="reflect">Reflect</button><button data-close class="primary">Done</button>
+      </div>
+    </dialog>
+    <dialog id="preferences">
+      <div class="line">
+        <h2>Preferences</h2>
+        <button data-close aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <p>Machine, mode and mirror settings are remembered on this computer.</p>
+      <div class="pair">
+        <label>Language<select id="language"></select></label>
+        <label
+          >Aspect ratio<select id="aspect">
+            <option value="1">1 : 1</option>
+            <option value="0.8">4 : 5</option>
+          </select></label
+        >
+      </div>
+      <label
+        >Minimum stitch width in chart<input type="number" id="stitch" value="1" min="1" max="32"
+      /></label>
+      <label class="switch">Quiet mode<input type="checkbox" id="quiet" /></label>
+      <label class="switch">Disable hardware beep<input type="checkbox" id="silent" /></label>
+      <label class="switch"
+        >Continuous carriage reports<input type="checkbox" id="continuous"
+      /></label>
+      <label class="switch"
+        >Check GitHub at startup<input type="checkbox" id="autoUpdate" checked
+      /></label>
+      <button id="prefsDone" class="primary full" data-close>Done</button>
+    </dialog>
+    <dialog id="placement">
+      <div class="line">
+        <h2>Needle bed</h2>
+        <button data-close aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <label
+        >Alignment<select id="align">
+          <option value="center">Center</option>
+          <option value="left">Left</option>
+          <option value="right">Right</option>
+        </select></label
+      >
+      <label class="switch">Set working needles<input id="manual" type="checkbox" /></label>
+      <div class="pair">
+        <label>Start needle<select id="from"></select></label
+        ><label>Stop needle<select id="to"></select></label>
+      </div>
+      <p>
+        Ribber modes knit the background on flanking needles. Single-bed modes select only the
+        design.
+      </p>
+      <label class="switch">Repeat continuously<input id="repeat" type="checkbox" /></label>
+      <button id="place" class="primary full">Apply</button>
+    </dialog>
+    <dialog id="report">
+      <div class="line">
+        <h2>Feedback</h2>
+        <button data-close aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <p>
+        This creates a public issue on Sturla22/ayab-desktop using GitHub CLI. If unavailable,
+        review and submit the draft in your browser. Include only information you want to share.
+      </p>
+      <label>Summary<input id="summary" type="text" maxlength="180" /></label>
+      <label>Details<textarea id="details" rows="6" maxlength="4000"></textarea></label>
+      <small id="context"></small
+      ><button id="submit" class="primary full">Create public issue</button>
+    </dialog>
+    <dialog id="tools">
+      <div class="line">
+        <h2>Machine tools</h2>
+        <button data-close aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <p id="versions">AYAB Electron 0.2.0</p>
+      <div class="actions">
+        <button id="updates">Check for updates</button
+        ><button id="download" disabled>Get Electron</button>
+      </div>
+      <div class="divider"></div>
+      <h2>Controller</h2>
+      <p id="chosen"></p>
+      <div class="actions">
+        <button id="change">Connection</button><button id="diagnose">Test AYAB device</button>
+      </div>
+      <label
+        >Firmware version<select id="board">
+          <option value="uno">Brother · Uno R3 · 1.0.0</option>
+          <option value="esp32c3">Silver Reed · ESP32-C3 · 1.11.1</option>
+          <option value="release" id="released" disabled>Uno R3 · Check GitHub first</option>
+        </select></label
+      >
+      <p>Use a USB connection. On Linux, Uno flashing requires avrdude.</p>
+      <button class="primary full" id="flash">Flash firmware…</button>
+    </dialog>
+    <dialog id="diagnostics">
+      <div class="line">
+        <h2>Hardware test</h2>
+        <button data-close aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <p id="state"></p>
+      <pre id="log"></pre>
+      <fieldset id="commands" disabled>
+        <div class="actions">
+          <button data-code="37">Help</button><button data-code="38">Send</button
+          ><button data-code="39">Beep</button><button data-code="42">Hall sensors</button
+          ><button data-code="43">Encoders</button><button data-code="44">Auto read</button
+          ><button data-code="45">Auto test</button><button data-code="46">Stop</button>
+        </div>
+        <p>Solenoid outputs · buttons toggle raw values 0 and 1</p>
+        <div id="coils"></div>
+        <div class="actions">
+          <button id="allOn">Set all to 1</button><button id="allOff">Set all to 0</button>
+        </div>
+      </fieldset>
+      <button class="full primary" data-close>End test</button>
+    </dialog>
     <dialog id="connection">
       <form method="dialog">
         <div class="line">
@@ -152,13 +328,17 @@
             <i data-lucide="refresh-cw"></i>
           </button>
         </div>
+        <button id="scan" type="button">Find Wi-Fi controllers</button
+        ><label
+          >WebSocket address<input id="url" type="text" placeholder="ws://machine.local/ws"
+        /></label>
         <button class="primary" id="choose" value="choose">Use connection</button>
       </form>
     </dialog>
     <dialog id="about">
       <form method="dialog">
         <div class="line">
-          <h2>AYAB Electron 0.1.0</h2>
+          <h2>AYAB Electron 0.2.0</h2>
           <button aria-label="Close"><i data-lucide="x"></i></button>
         </div>
       </form>
@@ -174,8 +354,8 @@
       </p>
       <p>
         In simulation, press Space to play or pause. Step with the arrow keys or click a pass to
-        jump. For hardware, use a knitting carriage and start with a small swatch. A selection pass
-        comes first. Follow the yarn prompt through the final pass.
+        jump. For hardware, start with a small swatch. A selection pass comes first. Follow the yarn
+        prompt through the final pass.
       </p>
       <p>
         This preview has not been tested on a physical machine. Stop the carriage before
@@ -185,7 +365,8 @@
         <button id="releases"><i data-lucide="external-link"></i>Electron releases</button
         ><button id="firmware"><i data-lucide="external-link"></i>Firmware</button>
       </div>
-      <button id="demo"><i data-lucide="flower-2"></i>Load sample pattern</button>
+      <button id="manualLink">Manual</button
+      ><button id="demo"><i data-lucide="flower-2"></i>Load sample pattern</button>
     </dialog>
     <dialog id="notice">
       <form method="dialog">

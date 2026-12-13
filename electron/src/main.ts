@@ -1,4 +1,6 @@
 import { app, BrowserWindow, ipcMain, shell, dialog, powerSaveBlocker } from 'electron'
+import WebSocket from 'ws'
+import { services, flashing, serialPorts } from './services'
 import { join } from 'node:path'
 import { SerialPort } from 'serialport'
 import { Controller, Decoder } from './protocol'
@@ -7,21 +9,32 @@ import { Pattern, Settings, plan } from './pattern'
 app.setName('AYAB Electron')
 app.setPath('userData', join(app.getPath('appData'), 'ayab-electron'))
 let win: BrowserWindow
-let port: SerialPort | undefined
+let port: SerialPort | WebSocket | undefined
+let active: Controller | undefined
 let timer: NodeJS.Timeout | undefined
 let power: number | undefined
 function stop() {
   const device = port
+  const driver = active
+  active = undefined
   port = undefined
+  if (
+    driver?.phase === 'test' &&
+    (device instanceof WebSocket ? device.readyState === WebSocket.OPEN : device?.isOpen)
+  )
+    driver.command(0x2f)
   clearInterval(timer)
   if (power !== undefined) powerSaveBlocker.stop(power)
   power = undefined
-  if (device?.isOpen) device.close()
+  if (device instanceof WebSocket) device.close()
+  else if (device?.isOpen) device.drain(() => device.close())
 }
-function start(path: string, pattern: Pattern, settings: Settings) {
-  if (port) throw Error('A job is already running.')
+function start(path: string, pattern: Pattern, settings: Settings, testing: boolean) {
+  if (port || flashing) throw Error('A job is already running.')
   const job = plan(pattern, settings)
-  const device = new SerialPort({ path, baudRate: 115200, autoOpen: false, lock: true })
+  const device = /^wss?:\/\//.test(path)
+    ? new WebSocket(path, { handshakeTimeout: 10000 })
+    : new SerialPort({ path, baudRate: 115200, autoOpen: false, lock: true })
   port = device
   power = powerSaveBlocker.start('prevent-app-suspension')
   const decoder = new Decoder()
@@ -30,16 +43,23 @@ function start(path: string, pattern: Pattern, settings: Settings) {
     stop()
     win.webContents.send('failure', err.message)
   }
-  const driver = new Controller(job, (bytes) =>
-    device.write(bytes, (err) => {
-      if (err) fail(err)
-    }),
+  const driver = new Controller(
+    job,
+    (bytes) => {
+      const done = (e?: Error | null) => {
+        if (e) fail(e)
+      }
+      if (device instanceof WebSocket) device.send(bytes, done)
+      else device.write(bytes, done)
+    },
+    testing,
   )
+  active = driver
   let since = Date.now()
   const report = () => win.webContents.send('progress', driver.status())
   device.on('error', fail)
-  device.on('close', () => fail(Error('USB disconnected. Stop the carriage.')))
-  device.on('data', (bytes: Buffer) => {
+  device.on('close', () => fail(Error('Controller disconnected. Stop the carriage.')))
+  const receive = (bytes: Buffer) => {
     if (port !== device) return
     try {
       decoder.read(bytes, (packet) => {
@@ -47,46 +67,58 @@ function start(path: string, pattern: Pattern, settings: Settings) {
         const phase = driver.phase,
           line = driver.line
         driver.receive(packet)
-        if (phase !== driver.phase || line !== driver.line) {
-          since = Date.now()
+        if (
+          phase !== driver.phase ||
+          line !== driver.line ||
+          packet[0] === 0xee ||
+          packet[0] === 0x84
+        ) {
+          if (phase !== driver.phase || line !== driver.line) since = Date.now()
           report()
         }
       })
     } catch (error) {
       fail(error as Error)
     }
-  })
-  device.open((error) => {
+  }
+  const ready = (error?: Error | null) => {
     if (error) return fail(error)
     if (port !== device) return device.close()
     driver.info()
     report()
     timer = setInterval(() => {
       if (
-        ['info', 'init', 'start', 'select', 'flush'].includes(driver.phase) &&
+        ['info', 'init', 'start', 'select', 'flush', 'testing'].includes(driver.phase) &&
         Date.now() - since > 12000
       )
         return fail(Error('No reply from the controller. Check the port and API version.'))
       if (driver.phase === 'info' || driver.phase === 'flush') driver.info()
     }, 500)
-  })
+  }
+  if (device instanceof WebSocket) {
+    device.on('message', receive)
+    device.on('open', ready)
+  } else {
+    device.on('data', receive)
+    device.open(ready)
+  }
 }
-ipcMain.handle('ports', async () => (await SerialPort.list()).map((p) => p.path))
-ipcMain.handle('start', async (_, path: string, pattern: Pattern, settings: Settings) => {
-  if (!(await SerialPort.list()).some((p) => p.path === path))
-    throw Error('Refresh ports and choose a connected controller.')
-  start(path, pattern, settings)
-})
+ipcMain.handle('ports', serialPorts)
+ipcMain.handle('command', (_, code: number, ...args: number[]) => active?.command(code, ...args))
+ipcMain.handle(
+  'start',
+  async (_, path: string, pattern: Pattern, settings: Settings, testing = false) => {
+    if (!/^wss?:\/\//.test(path) && !(await serialPorts()).includes(path))
+      throw Error('Refresh ports and choose a connected controller.')
+    start(path, pattern, settings, testing)
+  },
+)
 ipcMain.handle('stop', stop)
 ipcMain.handle('visit', (_, section: string) => {
+  if (section === 'manual') return shell.openExternal('https://manual.ayab-knitting.com/')
   const base = 'https://github.com/Sturla22/'
   return shell.openExternal(
-    base +
-      (section === 'firmware'
-        ? 'ayab-firmware/releases'
-        : section === 'feedback'
-          ? 'ayab-desktop/issues/new?title=%5BElectron%5D%20'
-          : 'ayab-desktop/releases?q=electron'),
+    base + (section === 'firmware' ? 'ayab-firmware/releases' : 'ayab-desktop/releases?q=electron'),
   )
 })
 app.whenReady().then(() => {
@@ -106,11 +138,16 @@ app.whenReady().then(() => {
       sandbox: true,
     },
   })
+  services(win, () => !!port)
   win.removeMenu()
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', (e) => e.preventDefault())
   win.webContents.on('render-process-gone', stop)
   win.on('close', (e) => {
+    if (flashing) {
+      e.preventDefault()
+      return
+    }
     if (
       port &&
       dialog.showMessageBoxSync(win, {

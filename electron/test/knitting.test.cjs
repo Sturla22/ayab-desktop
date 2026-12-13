@@ -1,8 +1,8 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
-const { indexPixels, plan, mask, garden, needle } = require('../dist/pattern')
+const { indexPixels, plan, passAt, mask, garden, needle } = require('../dist/pattern')
 const { crc, frame, Decoder, Controller } = require('../dist/protocol')
-const options = { machine: 1, slip: true, start: 1, copies: 1, offset: 0, mirror: false }
+const options = { machine: 1, mode: 'slip', start: 1, copies: 1, offset: 0, mirror: false }
 const jobFor = (pixels, opts = {}) => plan(indexPixels(pixels, 6), { ...options, ...opts })
 
 test('391 matches Qt yarn numbers and all 68 centered needle masks', () => {
@@ -55,7 +55,7 @@ test('KH-270 width, placement and single-bed two-color selection', () => {
       [1, 2],
       [2, 1],
     ],
-    { machine: 2, offset: -55, slip: false },
+    { machine: 2, offset: -55, mode: 'single' },
   )
   assert.equal(job.passes.length, 2)
   assert.equal(mask(job, 0).length, 14)
@@ -123,4 +123,79 @@ test('reject unsupported APIs, wrong pass and controller errors', () => {
   assert.throws(() => new Controller(job, () => {}).receive([195, 5, 1, 0, 1]))
   assert.throws(() => c.receive([130, 1, 0]))
   assert.throws(() => c.receive([132, 0x24]))
+})
+
+test('Qt yarn order and blank returns from row two across an odd-height repeat', () => {
+  for (const [mode, n, expected] of [
+    ['classic', 2, '100110011001'],
+    ['classic', 3, '0-1-2-0-1-2-'],
+    ['middle', 3, '1-200-211-20'],
+    ['pluto', 3, '02-110-221-0'],
+    ['circular', 2, '0-1-0-1-0-1-'],
+  ]) {
+    const job = jobFor(Array(3).fill([1, 2, 3].slice(0, n)), { start: 2, mode, repeat: true })
+    for (let i = 0; i < expected.length; i++) {
+      const p = passAt(job, i)
+      assert.equal(p.blank ? '-' : String(p.yarn), expected[i], mode + ' pass ' + i)
+      const bits = mask(job, i)
+      for (let x = 0; x < job.bed; x++) {
+        const y = x - job.first
+        const selected = y < 0 || y >= job.width ? p.yarn === 0 : !p.blank && p.yarn === y
+        assert.equal(Boolean(bits[x >> 3] & (1 << (x % 8))), selected)
+      }
+    }
+  }
+})
+test('cropped slip excludes unused colors without renumbering the visible yarns', () => {
+  const job = jobFor([[1, 2, 3, 4, 5, 6]], { range: [90, 93], mirror: true, repeat: true })
+  assert.deepEqual(job.rows, [[4, 3, 2, 1]])
+  assert.deepEqual(
+    job.passes.map((p) => p.yarn),
+    [1, 1, 2, 2, 3, 3, 4, 4],
+  )
+  assert.equal(passAt(job, 8).yarn, 1)
+  assert.deepEqual(mask(job, 8), mask(job, 0))
+  assert.equal(job.left, 90)
+  assert.equal(job.right, 93)
+})
+test('continuous ribber uses the working bed, muted start flags and KH-270 carriage', () => {
+  const j = jobFor([[1, 2]], {
+    mode: 'classic',
+    machine: 2,
+    range: [1, 100],
+    align: 'right',
+    continuous: true,
+    silent: true,
+    repeat: true,
+  })
+  const sent = [],
+    d = new Decoder(),
+    c = new Controller(j, (b) => d.read(b, (p) => sent.push(p)))
+  c.receive([195, 6, 1, 0, 0])
+  c.receive([197, 0])
+  c.receive([132, 0, 2, 2, 0, 2, 0, 3, 2, 1])
+  assert.deepEqual(sent.at(-1).slice(0, 4), [1, 1, 100, 1])
+  assert.equal(j.first, 99)
+  c.receive([193, 0])
+  for (let i = 0; i < 300; i++) c.receive([130, i & 255, 0])
+  assert.equal(c.line, 299)
+  assert.equal(sent.at(-1)[3], 0)
+})
+test('diagnostic commands require successful test mode and report sensor text', () => {
+  const sent = [],
+    d = new Decoder(),
+    c = new Controller(jobFor([[1, 2]]), (b) => d.read(b, (p) => sent.push(p)), true)
+  assert.throws(() => c.command(0x2a))
+  c.receive([195, 6, 1, 0, 0])
+  c.receive([197, 0])
+  assert.deepEqual(sent.at(-1), [4])
+  c.receive([196, 0])
+  c.command(0x2a)
+  assert.deepEqual(sent.at(-1), [42])
+  c.receive([238, ...Buffer.from('Hall')])
+  c.receive([238, ...Buffer.from(' 512')])
+  assert.equal(c.status().result, 'Hall 512')
+  assert.throws(() => c.command(4))
+  c.command(0x2f)
+  assert.deepEqual(sent.at(-1), [47])
 })

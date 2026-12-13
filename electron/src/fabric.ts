@@ -1,4 +1,4 @@
-import { Job } from './pattern'
+import { Job, passAt, mask } from './pattern'
 
 // Knit two twisted strands per stitch. Cache a small set of variations per yarn.
 function loop(color: string, variant: number) {
@@ -52,9 +52,15 @@ function loop(color: string, variant: number) {
   }
   return tile
 }
-export function draw(canvas: HTMLCanvasElement, job: Job, fabric: boolean, scale: number) {
+export function draw(
+  canvas: HTMLCanvasElement,
+  job: Job,
+  fabric: boolean,
+  scale: number,
+  aspect = 1,
+) {
   const { rows, width, height, colors } = job
-  const ratio = fabric ? 0.76 : 1
+  const ratio = fabric ? 0.76 : aspect
   const density = Math.min(
     scale * 2,
     42,
@@ -103,10 +109,11 @@ export function draw(canvas: HTMLCanvasElement, job: Job, fabric: boolean, scale
   }
 }
 export function strip(canvas: HTMLCanvasElement, job: Job, index: number) {
-  const { yarn, row } = job.passes[index]
+  const { yarn, row } = passAt(job, index)!
+  const bits = mask(job, index)
   const w = (canvas.width = canvas.clientWidth * 2),
     h = (canvas.height = canvas.clientHeight * 2)
-  const dx = w / job.width,
+  const dx = w / (job.right - job.left + 1),
     c = canvas.getContext('2d')!
   c.fillStyle = '#f5f8f9'
   c.fillRect(0, 0, w, h)
@@ -118,12 +125,14 @@ export function strip(canvas: HTMLCanvasElement, job: Job, index: number) {
   c.strokeStyle = '#d2dce0'
   c.lineWidth = 1.4
   c.stroke()
-  job.rows[row - 1].forEach((id, i) => {
-    if (id === yarn || !job.slip) {
-      c.fillStyle = job.colors[id]
+  for (let x = job.left; x <= job.right; x++) {
+    const i = x - job.left
+    if (bits[x >> 3] & (1 << (x % 8)) || job.mode === 'single') {
+      c.fillStyle =
+        job.colors[job.mode === 'single' ? job.rows[row - 1][x - job.first] : yarn] ?? '#fff'
       c.fillRect(i * dx, 0, dx, h)
     }
     c.fillStyle = '#ffffffce'
     c.fillRect(i * dx, 0, 2, h)
-  })
+  }
 }
