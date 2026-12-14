@@ -30,6 +30,9 @@
         <i data-lucide="library"></i><span>Library</span>
       </button>
       <button id="edit" title="Edit image"><i data-lucide="crop"></i><span>Edit</span></button>
+      <button id="calculate" title="Calculators">
+        <i data-lucide="calculator"></i><span>Calculators</span>
+      </button>
       <button id="save" title="Save the current design as PNG">
         <i data-lucide="download"></i><span>Export PNG</span>
       </button>
@@ -203,6 +206,7 @@
       </div>
       <button class="primary" id="play"></button>
     </footer>
+    <dialog id="calculators" aria-label="Knitting calculators"></dialog>
     <dialog id="projectMenu">
       <div class="line">
         <h2>Project</h2>
@@ -217,6 +221,8 @@
       <button class="full" id="openProject">Open project file</button>
       <button class="full" id="lastMachine" disabled>Recover last machine session</button>
       <div class="divider"></div>
+      <button class="full" id="calcMenu">Calculators</button>
+      <button class="full" id="undoPanel" hidden>Restore project before calculator</button>
       <button class="full" id="shape">Plan garment sections</button>
     </dialog>
     <dialog id="shaping">
@@ -272,14 +278,14 @@
           <h2>Swatch gauge per 10 cm</h2>
           <div class="pair">
             <label
-              >Stitches<input id="gaugeX" type="number" min="0.1" step="0.1" placeholder="e.g. 28"
+              >Stitches<input id="gaugeX" type="number" min="0.1" step="any" placeholder="e.g. 28"
             /></label>
             <label
               >Design rows<input
                 id="gaugeY"
                 type="number"
                 min="0.1"
-                step="0.1"
+                step="any"
                 placeholder="e.g. 20"
             /></label>
           </div>

@@ -498,3 +498,113 @@ test('KH930 verification project reproduces 391 three times across L12 to R12', 
   const { sheet } = require('./kh930-swatch.cjs')
   assert.equal(sheet().trim().split('\n').length, 69)
 })
+
+const calc = require('../dist/calculations')
+const sample = require('./kh930-swatch.cjs').project
+const { validateProject } = require('../dist/project')
+const flower = validateProject(sample, [1])
+
+test('42 cm at 28 stitches offers symmetric cropping, plain edges and both adjacent multiples', () => {
+  const options = calc.fitOptions(117.6, 8, 200)
+  assert.deepEqual(
+    options.map((o) => o.width),
+    [118, 118, 112, 120],
+  )
+  assert.equal(calc.needles(118, 200), 'L59 – R59')
+  const tile = { colors: [], rows: [[0, 1, 2, 3, 4, 5, 6, 7]] }
+  const [crop, border] = options.map((o) => calc.tileChart(tile, o, 1, false, 9)[0])
+  assert.deepEqual([crop[0], crop.at(-1)], [1, 6])
+  assert.deepEqual(border.slice(0, 4), [9, 9, 9, 0])
+  assert.deepEqual(border.slice(-4), [7, 9, 9, 9])
+  assert.equal(calc.tileChart(tile, options[0], 1, true)[0][0], 6)
+  assert.deepEqual(
+    calc.fitOptions(112, 8, 112).map((v) => v.width),
+    [112],
+  )
+  assert.throws(() => calc.fitOptions(118, 8, 112))
+  assert.equal(calc.fitOptions(200, 60, 200)[0].copies, 4)
+})
+test('swatch and hand conversion use independent axes and no intermediate rounding', () => {
+  const g = calc.swatch(56, 72, 20, 20)
+  assert.deepEqual(g, [28, 36])
+  assert.deepEqual(calc.convert(96, 60, [24, 30], g), [112, 72])
+  assert.deepEqual(calc.convert(96, 60, [24, 30], [28, 16]), [112, 32])
+  assert.throws(() => calc.swatch(10, 10, 0, 10))
+})
+test('border yarn reordering preserves names, slots, colors and worksheet rows after reload', () => {
+  const rows = calc.tileChart(flower, calc.fitOptions(118, 8, 200)[1], 18, false, 3)
+  const p = calc.panelProject(
+    { ...sample, slots: ['a', 'b', 'c', 'd'] },
+    rows,
+    [28, 36],
+    [],
+    'Border',
+  )
+  const chart = validateProject(JSON.parse(JSON.stringify(p)), [1])
+  assert.equal(p.names[0], 'Pink')
+  assert.equal(p.slots[0], 'd')
+  assert.deepEqual(
+    chart.rows.map((r) => r.map((y) => p.colors[y])),
+    rows.map((r) => r.map((y) => sample.colors[y])),
+  )
+  assert.equal(p.settings.copies, 1)
+  assert.equal(p.position.index, 0)
+})
+test('taper checklist agrees with each real section, including width changes that remove colors', () => {
+  const { sectionSettings } = require('../dist/project')
+  assert.deepEqual(
+    calc.taper(48, 56, 40, 200).map((s) => s.through),
+    [8, 16, 24, 32, 40],
+  )
+  assert.throws(() => calc.taper(48, 57, 40, 200))
+  assert.throws(() => calc.taper(48, 56, 4, 200))
+  const sections = calc.taper(8, 2, 18, 200)
+  const work = calc.sectionWork(flower, sections, sample)
+  for (const [i, s] of sections.entries()) {
+    const job = plan(flower, sectionSettings({ ...sample.settings, copies: 1 }, sections, i, 8))
+    assert.equal(work[i].passes, job.passCount)
+    assert.equal(work[i].changes, calc.workload(job, 0, job.passCount).changes)
+  }
+  assert.deepEqual(calc.workload(plan(flower, sample.settings), 0, 68), { passes: 68, changes: 27 })
+})
+test('section area, yarn reserve, stock, held strands and weighted sample', () => {
+  const area = calc.fabricArea(
+    [
+      { through: 40, width: 100 },
+      { through: 100, width: 80 },
+    ],
+    [20, 20],
+  )
+  assert.equal(area, 2200)
+  const budget = calc.yarnBudget(2000, 400, 16, 10, 150, 50, 400, 400)
+  assert.deepEqual(budget, {
+    estimated: 80,
+    required: 88,
+    length: 176,
+    available: 100,
+    remaining: 12,
+  })
+  assert.throws(() => calc.yarnBudget(100, 10, 5, 10, 20, 30, 400))
+})
+test('finishing worksheets keep openings apart and leave the correct shoulders', () => {
+  assert.deepEqual(calc.pickups(10, 8), [1, 2, 3, 4, 6, 7, 8, 9])
+  assert.throws(() => calc.pickups(4, 5))
+  assert.deepEqual(calc.holes(24, 3, 2, 2), [
+    [3, 4],
+    [12, 13],
+    [21, 22],
+  ])
+  assert.throws(() => calc.holes(8, 3, 2, 1))
+  const edge = calc.shapingEdges(96, 60, 36, 8, 24, true)
+  assert.deepEqual(edge.at(-1), { row: 60, gap: 36, inset: 8 })
+  assert.throws(() => calc.shapingEdges(96, 60, 36, 32, 24, true))
+})
+
+test('manual shaping positions never overlap and wedges track cumulative held stitches', () => {
+  assert.deepEqual(calc.transfers(10, 12), [3, 7])
+  assert.deepEqual(calc.transfers(10, 5), [1, 3, 5, 7, 9])
+  assert.throws(() => calc.transfers(10, 4))
+  assert.deepEqual(calc.wedge(48, 16, 8).at(-1), ['7–8', 16, 32])
+  assert.throws(() => calc.wedge(48, 16, 7))
+  assert.throws(() => calc.wedge(48, 48, 8))
+})

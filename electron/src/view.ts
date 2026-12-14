@@ -1,3 +1,4 @@
+import { calculators, downloadProject } from './calculator-ui'
 import {
   type Project,
   type Section,
@@ -10,6 +11,7 @@ import {
 import { readProject, readWork, storeWork } from './storage'
 import {
   Library,
+  Calculator,
   Scan,
   Crop,
   Settings as Gear,
@@ -63,6 +65,7 @@ import type { Progress } from './protocol'
 createIcons({
   icons: {
     Library,
+    Calculator,
     Scan,
     Crop,
     Settings: Gear,
@@ -558,7 +561,7 @@ function render() {
   const direction = (i: number) => selectionSide(firstDirection || -1, i) === 'right'
   btn('recover').disabled = !!hardware || !!playing
   text('recover', interrupted ? 'Recover' : 'Go to pass')
-  const note = notes.get(pass.row)
+  const note = [notes.get(pass.row), shapeCue(pass.row)].filter(Boolean).join(' · ')
   $('memo').hidden = !note || finished
   text('memo', note || '')
   $('memo').title = note || ''
@@ -566,6 +569,7 @@ function render() {
   $<HTMLFieldSetElement>('setup').disabled = locked
   for (const key of [
     'projects',
+    'calculate',
     'open',
     'traceFile',
     'demo',
@@ -624,7 +628,7 @@ function render() {
       ? 'Confirm the last completed pass before moving.'
       : finished
         ? endRow
-          ? 'Set the next width and start on row ' + (endRow + 1)
+          ? shapeCue(pass.row) || 'Set the next width and start on row ' + (endRow + 1)
           : 'All passes complete'
         : preparing
           ? preparing.line === 0
@@ -655,6 +659,7 @@ function render() {
                 ? 'Resume'
                 : 'Start simulation',
   )
+  if (finished && nextSection() >= 0) button.replaceChildren(icon(StepForward), 'Next section')
   $('progress').firstElementChild!.setAttribute(
     'style',
     'width:' +
@@ -736,7 +741,15 @@ function simulate() {
   render()
 }
 async function load(file?: File | string, traceFile = false) {
-  if (!file || hardware || playing || dialog('trace').open || dialog('tour').open) return
+  if (
+    !file ||
+    hardware ||
+    playing ||
+    dialog('calculators').open ||
+    dialog('trace').open ||
+    dialog('tour').open
+  )
+    return
   try {
     const path = typeof file === 'string' ? file : window.ayab.path(file)
     if (typeof file === 'string' || /\.(tiff?|pat|stp|cut)$/i.test(file.name)) {
@@ -962,7 +975,7 @@ document.onkeydown = (e) => {
     !(e.target as HTMLElement).matches('button:focus-visible')
   ) {
     e.preventDefault()
-    simulate()
+    btn('play').click()
   }
 }
 $('help').onclick = () => dialog('about').showModal()
@@ -1104,6 +1117,23 @@ window.ayab.progress((progress) => {
 })
 $('play').onclick = async () => {
   if (interrupted && !hardware) return btn('recover').click()
+  if (!hardware && finished && nextSection() >= 0) {
+    const i = nextSection()
+    if (
+      await ask(
+        'Ready for row ' + (endRow! + 1) + '?',
+        shapeCue(endRow!) + '. Check the working needles before the new selection pass.',
+        'Load section',
+      )
+    ) {
+      try {
+        loadSection(sections, i)
+      } catch (e) {
+        void ask('Check section', (e as Error).message)
+      }
+    }
+    return
+  }
   if (!port) return simulate()
   if (hardware) {
     const atEnd = hardware.phase === 'last'
@@ -1572,6 +1602,54 @@ function translate() {
     node.textContent = dictionary.get(aliases[key] ?? key) || label
   }
 }
+let beforePanel: Project | undefined
+$('calcMenu').onclick = () => {
+  dialog('projectMenu').close()
+  btn('calculate').click()
+}
+$('undoPanel').onclick = async () => {
+  if (
+    !beforePanel ||
+    !(await ask(
+      'Restore earlier project?',
+      'This replaces your current work with the project from before the last panel was created.',
+      'Restore',
+    ))
+  )
+    return
+  dialog('projectMenu').close()
+  restore(beforePanel)
+  beforePanel = undefined
+  $('undoPanel').hidden = true
+}
+$('calculate').onclick = () => {
+  if (hardware || playing) return
+  calculators(project(), pattern, job, index, finished, async (next, g) => {
+    if (hardware || playing) return
+    if (next) {
+      if (
+        !(await ask(
+          'Create a new panel?',
+          'This replaces the current draft, placement and section plan. Check yarn numbers before knitting. Restore the previous project from Project until you close AYAB or make another panel.',
+          'Create panel',
+        ))
+      )
+        return
+      if (hardware || playing) return
+      beforePanel = structuredClone(project())
+      restore(next)
+      $('undoPanel').hidden = false
+    } else {
+      measured = g
+      input('gaugeX').value = String(g[0])
+      input('gaugeY').value = String(g[1])
+      dirty = true
+      preview()
+      render()
+    }
+    dialog('calculators').close()
+  })
+}
 let sections: Section[] = []
 let ready = false
 let previousPosition = ''
@@ -1698,12 +1776,7 @@ $('projectFile').onchange = () => {
   }
 }
 $('saveProject').onclick = () => {
-  const a = document.createElement('a')
-  const data = new Blob([JSON.stringify(project())], { type: 'application/json' })
-  a.href = URL.createObjectURL(data)
-  a.download = title + '.ayab.json'
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+  downloadProject(project())
   dialog('projectMenu').close()
 }
 
@@ -1793,7 +1866,7 @@ function station(move: string, action: string) {
       ? $('next').textContent!
       : next || (!job.repeat && index === job.passCount - 1 ? 'Final pass' : ''),
   )
-  text('stationNote', finished ? '' : notes.get(p.row) || '')
+  text('stationNote', finished ? shapeCue(p.row) : $('memo').textContent || '')
   btn('stationRecover').disabled = btn('recover').disabled
   text('stationRecover', interrupted ? 'Recover' : 'Choose pass')
 }
@@ -1810,6 +1883,42 @@ for (const id of ['earlier', 'rowStart', 'later'])
     }
   }
 
+function loadSection(proposed: Section[], i: number) {
+  const s = sectionSettings(settings, proposed, i, pixels[0].length)
+  plan(pattern, s)
+  sections = proposed
+  range = s.range
+  endRow = s.end
+  input('start').value = String(s.start)
+  input('offset').value = '0'
+  input('repeat').checked = false
+  input('align').value = align = s.align
+  rebuild()
+}
+function nextSection() {
+  if (!endRow || job.repeat) return -1
+  const i = sections.findIndex((s) => s.through === endRow && s.width === job.right - job.left + 1)
+  return i >= 0 && sections[i + 1] ? i + 1 : -1
+}
+function shapeCue(row: number) {
+  if (!endRow || row !== endRow || job.repeat) return ''
+  const i = nextSection()
+  if (i < 0) return ''
+  const next = sections[i]
+  const delta = next.width - sections[i - 1].width
+  const change =
+    Math.abs(delta) === 2
+      ? (delta > 0 ? 'Increase' : 'Decrease') + ' one each side'
+      : 'Set ' + next.width + ' needles'
+  return (
+    (finished ? 'Before reconnecting' : 'After the final pass') +
+    ' · ' +
+    change +
+    ' · ' +
+    next.width +
+    ' stitches'
+  )
+}
 function listSections() {
   $('sectionList').replaceChildren()
   try {
@@ -1845,17 +1954,8 @@ function listSections() {
           : '')
       b.onclick = () => {
         try {
-          const s = sectionSettings(settings, proposed, i, pixels[0].length)
-          plan(pattern, s)
-          sections = proposed
-          range = s.range
-          endRow = s.end
-          input('start').value = String(s.start)
-          input('offset').value = '0'
-          input('repeat').checked = false
-          input('align').value = align = s.align
+          loadSection(proposed, i)
           dialog('shaping').close()
-          rebuild()
         } catch (err) {
           text('shapeStatus', (err as Error).message)
         }

@@ -1934,3 +1934,237 @@ body:fullscreen,
 footer {
   background: white;
 }
+
+@media (max-width: 1560px) {
+  #calculate span,
+  #save span {
+    display: none;
+  }
+}
+@media (max-width: 1260px) {
+  #browse span,
+  #edit span {
+    display: none;
+  }
+}
+#calculators {
+  width: min(79rem, 96vw);
+  max-width: 96vw;
+  height: min(51rem, 94vh);
+  max-height: 94vh;
+  padding: 0;
+}
+#calculators[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.calcTop,
+.calcBottom {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.8rem 1.4rem;
+  border-bottom: 1px solid var(--edge);
+}
+.calcTop h2 {
+  font-size: 1.4rem;
+}
+.calcTop span,
+.calcBottom div {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+}
+.calcTop span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.calcTop select {
+  width: 10rem;
+}
+.calcBottom {
+  border-top: 1px solid var(--edge);
+  border-bottom: none;
+}
+.calcBody {
+  display: grid;
+  grid-template-columns: 12.5rem minmax(18rem, 30%) minmax(0, 1fr);
+  min-height: 0;
+}
+.calcBody nav,
+.calcControls,
+#calcResult {
+  overflow: auto;
+  padding: 1.4rem;
+  scrollbar-width: thin;
+}
+.calcBody nav {
+  background: #f1f6f6;
+  border-right: 1px solid var(--edge);
+  padding: 1rem 0.65rem;
+}
+#calculators nav button,
+.calcChoices button {
+  width: 100%;
+  height: auto;
+  min-height: var(--target);
+  padding: 0.65rem 0.72rem;
+  margin-bottom: 0.4rem;
+  text-align: left;
+  justify-content: start;
+  white-space: normal;
+}
+#calculators nav button {
+  font-size: 0.97rem;
+  background: transparent;
+  border: none;
+}
+#calculators nav button:hover {
+  background: #d5eee8;
+}
+#calculators nav button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.calcControls {
+  border-right: 1px solid var(--edge);
+}
+.calcControls h2,
+#calcResult h2 {
+  font-size: 1.35rem;
+}
+.calcFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 1.1rem;
+  align-items: end;
+}
+.calcFields :is(label, p) {
+  margin: 0;
+}
+.calcFields select {
+  margin-top: 6px;
+}
+.calcFields > strong,
+.calcFields > p,
+.calcFull {
+  grid-column: 1/-1;
+}
+.calcFields p {
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+.calcFields:not([hidden]) + .calcFields {
+  border-top: 1px solid var(--edge);
+  padding-top: 1rem;
+}
+#calcResult {
+  user-select: text;
+}
+#calcResult h2 {
+  color: var(--green);
+  font-size: 1.55rem;
+}
+#calcResult p {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#calcResult table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+#calcResult th,
+#calcResult td {
+  padding: 0.68rem 0.5rem;
+  border-bottom: 1px solid var(--edge);
+  overflow-wrap: anywhere;
+}
+#calcResult th {
+  background: #eff5f6;
+}
+#calcResult .calcChoices button[aria-pressed='true'] {
+  background: var(--soft);
+  box-shadow: inset 0 0 0 2px var(--green);
+  color: #005047;
+}
+.calcChoices button:before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 2px solid #637e82;
+  flex: none;
+}
+.calcChoices button[aria-pressed='true']:before {
+  background: var(--green);
+  box-shadow: inset 0 0 0 3px white;
+  border-color: var(--green);
+}
+.calcSample {
+  display: grid;
+  place-items: center;
+  margin: 1.2rem 0 0.8rem;
+  background: radial-gradient(#bccfd4 0.8px, transparent 1px) 0 0 / 12px 12px #f3f7f9;
+  border-radius: 8px;
+  padding: 1rem;
+  overflow: hidden;
+}
+.calcSample canvas {
+  max-width: 100%;
+  height: auto !important;
+  filter: drop-shadow(0 4px 4px #14253128);
+}
+#calcResult .calcError {
+  background: #fff0cd;
+  color: #743d00;
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+@media (max-width: 1120px) {
+  .calcBody {
+    grid-template-columns: minmax(0, 37%) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .calcBody nav {
+    grid-column: 1/-1;
+    display: flex;
+    overflow-x: auto;
+    padding: 0.45rem;
+  }
+  #calculators nav button {
+    width: auto;
+    white-space: nowrap;
+    margin: 0;
+  }
+  .calcControls,
+  #calcResult {
+    padding: 1rem;
+  }
+}
+#calculators nav select {
+  display: none;
+}
+@media (max-width: 1120px) {
+  #calculators nav button {
+    display: none;
+  }
+  #calculators nav select {
+    display: block;
+  }
+  #calculators nav {
+    padding: 0.45rem 1rem;
+  }
+}
+#calculators summary {
+  color: var(--green);
+  cursor: pointer;
+  line-height: var(--target);
+}
+#calculators details :is(select, input, button, small) {
+  display: block;
+  margin: 6px 0;
+  width: 100%;
+}

@@ -31,6 +31,23 @@ The latest design and pass reopen locally in Simulation. Save a named file befor
 
 Choose **Advanced** to adjust repeats, offset and mirroring. Simple setup keeps custom values visible. **Full-screen knitting** beside the bottom playback controls enlarges the direction, yarn, pass and row notes. Use **Back to design** to return.
 
+## Knitting calculators
+
+Open the calculator icon beside **Edit** or use **Project → Calculators**. Choose centimeters or inches. Gauge is expressed per 10 cm or per 4 inches, with the small difference converted automatically. Values shown without a saved gauge are examples. Replace them with measurements from a washed, blocked swatch in your technique.
+
+1. **Swatch gauge** takes counts and measured distances between marks. Count design rows, even when the carriage makes several passes for each row. **Apply gauge** updates your project and Fabric preview.
+2. **Fit pattern** uses the base image and suggests an exact horizontal repeat when available. To use part of the image, specify the number of stitches from its left edge. Enter a finished panel width including seam allowances. Compare actual sizes and needle ranges, choose whole repeats, trim the edges or add plain stitches in a chosen yarn. With an eight-stitch tile, 28 stitches per 10 cm and a 42 cm target, compare 112, 118 and 120 stitches.
+3. **Convert pattern** recalculates one flat piece from hand-pattern counts and gauge, finished dimensions or machine counts. Review the rounded size. The chart repeats and crops to cover the piece. This does not translate stitch instructions or reshape a motif.
+4. **Shape a piece** distributes paired edge changes across design rows. For a 48 to 56 stitch taper over 40 rows, shape after rows 8, 16, 24 and 32. After finishing each section, make the transfers by hand, confirm **Next section** and reconnect. The separate across-row transfer and plain stockinette short-row worksheets are manual guides.
+5. **Garments** creates a scarf, seamed gathered hat or drop-shoulder boat-neck sweater from the current design. For a sweater, enter total ease, seam allowance per edge and the upper arm circumference including ease. Save the body and sleeve separately from the same worksheet. Knit two of each. Check seam lengths, openings, shaping stops and finished size before knitting.
+6. **Yarn & cones** uses the full sample area and measured yarn weight. For colorwork, weigh each cone before and after making a representative swatch. Include a reserve. **My cones** saves named length and weight measurements on this computer. Reweigh and update manually. Nothing is deducted automatically. To combine two strands, enter the combined sample mass and both lengths in meters per 100 grams.
+7. **Knitting time** counts planned passes and changes. Enter your own timings. Choose the whole job, the displayed pass onward or all saved single-bed sections. For continuous jobs enter a finite number of passes. Include the first yarn and selection traverse in setup time.
+8. **Bands & buttons** maps pickups along an edge and distributes openings after margins. **Neck & arms** gives a suggested round or V opening with cumulative edge counts. These are manual planning aids. Check rib alignment, carriage side and holding technique yourself.
+
+**Save worksheet** downloads an offline HTML sheet to open and print. **Save panel** exports a separate editable project. **Open panel** replaces the draft after confirmation and starts in Simulation. Each new panel uses a centered range and a fresh pass plan. Check the yarn order, notes and feeders before connecting. Use **Project → Restore project before calculator** to undo the most recent replacement during this session. Save named originals before making several panels. Worksheet entries are temporary. Saved panels include gauge, artwork and sections.
+
+See [research and worked examples](KNITTING-CALCULATORS.md) for the calculations and machine limits.
+
 ## Make the pattern easier to see
 
 - Select **Aa** in the header for larger text and controls. AYAB remembers this setting on the computer.
