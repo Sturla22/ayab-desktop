@@ -23,6 +23,7 @@ Pulsa la flecha derecha para avanzar una pasada. Observa el cambio de dirección
 Pulsa <b>F1</b> en AYAB para consultar la ayuda de la herramienta que estés usando. Mantén esta ventana junto al diseño. Al abrir la ayuda, la reproducción continúa y el controlador sigue funcionando.
 A continuación, prueba a <a href="#trace">calcar un gráfico impreso</a> o a <a href="#fit-pattern">ajustar un motivo a un panel</a>.
 Elige <b>Tejamos juntos</b> (K) y abre una foto del gráfico. Comprueba la cuadrícula, los hilos y los puntos resaltados. Puedes omitir sugerencias. En <b>Practicar sin máquina</b>, elige el lado de inicio, sigue la flecha y enhebra el hilo indicado. Se conserva la posición guardada.
+<b>KH-270 → Biblioteca</b> · Rombo (28 × 16) · Fontura completa (112 × 8). Usa de L56 a R56 en AYAB. Mantén el patrón dentro de estos límites. <b>Calculadoras</b> · 14 × 18 / 10 cm. Densidad de ejemplo. Introduce la tuya o mide una muestra.
 
 [controls]
 Texto, zoom y atajos de teclado

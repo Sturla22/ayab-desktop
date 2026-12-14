@@ -237,7 +237,11 @@ export function calculators(
   const values = new Map<string, HTMLInputElement | HTMLSelectElement>()
   const emptyGauge = !project.gauge[0] || !project.gauge[1]
   const gaugeNote = element('p')
-  const initial: Gauge = [project.gauge[0] ?? 28, project.gauge[1] ?? 36]
+  const initial: Gauge = emptyGauge
+    ? job.machine === 2
+      ? [14, 18]
+      : [28, 36]
+    : [project.gauge[0]!, project.gauge[1]!]
   const activeWidth = job.right - job.left + 1
   const tile = pattern.rows[0].length
   const jobSection = [{ width: activeWidth, through: job.end - project.settings.start + 1 }]
@@ -316,6 +320,14 @@ export function calculators(
     ? msg('Example gauge. Enter yours or measure a swatch.')
     : msg('Using the project gauge.')
   fields.append(gaugeNote)
+  if (job.machine === 2)
+    fields.append(
+      element(
+        'small',
+        'KH-270 · AYAB L56 – R56 · ' +
+          msg('Measure a swatch in this mode. Count image rows, not carriage passes.'),
+      ),
+    )
   fields.oninput = () =>
     (gaugeNote.textContent = msg('Check against a blocked swatch in this technique.'))
   inputs.className = 'calcFields'

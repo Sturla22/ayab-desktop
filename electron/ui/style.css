@@ -2326,27 +2326,112 @@ dialog .coachActions button {
 #assistant details + details {
   border-top: 1px solid var(--edge);
 }
-.carriage {
+#bulkySamples:not([hidden]) {
   display: flex;
-  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+#bulkySamples button {
+  flex: 1 1 220px;
+  min-height: var(--target);
+  white-space: normal;
+  height: auto;
+  padding: 10px;
+}
+.machineBed .line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.bedRail {
+  margin: 6px 0 12px;
+  height: 13px;
+  border-radius: 4px;
+  background: linear-gradient(to right, #bbc9cc 65%, transparent 65%) 0 0 /
+    calc(100% / var(--bed-width)) 100%;
+  position: relative;
+}
+.bedRail div {
+  position: absolute;
+  height: 100%;
+  min-width: 2px;
+  background: var(--green);
+  border-radius: 3px;
+}
+.bedRail::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  border-left: 2px solid #dc551c;
+}
+.machineSetup {
+  flex-wrap: wrap;
   justify-content: center;
+}
+.machineSetup > div:last-child {
+  flex: 1 1 190px;
+}
+.carriage {
+  display: grid;
+  grid-template-columns: repeat(3, auto) auto;
+  align-items: center;
+  text-align: center;
+  position: relative;
   gap: 6px;
+  white-space: nowrap;
   border: 3px solid #859aa4;
   border-radius: 24px 24px 9px 9px;
-  padding: 20px 10px 10px;
+  padding: 8px 10px 10px;
   background: #fff;
   box-shadow: 0 5px #294853;
+  margin-top: 12px;
+}
+.carriage::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 23%;
+  right: 23%;
+  height: 9px;
+  border: 5px solid #536e76;
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+}
+.carriage strong {
+  grid-row: 1;
+  grid-column: 1/-1;
+  font-size: 0.9rem;
 }
 .carriage b,
 .carriage span {
+  background: #dfe7e8;
+  color: #274654;
+  padding: 7px 4px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+.carriage span.engaged {
   background: #143947;
   color: white;
-  padding: 9px;
-  border-radius: 6px;
+  box-shadow: inset 0 -4px #30b5a6;
 }
 .carriage b {
+  grid-column: 4;
+  grid-row: 2;
   border-radius: 50%;
+  min-width: 46px;
+  line-height: 32px;
   background: var(--green);
+  color: white;
+}
+.carriage[data-family='2'] {
+  border-bottom: 7px double #465e69;
+}
+.carriage[data-family='0'] {
+  border-color: #496371;
 }
 .coachCrop {
   display: grid;
@@ -2371,8 +2456,25 @@ dialog .coachActions button {
   box-shadow: inset 0 0 0 2px white;
 }
 #restart {
-  max-height: 92vh;
-  width: min(620px, 90vw);
+  width: min(1020px, 94vw);
+}
+.restartGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr));
+  gap: 24px;
+}
+#restart .actions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#restartPreview {
+  margin-bottom: 0;
+}
+#recoverPicture {
+  margin-top: 1em;
+  min-width: 0;
+}
+#recoverPicture .needlePicture {
+  margin-top: 12px;
 }
 .recoveryRows > div {
   display: flex;
@@ -2385,7 +2487,8 @@ dialog .coachActions button {
   text-align: right;
 }
 .recoveryRows canvas {
-  width: 80%;
+  flex: 1;
+  min-width: 0;
   height: 20px;
   image-rendering: pixelated;
 }
@@ -2394,10 +2497,6 @@ dialog .coachActions button {
   background: var(--soft);
 }
 
-.carriage {
-  white-space: nowrap;
-  flex: none;
-}
 #notebook img {
   width: 100%;
   height: 150px;

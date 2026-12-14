@@ -1,3 +1,4 @@
+import { models, bedWidth, bulkySample } from './machines'
 import { dictionary } from './reading'
 import { joinPhotos } from './studio'
 import { notebook } from './notebook'
@@ -281,16 +282,22 @@ $('guideDone').onclick = () => {
   preview()
   render()
 }
-$('firstSwatch').onclick = () => {
+function sample(titleText: string, rows: number[][], mode: Mode) {
   dialog('library').close()
-  input('mode').value = 'single'
-  input('repeat').checked = false
+  input('mode').value = mode
+  input('repeat').checked = input('mirror').checked = false
   align = 'center'
-  pixels = Array.from({ length: 12 }, (_, y) =>
+  pixels = rows
+  title = titleText
+  defaults()
+}
+$('bulkyDiamond').onclick = () => sample('KH-270 · ' + msg('Diamond'), bulkySample(false), 'slip')
+$('bulkyEdge').onclick = () => sample('KH-270 · ' + msg('Full bed'), bulkySample(true), 'single')
+$('firstSwatch').onclick = () => {
+  const rows = Array.from({ length: 12 }, (_, y) =>
     Array.from({ length: 16 }, (_, x) => (((x >> 1) + (y >> 1)) % 2 ? 0xe96748 : 0x174053)),
   )
-  title = msg('First swatch')
-  defaults()
+  sample(msg('First swatch'), rows, 'single')
 }
 document.addEventListener('paste', (e) => {
   if (document.querySelector('dialog[open]') || hardware || playing) return
@@ -336,7 +343,7 @@ function restartPreview() {
   )
   if (document.activeElement !== input('recoverRow'))
     input('recoverRow').value = String(passAt(job, i)!.row)
-  $('recoverPicture').replaceChildren(recoveryPicture(job, i, firstDirection))
+  $('recoverPicture').replaceChildren(recoveryPicture(job, i, firstDirection, machineIndex))
   return i
 }
 $('recover').onclick = () => {
@@ -416,7 +423,7 @@ function rebuild(preserve = false) {
   dirty = true
   stopPlaying()
   const machine = Number(input('machine').value),
-    bed = machine === 2 ? 112 : 200
+    bed = bedWidth(machine)
   const copies = value('copies', 1, Math.floor(bed / pixels[0].length))
   const space = (range ? range[1] - range[0] + 1 : bed) - pixels[0].length * copies
   const base = align === 'left' ? 0 : align === 'right' ? space : Math.ceil(space / 2)
@@ -815,7 +822,7 @@ async function load(file?: File | string, traceFile = false) {
       return true
     }
     const img = await createImageBitmap(file)
-    const bed = input('machine').value === '2' ? 112 : 200
+    const bed = bedWidth(Number(input('machine').value))
     const w = img.width,
       h = img.height
     const tracing =
@@ -888,7 +895,6 @@ function coach(step = 0) {
   assistant({
     job,
     project: project(),
-    machine: select('machine').selectedOptions[0].text,
     mode: select('mode').selectedOptions[0].text,
     spans,
     step,
@@ -985,11 +991,11 @@ $('save').onclick = () => {
 let machineIndex = 0
 $('machine').onchange = () => {
   const select = $<HTMLSelectElement>('machine')
-  if (select.value === '2' && pixels[0].length > 112) {
+  if (pixels[0].length > bedWidth(Number(select.value))) {
     select.selectedIndex = machineIndex
     return void ask(msg('Too many stitches'), msg('The KH-270 supports up to 112 needles.'))
   }
-  if (sections.some((s) => s.width > (select.value === '2' ? 112 : 200))) {
+  if (sections.some((s) => s.width > bedWidth(Number(select.value)))) {
     select.selectedIndex = machineIndex
     return void ask(
       msg('Garment too wide'),
@@ -1558,6 +1564,9 @@ function library() {
 }
 $('search').oninput = library
 $('browse').onclick = async () => {
+  $('bulkySamples').hidden = job.machine !== 2
+  text('bulkyDiamond', 'KH-270 · ' + msg('Diamond') + ' · 28 × 16 · ' + msg('Multicolor slip'))
+  text('bulkyEdge', 'KH-270 · ' + msg('Full bed') + ' · 112 × 8 · ' + msg('Two-color Fair Isle'))
   $('recent').replaceChildren()
   for (const path of await window.ayab.history()) {
     const button = document.createElement('button')
@@ -2231,6 +2240,8 @@ async function init() {
   window.speechSynthesis?.getVoices()
   const data = await window.ayab.catalog()
   catalog = data.names
+  for (const model of models)
+    select('machine').add(new Option('Brother ' + model.name, String(model.family)))
   collectLabels()
   for (const lang of data.locales) {
     const code = lang.replace('_', '-')

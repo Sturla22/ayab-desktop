@@ -72,16 +72,8 @@
           <p id="simpleTip"></p>
           <label
             >Knitting machine
-            <select id="machine">
-              <option value="1">Brother KH-930</option>
-              <option value="1">Brother KH-900</option>
-              <option value="0">Brother KH-910</option>
-              <option value="1">Brother KH-940</option>
-              <option value="0">Brother KH-950i</option>
-              <option value="1">Brother KH-965i</option>
-              <option value="2">Brother KH-270</option>
-            </select></label
-          >
+            <select id="machine"></select
+          ></label>
           <label
             >Knitting mode<select id="mode">
               <option value="slip">Multicolor slip</option>
@@ -313,24 +305,29 @@
         <h2>Choose the next pass</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
       </div>
-      <p id="interrupted"></p>
-      <p>
-        Check the fabric and carriage. If you undid stitches, choose the first pass to knit again.
-      </p>
-      <div class="actions">
-        <button id="earlier">Previous pass</button><button id="rowStart">Start of row</button
-        ><button id="later">Next pass</button>
+      <div class="restartGrid">
+        <div>
+          <p id="interrupted"></p>
+          <p>
+            Check the fabric and carriage. If you undid stitches, choose the first pass to knit
+            again.
+          </p>
+          <div class="actions">
+            <button id="earlier">Previous pass</button><button id="rowStart">Start of row</button
+            ><button id="later">Next pass</button>
+          </div>
+          <label
+            >Pass number from the start of this job<input
+              id="restartIndex"
+              min="1"
+              type="number"
+              step="1"
+          /></label>
+          <label>Row<input id="recoverRow" type="number" min="1" /></label>
+          <p id="restartPreview"></p>
+        </div>
+        <div id="recoverPicture"></div>
       </div>
-      <label
-        >Pass number from the start of this job<input
-          id="restartIndex"
-          min="1"
-          type="number"
-          step="1"
-      /></label>
-      <label>Row<input id="recoverRow" type="number" min="1" /></label>
-      <p id="restartPreview"></p>
-      <div id="recoverPicture"></div>
       <button class="full primary" id="setPass">Use this pass</button>
     </dialog>
     <dialog id="library" data-topic="images" class="wide">
@@ -339,6 +336,10 @@
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
       </div>
       <button id="firstSwatch">Try a first swatch · 16 stitches, two colors</button>
+      <div id="bulkySamples" hidden>
+        <button id="bulkyDiamond"></button>
+        <button id="bulkyEdge"></button>
+      </div>
       <input type="search" id="search" placeholder="Search by collection, number or name" />
       <div id="recent"></div>
       <div id="tiles"></div>

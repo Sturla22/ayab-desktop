@@ -926,5 +926,9 @@
   "English tooltips": "Infobulles en anglais",
   "Keyboard shortcuts": "Raccourcis clavier",
   "Speech speed": "Débit de parole",
-  "Applying edits resets the pass, yarn assignments, row notes and sections. Save a project copy first if you need them.": "Les modifications réinitialisent le passage, les fils attribués, les notes de rang et les sections. Enregistrez d’abord une copie du projet pour les conserver."
+  "Applying edits resets the pass, yarn assignments, row notes and sections. Save a project copy first if you need them.": "Les modifications réinitialisent le passage, les fils attribués, les notes de rang et les sections. Enregistrez d’abord une copie du projet pour les conserver.",
+  "Use L56 to R56 in AYAB. Keep the pattern within these limits.": "Utilisez les aiguilles L56 à R56 dans AYAB. Gardez le motif dans ces limites.",
+  "Check the right turn mark and the digital right sensor before restarting.": "Avant de reprendre, vérifiez le repère de demi-tour à droite et le capteur numérique droit.",
+  "KC II lets the pattern select the end needles.": "En position KC II, le motif détermine la sélection des aiguilles de lisière.",
+  "Check end needle selection on your carriage.": "Vérifiez la sélection des aiguilles de lisière sur le chariot."
 }

@@ -7,14 +7,17 @@ static volatile int edge, reverse, hall, ticks;
 
 int ignore(void) { return 0; }
 int ack(void) { return 1; }
-int digital(void *self, int pin) { return pin == 2 ? edge : pin == 3 ? edge ^ reverse : pin == 7; }
+int digital(void *self, int pin) { return pin == 2 ? edge : pin == 3 ? edge ^ reverse : pin == 7 || pin == 14; }
 int analog(void *self, int pin) { return pin == 15 ? hall : 512; }
 int clock_ms(void) { return ticks; }
 int available(void) { return !(LINK[6] & 16); }
 int receive_byte(void) { return available() ? LINK[0] & 255 : -1; }
 int transmit_byte(void *self, unsigned char byte) { LINK[0] = byte; return 1; }
 int expander(void *self, int address, int reg, int value) {
-    if (address == 32 && reg == 10) CARRIAGE[0] = value;
+    if ((address == 32 || address == 33) && reg == 10) {
+        CARRIAGE[0] = address;
+        CARRIAGE[0] = value;
+    }
     return 1;
 }
 

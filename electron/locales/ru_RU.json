@@ -926,5 +926,9 @@
   "English tooltips": "Подсказки на английском",
   "Keyboard shortcuts": "Сочетания клавиш",
   "Speech speed": "Скорость речи",
-  "Applying edits resets the pass, yarn assignments, row notes and sections. Save a project copy first if you need them.": "Изменения сбросят позицию прохода, назначение нитей, заметки к рядам и участки. Чтобы сохранить их, сначала сохраните копию проекта."
+  "Applying edits resets the pass, yarn assignments, row notes and sections. Save a project copy first if you need them.": "Изменения сбросят позицию прохода, назначение нитей, заметки к рядам и участки. Чтобы сохранить их, сначала сохраните копию проекта.",
+  "Use L56 to R56 in AYAB. Keep the pattern within these limits.": "В AYAB используйте иглы от L56 до R56. Узор должен оставаться в этих пределах.",
+  "Check the right turn mark and the digital right sensor before restarting.": "Перед возобновлением работы проверьте правую метку разворота и правый цифровой датчик.",
+  "KC II lets the pattern select the end needles.": "В положении KC II выбор крайних игл определяется узором.",
+  "Check end needle selection on your carriage.": "Проверьте настройку отбора крайних игл на каретке."
 }

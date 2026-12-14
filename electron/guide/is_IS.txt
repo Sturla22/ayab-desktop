@@ -23,6 +23,7 @@ Opnaðu <b>Safn → Prófa fyrstu prjónaprufu</b>. Veldu <b>Mynstur</b> til að
 Ýttu á <b>F1</b> í AYAB til að fá hjálp við verkfærið sem þú notar. Hafðu gluggann við hlið mynstursins. Hermun og stýring halda áfram þótt þú opnir hjálpina.
 Prófaðu næst að <a href="#trace">lesa inn prentað mynstur</a> eða <a href="#fit-pattern">laga mynstur að breidd stykkis</a>.
 Veldu <b>Prjónum saman</b> (K) og opnaðu mynd af mynsturteikningu. Athugaðu rúðunet og garn og skoðaðu merktar lykkjur. Þú mátt sleppa tillögum. Í <b>Æfðu án vélar</b> velurðu upphafshlið, fylgir örinni og þræðir garnið sem sýnt er. Vistuð staða breytist ekki.
+<b>KH-270 → Safn</b> · Tígull (28 × 16) · Allt beðið (112 × 8). Notaðu L56 til R56 í AYAB. Haltu mynstrinu innan þessara marka. <b>Reiknivélar</b> · 14 × 18 / 10 cm. Dæmi um prjónfestu. Sláðu inn þína eða mældu prufu.
 
 [controls]
 Letur, stækkun og flýtilyklar

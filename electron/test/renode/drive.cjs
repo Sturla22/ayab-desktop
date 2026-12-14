@@ -20,17 +20,39 @@ async function open(port) {
   throw Error('Renode did not open UART socket ' + port)
 }
 async function test() {
-  const [link, motion] = await Promise.all(process.argv.slice(2).map(open))
+  const [link, motion] = await Promise.all(process.argv.slice(2, 4).map(open))
+  const machine = Number(process.argv[4])
+  const reverse = process.argv[5] === 'reverse'
   const decoder = new Decoder()
   const outputs = []
   let advanced = false
   const { controller, verify } = scenario(
     (raw) => link.write(raw),
     () => motion.write(Buffer.from([0])),
+    machine,
   )
   function check() {
-    if (controller.phase !== 'last' || !outputs.includes(0xfa)) return
-    assert.ok(outputs.indexOf(0xfe) < outputs.indexOf(0xfa) && outputs.includes(0xfe))
+    if (controller.phase !== 'last' || outputs.length % 2) return
+    // Active-low I2C writes. The bulky machine's first 11 needles wrap
+    // around pin 14 and continue on pins 3..5 of the low bank.
+    // Changing direction can clear a previously driven pin. In that
+    // case check the union of selections and the line request sequence.
+    // On a straight pass also require the complete simultaneous mask.
+    const seen = [0, 0],
+      current = [0, 0]
+    const expected = machine === 2 ? [0xa8, 0x2a] : [0x55, 0x05]
+    let complete = false
+    for (let i = 0; i < outputs.length; i += 2) {
+      const bank = outputs[i] - 32
+      current[bank] = outputs[i + 1] ^ 255
+      seen[bank] |= current[bank]
+      if (expected.every((v, b) => current[b] === v)) complete = true
+    }
+    // UART and expander writes arrive on separate sockets.
+    if (!expected.every((mask, bank) => (seen[bank] & mask) === mask)) return
+    if (!reverse && !complete) return
+    assert.deepEqual(seen, expected)
+    console.log(process.argv[5])
     verify()
     process.exit(0)
   }
@@ -46,7 +68,8 @@ async function test() {
       if (packet[0] === 0x84 && controller.phase === 'knit' && !advanced) {
         advanced = true
         // Back up one encoder step inside the working range, then finish the pass.
-        motion.write(Buffer.from([18, 0x81, 1, 21]))
+        const approach = machine === 2 ? 10 : 18
+        motion.write(Buffer.from(reverse ? [approach, 0x81, 1, 21] : [approach + 21]))
       }
       check()
     }),

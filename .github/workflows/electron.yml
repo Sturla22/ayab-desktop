@@ -72,7 +72,7 @@ jobs:
       - name: Compile the optional second Uno test fixture
         working-directory: electron/test/fixture
         run: pio run -e uno
-      - name: Run firmware in Renode
+      - name: Test forward and reversed travel on three machine families in Renode
         working-directory: electron
         run: |
           curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.15.3/renode-1.15.3.linux-portable-dotnet.tar.gz -o renode.tar.gz
@@ -85,7 +85,7 @@ jobs:
 
   uno-r3:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -114,7 +114,7 @@ jobs:
           git submodule update --init --recursive --depth 1 src/Infrastructure lib
           ./build.sh --skip-fetch --no-gui --external-lib-arch avr
           dotnet build src/Renode/Renode.csproj -c Release -p:GUI_DISABLED=true -p:CommitString=gitc32d8fcc6 -m:1 -p:UseSharedCompilation=false
-      - name: Run the released Uno R3 image
+      - name: Run all six modes on three families with the released Uno R3 image
         working-directory: electron
         run: |
           sudo apt-get update -qq
@@ -126,7 +126,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Sturla22/ayab-firmware
-          ref: 21f4db6079fcd02e14c888e6350e3d53d71bf931
+          ref: c982a9fd6202ee0f2e48a7ca231939429d899271
           submodules: recursive
           path: firmware
       - uses: actions/setup-python@v5

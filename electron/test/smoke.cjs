@@ -48,6 +48,11 @@ async function main() {
     await win.click('#tourNext')
     assert.ok(await win.isVisible('#tourSpot'))
     await win.click('#tourSkip')
+    if (process.env.MACHINE_CHECKS) {
+      await machineChecks(win, shot)
+      assert.equal(errors.length, 0)
+      return
+    }
     if (process.env.TRACE_IMAGES) {
       await traceImages(win, process.env.TRACE_IMAGES)
       assert.equal(errors.length, 0)
@@ -347,6 +352,7 @@ async function main() {
       await win.click('#diagnostics .primary')
     }
     await wireless(win, shot)
+    await machineChecks(win, shot)
     assert.equal(errors.length, 0)
     console.log('Electron UI smoke test passed')
   } finally {
@@ -1293,4 +1299,98 @@ async function assistantChecks(win, shot, app, profile) {
   assert.equal(await win.locator('#joinPhotos canvas').evaluate((el) => el.height), 64)
   await escape()
   assert.deepEqual(await snapshot(), before)
+}
+
+async function machineChecks(win, shot) {
+  await win.setViewportSize({ width: 1100, height: 800 })
+  await win.check('#largeText')
+  const escape = () => win.keyboard.press('Escape')
+  await win.click('#browse')
+  await win.click('#firstSwatch')
+  const names = ['KH-930', 'KH-900', 'KH-910', 'KH-940', 'KH-950i', 'KH-965i', 'KH-270']
+  const secondRow = { single: 2, slip: 5, classic: 3, middle: 3, pluto: 3, circular: 5 }
+  assert.equal(await win.locator('#machine option').count(), names.length)
+  for (const [index, name] of names.entries()) {
+    await win.selectOption('#machine', { index })
+    const family = String([1, 1, 0, 1, 0, 1, 2][index])
+    assert.equal(await win.inputValue('#machine'), family)
+    const end = family === '2' ? 56 : 100
+    await win.click('#browse')
+    assert.equal(await win.isVisible('#bulkySamples'), end === 56)
+    await escape()
+    for (const [mode, pass] of Object.entries(secondRow)) {
+      await win.selectOption('#mode', mode)
+      await win.click('#coach')
+      await win.click('#assistant nav button:nth-child(3)')
+      const checkBed = async (root) => {
+        assert.deepEqual(await win.locator(root + ' .machineBed b').allTextContents(), [
+          'L' + end,
+          'R' + end,
+        ])
+        assert.ok((await win.textContent(root + ' .machineBed strong')).includes(name))
+        assert.equal(await win.locator(root + ' .needleStrip span').count(), 16)
+      }
+      await checkBed('#assistant')
+      const reminder = await win.innerText('#assistant .machineSetup p:last-child')
+      assert.equal(await win.getAttribute('#assistant .carriage', 'data-family'), family)
+      const patternEnds = ['KH-930', 'KH-940'].includes(name) && ['single', 'slip'].includes(mode)
+      assert.equal(await win.textContent('#assistant .carriage b'), patternEnds ? 'KC II' : 'KC')
+      assert.deepEqual(
+        await win.locator('#assistant .carriage .engaged').allTextContents(),
+        mode === 'single' ? ['MC'] : mode === 'slip' ? ['PART', 'PART'] : [],
+      )
+      if (mode !== 'single' && mode !== 'slip')
+        assert.deepEqual(await win.locator('.carriage span').allTextContents(), ['KH', 'KR'])
+      assert.ok(
+        await win
+          .locator('#assistant section')
+          .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        name + ' ' + mode,
+      )
+      if (mode === 'slip' && ['KH-270', 'KH-930', 'KH-910'].includes(name))
+        await shot(name + '-setup')
+      await escape()
+      await win.click('#recover')
+      await win.fill('#recoverRow', '2')
+      assert.equal(await win.inputValue('#restartIndex'), String(pass), name + ' ' + mode)
+      await checkBed('#recoverPicture')
+      assert.equal(await win.innerText('#recoverPicture > div > p'), reminder)
+      assert.equal(await win.locator('#recoverPicture .raised').count(), 8)
+      if (mode === 'slip' && end === 56) {
+        assert.ok(
+          await win
+            .locator('#restart')
+            .evaluate(
+              (el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
+            ),
+        )
+        await shot('KH-270-recovery')
+      }
+      await escape()
+    }
+  }
+  await win.click('#browse')
+  await win.click('#bulkyDiamond')
+  assert.equal(await win.inputValue('#mode'), 'slip')
+  assert.equal(await win.innerText('#size'), '28 stitches × 16 rows')
+  await win.click('#review')
+  await win.fill('#gaugeX', '')
+  await win.fill('#gaugeY', '')
+  await win.click('#guideDone')
+  await win.click('#calculate')
+  assert.equal(await win.inputValue('#calc-gx'), '14')
+  assert.equal(await win.inputValue('#calc-gy'), '18')
+  await win.fill('#calc-target', '80')
+  assert.match(await win.innerText('#calcResult'), /112 stitches/)
+  await win.fill('#calc-target', '81')
+  assert.ok(await win.isHidden('#calcApply'))
+  await escape()
+  await win.click('#browse')
+  await win.click('#bulkyEdge')
+  assert.equal(await win.inputValue('#mode'), 'single')
+  assert.equal(await win.innerText('#needles'), 'L56 – R56')
+  await win.click('#recover')
+  assert.equal(await win.locator('#recoverPicture .needleStrip .raised').count(), 56)
+  await escape()
+  console.log('Machine setup and recovery passed for seven models × six modes')
 }

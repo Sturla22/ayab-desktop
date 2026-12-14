@@ -926,5 +926,9 @@
   "English tooltips": "영어 도구 설명",
   "Keyboard shortcuts": "키보드 단축키",
   "Speech speed": "말하기 속도",
-  "Applying edits resets the pass, yarn assignments, row notes and sections. Save a project copy first if you need them.": "편집하면 진행 위치, 실 배정, 단별 메모와 구간이 초기화됩니다. 필요하면 먼저 프로젝트 사본을 저장하세요."
+  "Applying edits resets the pass, yarn assignments, row notes and sections. Save a project copy first if you need them.": "편집하면 진행 위치, 실 배정, 단별 메모와 구간이 초기화됩니다. 필요하면 먼저 프로젝트 사본을 저장하세요.",
+  "Use L56 to R56 in AYAB. Keep the pattern within these limits.": "AYAB에서는 L56부터 R56까지 사용하세요. 무늬가 이 범위를 벗어나지 않게 하세요.",
+  "Check the right turn mark and the digital right sensor before restarting.": "다시 시작하기 전에 오른쪽 반환 표시와 오른쪽 디지털 센서를 확인하세요.",
+  "KC II lets the pattern select the end needles.": "KC II에서는 무늬에 따라 양 끝 바늘이 선택됩니다.",
+  "Check end needle selection on your carriage.": "캐리지에서 양 끝 바늘 선택 설정을 확인하세요."
 }

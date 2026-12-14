@@ -63,9 +63,12 @@ with tempfile.TemporaryDirectory() as tmp:
     commands += [f'sysbus.cpu SP {fw["__stack"]:#x}', f'sysbus.cpu PC {board["boot"] | 1:#x}', 'start']
     script = path / 'test.resc'
     script.write_text('\n'.join(commands) + '\n')
-    with sp.Popen([os.environ.get('RENODE', 'renode'), '--disable-xwt', '--console',
-                   '--plain', '-e', f'include @{script}'], stdin=sp.PIPE) as proc:
-        try:
-            sp.run(['node', here / 'drive.cjs', *ports], check=True, timeout=35)
-        finally:
-            proc.terminate()
+    # Each family starts with a fresh MCU and fresh socket connections.
+    for machine in range(3):
+        for motion in ('forward', 'reverse'):
+            with sp.Popen([os.environ.get('RENODE', 'renode'), '--disable-xwt', '--console',
+                           '--plain', '-e', f'include @{script}'], stdin=sp.PIPE) as proc:
+                try:
+                    sp.run(['node', here / 'drive.cjs', *ports, str(machine), motion], check=True, timeout=35)
+                finally:
+                    proc.terminate()

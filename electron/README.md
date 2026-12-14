@@ -21,10 +21,22 @@ Save a copy of any project in progress. Keep **Simulation** selected. Choose you
 1. **Start with a pattern** → **Trace a photo or chart**. Pick a chart, check the corners and count the stitches. For a split chart, use **Join photos** with two straight, closely cropped photos in reading order. Choose the direction and adjust the overlap until the seam lines up. This join needs manual alignment.
 2. In Trace, check the yarn key. Paint a wrong stitch and choose **Find similar** to review cells with the same original class and a matching symbol or similar color. Conflicting examples are ignored. The examples stay in this crop and are discarded when the grid is rebuilt. **Use pattern** returns you to the assistant.
 3. **Check your pattern** shows long floats, lone stitches surrounded by a single color, differences in nearly mirrored motifs and inconsistencies in repeats. A brightness warning identifies yarns that may be hard to tell apart. The cross marks a suggested change. **Preview correction** opens it in the editor with Undo available. A float suggestion adds a visible stitch, and a change to the base image affects every copy. Skip intentional details. Check the result again after applying any edit.
-4. **Machine setup** shows the working range, yarns and expected needle selection. Expand **Selected needles** for a list. The carriage sketch is a reminder for the chosen technique. Check the controls on your model before moving the carriage. See [AYAB carriage and threading notes](https://www.ayab-knitting.com/tips-n-tricks/) and the [Brother KH-930 manual](https://manualzz.com/doc/54953410/brother-kh-930-owner-manual) for pattern selection, MC and PART settings. Use the matching ribber manual for two beds.
+4. **Machine setup** shows the working range, yarns and expected needle selection. Expand **Selected needles** for a list. The carriage sketch highlights the controls for your technique. It’s a schematic. Confirm the control locations on your carriage before starting. See [AYAB carriage and threading notes](https://www.ayab-knitting.com/tips-n-tricks/) and use the matching ribber manual for two beds.
 5. **Practice without a machine**. Choose a starting side and follow the selection arrow. Load the yarn shown and make the return trip. A wrong direction or missing yarn leaves the practice pass unchanged. The diagram uses the same needle selections as the controller. It cannot sense the actual machine, tension or fabric. Closing practice leaves your saved pass alone.
 
 For a real interruption, stop the carriage. Open **Recover** or use **Troubleshooting**. Enter the first design row you need to knit again, then choose the exact pass if part of that row is complete. Compare neighboring rows, the selected needles, yarn and carriage side with your work. A direction appears only when known. Confirm the pass before reconnecting.
+
+## Choosing a machine
+
+The machine selector keeps the model name in your project. The controller receives the matching AYAB family. **Machine setup** and **Recover** show the full AYAB range, the position of your work on the bed, and a close-up of the individual selected needles. Check the range and starting side against the actual carriage before restarting. A restart requires a new selection pass.
+
+| Brother models | API 6 family | AYAB range | Setup check |
+| --- | --- | --- | --- |
+| KH-910, KH-950i | 0 | L100–R100 | Check the right turn mark and digital right sensor. |
+| KH-900, KH-930, KH-940, KH-965i | 1 | L100–R100 | Check end needle selection. On [KH-930 and KH-940](https://fab.cba.mit.edu/classes/865.18/people/geletina/knitting/brother_kh930-kh940_user_guide.pdf#page=18), KC II allows pattern-controlled end needles. |
+| KH-270 | 2 | L56–R56 | The [9 mm bulky machine](https://manualzz.com/doc/6274491/brother-kh-270-knitting-machine-service-manual) has 114 physical needles. AYAB addresses the central 112. |
+
+For KH-270, open **Library → Diamond** for a 28 × 16 three-yarn slip swatch. Four repeats fill the AYAB range. **Full bed** opens a 112 × 8 two-yarn Fair Isle check for testing the edges in Simulation. In **Calculators**, an empty gauge starts with an example of 14 stitches and 18 design rows per 10 cm. At that gauge 112 stitches measure 80 cm. Replace the example or a previously saved gauge with your own blocked swatch in the chosen technique.
 
 ## Take the guided tour
 
@@ -149,7 +161,7 @@ npm test
 npm start
 ```
 
-Run `npm run smoke` after building to exercise the Electron window with Playwright. On Linux the tests run headlessly by default. Use `AYAB_HEADLESS=0 npm run smoke` to watch them. Set `SHOT_DIR` to an existing directory to save screenshots. Run `npm run package` to build for the current platform. The result is in the versioned folder under `release/`. The Python build freezes the existing converters and flash tools. End users do not need Python.
+Run `npm run smoke` after building to exercise the Electron window with Playwright. On Linux the tests run headlessly by default. Use `AYAB_HEADLESS=0 npm run smoke` to watch them. Set `MACHINE_CHECKS=1` to run only the machine matrix. Set `SHOT_DIR` to an existing directory to save screenshots. Run `npm run package` to build for the current platform. The result is in the versioned folder under `release/`. The Python build freezes the existing converters and flash tools. End users do not need Python.
 
 To check a local collection of JPEGs after building, run `TRACE_IMAGES=/path/to/folder npm run smoke` on Linux or set `$env:TRACE_IMAGES` in PowerShell before running `npm run smoke`. This runs the album check in place of the regular smoke suite. It imports each JPEG in the folder, applies the default trace and checks that the PNG export matches the preview. No images are saved by the test. Check the grid and yarn assignments separately against a known pattern.
 
@@ -187,7 +199,9 @@ This fork requests compact API 6 lines and repeating masks with start flags `0xA
 
 See [USB, two-board fixture and physical swatch tests](test/fixture/README.md) for the opt-in physical suites.
 
-Both Renode tests exercise the production TypeScript controller with the same 11-needle KH-930 job. They discard the first reply to force the firmware to retry, check the exact bytes and solenoid output, then finish with a blank selection. No physical port is opened.
+Both Renode suites use the production TypeScript controller with the KH-910, KH-930 and KH-270 families. On each bed they drop the first 11-needle job response, check the firmware retry, both output banks and the final blank. R4 runs straight travel and a one-step reversal separately. A reversal can clear an output, so that case checks the set of activated pins and that the line advances only once. It cannot establish stitch quality when reversing mid-row. No physical port is opened.
+
+On R3 each family also runs Fair Isle with a right-side restart, multicolor slip, Classic, Middle-Colors-Twice, Heart of Pluto, Circular and all 68 passes of pattern 391. The tests compare decoded expander writes against fixed masks for each direction. The candidate build also exercises compact transfers, repeated rows, damaged frames and cancellation. The Electron smoke test checks all seven model names in every mode, including large-text setup and row recovery.
 
 ### Uno R3
 
@@ -200,7 +214,7 @@ npm run test:uno -- /path/to/ayab_monolithic_uno.hex
 
 The R3 runner also checks the 68-pass multicolor and six-pass ribber traces against active-low expander outputs at two speeds. For the patched firmware, add `--candidate` after the HEX path to enable the one-step reversal and quit/reinitialization regressions. Add `--compact` alongside `--candidate` for the optimized R3 firmware to verify negotiation and retry a corrupted compact line. For firmware with repeating masks, also add `--periodic` to check a 200-needle traverse with a corrupted packet, retry and final blank. The released v1.0.1 is the straight-traverse baseline and is known to fail the reversal case.
 
-CI verifies and boots the [v1.0.1 release HEX](https://github.com/Sturla22/ayab-firmware/releases/tag/v1.0.1) at address zero. The firmware executes unchanged, including Arduino initialization, interrupts, timers and serial routines. Renode drives Hall voltages on A0/A1 and encoder transitions on D2/D3, sends Electron packets through USART0 and records GPIO register writes to both I²C expander addresses. This excludes the bootloader, USB bridge, physical expander electronics and machine timing.
+CI verifies and boots the [v1.0.1 release HEX](https://github.com/Sturla22/ayab-firmware/releases/tag/v1.0.1) at address zero. The firmware executes unchanged, including Arduino initialization, interrupts, timers and serial routines. Renode drives Hall voltages on A0/A1, the digital right sensor on family 0 and encoder transitions on D2/D3, sends Electron packets through USART0 and records GPIO register writes to both I²C expander addresses. This excludes the bootloader, USB bridge, physical expander electronics and machine timing.
 
 ### Uno R4 WiFi
 

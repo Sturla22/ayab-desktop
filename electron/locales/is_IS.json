@@ -926,5 +926,9 @@
   "English tooltips": "Enskar vísbendingar",
   "Keyboard shortcuts": "Flýtilyklar",
   "Speech speed": "Talhraði",
-  "Applying edits resets the pass, yarn assignments, row notes and sections. Save a project copy first if you need them.": "Breytingar endurstilla ferð, garnúthlutun, umferðarathugasemdir og hluta. Vistaðu fyrst afrit af verkefninu ef þú vilt halda þeim."
+  "Applying edits resets the pass, yarn assignments, row notes and sections. Save a project copy first if you need them.": "Breytingar endurstilla ferð, garnúthlutun, umferðarathugasemdir og hluta. Vistaðu fyrst afrit af verkefninu ef þú vilt halda þeim.",
+  "Use L56 to R56 in AYAB. Keep the pattern within these limits.": "Notaðu L56 til R56 í AYAB. Haltu mynstrinu innan þessara marka.",
+  "Check the right turn mark and the digital right sensor before restarting.": "Athugaðu hægra snúningsmerkið og stafræna skynjarann hægra megin áður en þú byrjar aftur.",
+  "KC II lets the pattern select the end needles.": "Í stöðunni KC II ræður mynstrið vali á jaðarnálum.",
+  "Check end needle selection on your carriage.": "Athugaðu stillingu sleðans fyrir val á jaðarnálum."
 }

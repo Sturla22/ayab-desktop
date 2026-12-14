@@ -23,6 +23,7 @@ Otevřete <b>Knihovna → Vyzkoušejte první vzorek</b>. V zobrazení <b>Schém
 Klávesou <b>F1</b> v AYAB otevřete nápovědu k právě používanému nástroji. Nechte si toto okno vedle návrhu. Po otevření nápovědy běží přehrávání i řídicí jednotka dál.
 Pak zkuste <a href="#trace">převést tištěné schéma</a> nebo <a href="#fit-pattern">přizpůsobit motiv šířce dílu</a>.
 Zvolte <b>Pleteme spolu</b> (K) a otevřete fotografii předlohy. Zkontrolujte mřížku, příze a zvýrazněná oka. Návrhy můžete přeskočit. V části <b>Vyzkoušejte si pletení bez stroje</b> vyberte výchozí stranu, postupujte podle šipky a navlékněte uvedenou přízi. Uložená pozice se nezmění.
+<b>KH-270 → Knihovna</b> · Kosočtverec (28 × 16) · Celé lůžko (112 × 8). V AYAB používejte jehly L56 až R56. Vzor musí zůstat v tomto rozsahu. <b>Kalkulačky</b> · 14 × 18 / 10 cm. Ukázková hustota. Zadejte vlastní nebo změřte vzorek.
 
 [controls]
 Písmo, měřítko a klávesové zkratky

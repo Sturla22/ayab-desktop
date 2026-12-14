@@ -1,3 +1,4 @@
+import { models } from './machines'
 import { msg } from './i18n'
 import { type Job, needle, passAt } from './pattern'
 import { location, type Span } from './guidance'
@@ -60,7 +61,70 @@ export function bedPicture(job: Job, index: number, first: number, selecting: bo
   return wrap
 }
 
-export function recoveryPicture(job: Job, index: number, first: number) {
+function machineBed(job: Job, modelIndex: number) {
+  const box = node('div', '', 'machineBed')
+  const model = models[modelIndex]
+  const labels = node('div', '', 'line')
+  labels.append(
+    node('b', needle(0, job.bed)),
+    node('strong', msg('{0} · {1} needles', model.name + ' · AYAB', job.bed)),
+    node('b', needle(job.bed - 1, job.bed)),
+  )
+  const rail = node('div', '', 'bedRail')
+  rail.style.setProperty('--bed-width', String(job.bed))
+  const range = node('div')
+  range.style.left = (100 * job.left) / job.bed + '%'
+  range.style.width = (100 * (job.right - job.left + 1)) / job.bed + '%'
+  rail.append(range)
+  box.append(labels, rail)
+  return box
+}
+
+function machineReminder(job: Job, modelIndex: number) {
+  const model = models[modelIndex]
+  if (model.family === 2)
+    return node('p', msg('Use L56 to R56 in AYAB. Keep the pattern within these limits.'))
+  if (model.family === 0)
+    return node(
+      'p',
+      msg('Check the right turn mark and the digital right sensor before restarting.'),
+    )
+  if (!job.ribber && model.kc === 'KC II')
+    return node('p', msg('KC II lets the pattern select the end needles.'))
+  return node('p', msg('Check end needle selection on your carriage.'))
+}
+
+function carriageGuide(job: Job, modelIndex: number) {
+  const model = models[modelIndex]
+  const line = node('div', '', 'coachSample machineSetup')
+  const drawing = node('div', '', 'carriage')
+  const selector = job.ribber ? 'KC' : model.kc
+  drawing.dataset.family = String(model.family)
+  drawing.append(node('strong', model.name), node('b', selector))
+  if (job.ribber) drawing.append(node('span', 'KH'), node('span', 'KR'))
+  else
+    for (const key of ['PART', 'MC', 'PART']) {
+      const lit = job.mode === 'single' ? key === 'MC' : key === 'PART'
+      drawing.append(node('span', key, lit ? 'engaged' : ''))
+    }
+  const copy = node('div')
+  copy.append(
+    node('strong', selector + ' · ' + (model.family === 2 ? '9 mm' : '4.5 mm')),
+    node(
+      'p',
+      job.ribber
+        ? msg('Check both carriage settings in the ribber manual.')
+        : job.mode === 'slip'
+          ? msg('Slip both ways. Use one yarn for the outward and return passes.')
+          : msg('After selection, use MC with both yarns. Yarn 1 goes in B, yarn 2 in A.'),
+    ),
+    machineReminder(job, modelIndex),
+  )
+  line.append(drawing, copy)
+  return line
+}
+
+export function recoveryPicture(job: Job, index: number, first: number, modelIndex: number) {
   const box = node('div')
   const preview = node('div', '', 'recoveryRows')
   const row = passAt(job, index)!.row
@@ -78,7 +142,12 @@ export function recoveryPicture(job: Job, index: number, first: number) {
     line.append(node('b', String(i)), image)
     preview.append(line)
   }
-  box.append(preview, bedPicture(job, index, first, true))
+  box.append(
+    machineBed(job, modelIndex),
+    preview,
+    bedPicture(job, index, first, true),
+    machineReminder(job, modelIndex),
+  )
   return box
 }
 
@@ -86,13 +155,12 @@ type Options = {
   job: Job
   project: Project
   spans: Span[]
-  machine: string
   mode: string
   step: number
   open: (id: string, step?: number) => void
   correct: (point: Finding) => void
 }
-export function assistant({ job, project: p, spans, machine, mode, step, open, correct }: Options) {
+export function assistant({ job, project: p, spans, mode, step, open, correct }: Options) {
   const dlg = document.getElementById('assistant') as HTMLDialogElement
   const nav = node('nav'),
     body = node('section'),
@@ -105,7 +173,7 @@ export function assistant({ job, project: p, spans, machine, mode, step, open, c
   }
   top.append(
     node('h2', msg('Knit with me')),
-    node('small', machine + ' · ' + mode),
+    node('small', 'Brother ' + models[p.machineIndex].name + ' · ' + mode),
     action(msg('Close'), close),
   )
   const steps = [
@@ -254,26 +322,11 @@ export function assistant({ job, project: p, spans, machine, mode, step, open, c
     const range = needle(job.left, job.bed) + ' – ' + needle(job.right, job.bed)
     body.append(
       node('h3', msg('Set working needles') + ' · ' + range),
-      node('p', msg('Check carriage, settings and needles before moving.')),
+      machineBed(job, p.machineIndex),
       bedPicture(job, start, p.position.direction, true),
     )
-    const carriage = node('div', '', 'carriage')
-    const settings = job.ribber ? ['KH', 'KR'] : job.mode === 'slip' ? ['PART', 'PART'] : ['MC']
-    carriage.append(node('b', 'KC'), ...settings.map((s) => node('span', s)))
-    const line = node('div', '', 'coachSample')
-    line.append(
-      carriage,
-      node(
-        'p',
-        job.ribber
-          ? msg('Check both carriage settings in the ribber manual.')
-          : job.mode === 'slip'
-            ? msg('Slip both ways. Use one yarn for the outward and return passes.')
-            : msg('After selection, use MC with both yarns. Yarn 1 goes in B, yarn 2 in A.'),
-      ),
-    )
     body.append(
-      line,
+      carriageGuide(job, p.machineIndex),
       node('p', msg('Check the controls on your model. Start with a swatch.')),
       node('strong', msg('Begin with a selection pass.') + ' ' + location(job, start)),
     )

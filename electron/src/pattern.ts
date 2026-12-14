@@ -1,3 +1,4 @@
+import { bedWidth } from './machines'
 import { msg } from './i18n'
 // Rows are stored in knitting order (bottom first). Yarn IDs are zero-based.
 export type Pattern = { rows: readonly (readonly number[])[]; colors: string[] }
@@ -44,7 +45,7 @@ export function plan(pattern: Pattern, settings: Settings) {
   const { colors } = pattern
   const height = pattern.rows.length,
     full = pattern.rows[0]?.length * copies
-  const bed = machine === 2 ? 112 : 200
+  const bed = bedWidth(machine)
   const [left, right] = range ?? [0, bed - 1]
   const width = Math.min(full, right - left + 1)
   const space = right - left + 1 - full

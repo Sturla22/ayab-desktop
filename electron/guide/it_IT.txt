@@ -23,6 +23,7 @@ Usa la freccia destra per avanzare di un passaggio. Osserva il cambio di direzio
 In AYAB premi <b>F1</b> per consultare la guida dello strumento in uso. Tieni questa finestra accanto al disegno. La riproduzione e il controller rimangono attivi quando apri la guida.
 Ora prova a <a href="#trace">ricalcare uno schema stampato</a> o ad <a href="#fit-pattern">adattare un motivo a un pannello</a>.
 Scegli <b>Lavoriamo insieme</b> (K) e apri una foto dello schema. Controlla la griglia, i filati e le maglie evidenziate. Puoi ignorare i suggerimenti. In <b>Esercitarsi senza macchina</b>, scegli il lato di partenza, segui la freccia e infila il filato indicato. La posizione salvata resta invariata.
+<b>KH-270 → Libreria</b> · Rombo (28 × 16) · Intera frontura (112 × 8). Usa gli aghi da L56 a R56 in AYAB. Mantieni il motivo entro questi limiti. <b>Calcolatori</b> · 14 × 18 / 10 cm. Densità di esempio. Inserisci la tua o misura un campione.
 
 [controls]
 Testo, zoom e scorciatoie

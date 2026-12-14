@@ -691,3 +691,48 @@ test('mitten tip has paired decreases, enough room for the thumb and a valid fin
   assert.throws(() => mitten(59, 50, 36, 13, 14, 200))
   assert.throws(() => mitten(115, 94, 36, 13, 14, 112))
 })
+
+test('all seven machine choices use the correct full bed and restart masks in all six modes', () => {
+  const { models, bedWidth } = require('../dist/machines')
+  const { centered } = require('./renode/families.cjs')
+  assert.deepEqual(
+    models.map((m) => m.family),
+    [1, 1, 0, 1, 0, 1, 2],
+  )
+  for (const { name, family } of models) {
+    const bed = name === 'KH-270' ? 112 : 200
+    assert.equal(bedWidth(family), bed)
+    for (const { job: swatch, masks, yarns } of centered(family)) {
+      const job = plan(swatch, {
+        ...options,
+        mode: swatch.mode,
+        machine: family,
+        copies: bed / 8,
+        resume: swatch.resume,
+      })
+      assert.deepEqual([job.left, job.right], [0, bed - 1])
+      assert.equal(job.passCount - job.resume, masks.length)
+      masks.forEach((byte, k) => {
+        const i = job.resume + k
+        const { pass, selected, side } = bedState(job, i, 1)
+        assert.equal(pass.yarn + 1, Number(yarns[k]))
+        assert.deepEqual(mask(job, i), Array(bed / 8).fill(byte), name + ' ' + job.mode)
+        assert.equal(side, i % 2 ? 'right' : 'left')
+        assert.equal(rowIndex(job, pass.row, i), i - pass.ordinal + 1)
+        assert.ok(selected.every((on, n) => on === Boolean(byte & (1 << (n % 8)))))
+      })
+    }
+  }
+})
+test('KH-270 library samples tile exactly to the AYAB limits', () => {
+  const { bulkySample } = require('../dist/machines')
+  for (const edge of [true, false]) {
+    const job = jobFor(bulkySample(edge), {
+      machine: 2,
+      copies: edge ? 1 : 4,
+      mode: edge ? 'single' : 'slip',
+    })
+    assert.deepEqual([job.width, job.height, job.n], [112, edge ? 8 : 16, edge ? 2 : 3])
+    assert.deepEqual([needle(job.left, 112), needle(job.right, 112)], ['L56', 'R56'])
+  }
+})

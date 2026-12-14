@@ -926,5 +926,9 @@
   "English tooltips": "英文工具提示",
   "Keyboard shortcuts": "键盘快捷键",
   "Speech speed": "语速",
-  "Applying edits resets the pass, yarn assignments, row notes and sections. Save a project copy first if you need them.": "应用编辑会重置行程进度、纱线分配、行备注和分段。如需保留，请先保存项目副本。"
+  "Applying edits resets the pass, yarn assignments, row notes and sections. Save a project copy first if you need them.": "应用编辑会重置行程进度、纱线分配、行备注和分段。如需保留，请先保存项目副本。",
+  "Use L56 to R56 in AYAB. Keep the pattern within these limits.": "在 AYAB 中使用 L56 至 R56 的织针。花样须在此范围内。",
+  "Check the right turn mark and the digital right sensor before restarting.": "恢复编织前，请检查右侧折返标记和右侧数字传感器。",
+  "KC II lets the pattern select the end needles.": "选择 KC II 后，边针由花样控制。",
+  "Check end needle selection on your carriage.": "请检查机头上的边针选择设置。"
 }

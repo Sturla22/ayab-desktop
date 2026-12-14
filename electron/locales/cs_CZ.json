@@ -926,5 +926,9 @@
   "English tooltips": "Anglické popisky",
   "Keyboard shortcuts": "Klávesové zkratky",
   "Speech speed": "Rychlost řeči",
-  "Applying edits resets the pass, yarn assignments, row notes and sections. Save a project copy first if you need them.": "Úpravy vynulují přejezd, přiřazení přízí, poznámky k řadám a úseky. Pokud je chcete zachovat, nejprve uložte kopii projektu."
+  "Applying edits resets the pass, yarn assignments, row notes and sections. Save a project copy first if you need them.": "Úpravy vynulují přejezd, přiřazení přízí, poznámky k řadám a úseky. Pokud je chcete zachovat, nejprve uložte kopii projektu.",
+  "Use L56 to R56 in AYAB. Keep the pattern within these limits.": "V AYAB používejte jehly L56 až R56. Vzor musí zůstat v tomto rozsahu.",
+  "Check the right turn mark and the digital right sensor before restarting.": "Před pokračováním zkontrolujte pravou značku obratu a pravý digitální snímač.",
+  "KC II lets the pattern select the end needles.": "V poloze KC II určuje výběr krajních jehel vzor.",
+  "Check end needle selection on your carriage.": "Na saních zkontrolujte výběr krajních jehel."
 }

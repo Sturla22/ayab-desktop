@@ -1,3 +1,4 @@
+import { bedWidth } from './machines'
 import { msg } from './i18n'
 import { indexPixels, plan, type Mode, type Settings } from './pattern'
 
@@ -73,7 +74,7 @@ export function sectionSettings(
   designWidth: number,
 ) {
   const { through, width } = sections[index]
-  const bed = s.machine === 2 ? 112 : 200
+  const bed = bedWidth(s.machine)
   const left = Math.ceil((bed - width) / 2)
   if (width > designWidth * s.copies && ['single', 'slip'].includes(s.mode))
     throw Error(msg('Increase Repeats to cover {0} needles before loading this section.', width))
@@ -118,7 +119,7 @@ export function validateProject(p: Project, machines: number[]) {
     return invalid()
   const height = pixels.length,
     width = pixels[0]?.length
-  const bed = s.machine === 2 ? 112 : 200
+  const bed = bedWidth(s.machine)
   if (
     !integer(p.machineIndex, 0, machines.length - 1) ||
     machines[p.machineIndex] !== s.machine ||

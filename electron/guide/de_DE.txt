@@ -23,6 +23,7 @@ Gehe mit der rechten Pfeiltaste eine Schlittenfahrt weiter. Achte unten auf den 
 Mit <b>F1</b> erhältst du in AYAB Hilfe zum aktuellen Werkzeug. Du kannst dieses Fenster neben dem Entwurf geöffnet lassen. Wiedergabe und Steuerung laufen beim Öffnen der Hilfe weiter.
 Als Nächstes kannst du <a href="#trace">eine gedruckte Strickschrift einlesen</a> oder <a href="#fit-pattern">ein Motiv an ein Strickteil anpassen</a>.
 Wähle <b>Gemeinsam stricken</b> (K) und öffne ein Foto der Strickschrift. Prüfe Raster, Garne und markierte Maschen. Vorschläge kannst du überspringen. Wähle unter <b>Ohne Maschine üben</b> die Startseite, folge dem Pfeil und fädle das angezeigte Garn ein. Der gespeicherte Stand bleibt erhalten.
+<b>KH-270 → Bibliothek</b> · Raute (28 × 16) · Ganzes Bett (112 × 8). Nutze in AYAB L56 bis R56. Das Muster muss innerhalb dieser Grenzen bleiben. <b>Rechner</b> · 14 × 18 / 10 cm. Beispielwerte. Gib deine Maschenprobe ein oder miss eine Probe.
 
 [controls]
 Schrift, Zoom und Tastenkürzel
