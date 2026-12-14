@@ -1,4 +1,14 @@
 import {
+  type Project,
+  type Section,
+  type Position,
+  validateProject,
+  yarnsFor,
+  sectionsFor,
+  sectionSettings,
+} from './project'
+import { readProject, readWork, storeWork } from './storage'
+import {
   Library,
   Scan,
   Crop,
@@ -34,7 +44,7 @@ import {
   Check,
   Usb,
 } from 'lucide'
-import { garden, passAt, Mode, indexPixels, needle, plan, Job, Pattern, Settings } from './pattern'
+import { garden, passAt, Mode, needle, plan, Job, Pattern, Settings } from './pattern'
 import {
   changeOrder,
   floats,
@@ -122,6 +132,7 @@ function value(id: string, min: number, max: number) {
 let names: string[] = [],
   slots: string[] = []
 let notes = new Map<number, string>()
+let measured: Project['gauge'] = [null, null]
 let spans: ReturnType<typeof floats> = []
 let firstDirection = 0,
   sessionStart = 0
@@ -153,6 +164,8 @@ function gauge() {
 }
 for (const id of ['gaugeX', 'gaugeY']) $(id).oninput = gauge
 $('review').onclick = () => {
+  input('gaugeX').value = String(measured[0] ?? '')
+  input('gaugeY').value = String(measured[1] ?? '')
   const sequence = changeOrder(job)
   text(
     'totals',
@@ -222,10 +235,19 @@ $('review').onclick = () => {
 }
 dialog('guide').onclose = () => {
   if (dialog('guide').returnValue !== 'apply') {
+    input('gaugeX').value = String(measured[0] ?? '')
+    input('gaugeY').value = String(measured[1] ?? '')
     for (const key of ['showFloats', 'speak']) input(key).checked = input(key).defaultChecked
   }
 }
 $('guideDone').onclick = () => {
+  const gx = input('gaugeX'),
+    gy = input('gaugeY')
+  if (!gx.validity.valid || !gy.validity.valid || Boolean(gx.value) !== Boolean(gy.value))
+    return void ask(
+      'Check swatch gauge',
+      'Enter positive values for both stitches and design rows, or leave both blank.',
+    )
   const next = new Map<number, string>()
   for (const line of input('notes').value.split('\n')) {
     if (!line.trim()) continue
@@ -239,6 +261,8 @@ $('guideDone').onclick = () => {
       )
     next.set(+match[1], match[2])
   }
+  dirty = true
+  measured = [gx.valueAsNumber || null, gy.valueAsNumber || null]
   notes = next
   names = job.colors.map((_, i) => input('name' + i).value.trim())
   slots = job.colors.map((_, i) => input('slot' + i).value.trim())
@@ -308,19 +332,15 @@ $('recover').onclick = () => {
 }
 $('restartIndex').oninput = restartPreview
 $('setPass').onclick = () => {
-  jump(restartPreview())
+  const next = restartPreview()
+  if (next < 0) return
+  interrupted = ''
+  jump(next)
   dialog('restart').close()
 }
 function checkpoint() {
   if (hardware && hardware.line >= 0) {
-    interrupted =
-      'At stop · ' +
-      location(job, index) +
-      '\n' +
-      (hardware.line === 0
-        ? 'First selection only.'
-        : 'Next selection · ' + location(job, index + 1)) +
-      '\nCheck the last completed pass on the machine before reconnecting.'
+    interrupted = stopDescription(hardware)
   }
   hardware = undefined
   jump(index)
@@ -360,30 +380,12 @@ function resetPattern() {
   if (['single', 'circular'].includes(input('mode').value)) input('limit').value = '2'
   names = []
   slots = []
-  source = indexPixels(pixels, value('limit', 2, 6))
-  if (input('mode').value !== 'slip') {
-    const counts = source.colors.map(() => 0)
-    for (const row of source.rows) for (const id of row) counts[id]++
-    const light = (i: number) => {
-      const c = parseInt(source.colors[i].slice(1), 16)
-      return (c >> 16) * 299 + ((c >> 8) & 255) * 587 + (c & 255) * 114
-    }
-    const order = counts
-      .map((_, i) => i)
-      .sort(
-        (a, b) =>
-          (input('mode').value === 'single' ? 0 : counts[b] - counts[a]) || light(a) - light(b),
-      )
-    source = {
-      colors: order.map((i) => source.colors[i]),
-      rows: source.rows.map((row) => row.map((i) => order.indexOf(i))),
-    }
-    while (source.colors.length < Number(input('limit').value)) source.colors.push('#ffffff')
-  }
+  source = yarnsFor(pixels, input('mode').value as Mode, value('limit', 2, 6))
   pattern = { ...source, colors: [...source.colors] }
   rebuild()
 }
 function rebuild(preserve = false) {
+  dirty = true
   stopPlaying()
   const machine = Number(input('machine').value),
     bed = machine === 2 ? 112 : 200
@@ -411,6 +413,7 @@ function rebuild(preserve = false) {
   }
   job = plan(pattern, settings)
   spans = floats(job, 6)
+  setupMode()
   if (!preserve) {
     interrupted = ''
     firstDirection = sessionStart = 0
@@ -467,6 +470,7 @@ function palette() {
     label.append(sample, 'Yarn ' + (i + 1), code, color)
     color.onchange = () => {
       if (hardware) return
+      dirty = true
       job.colors[i] = color.value
       sample.style.setProperty('--yarn', color.value)
       code.textContent = color.value.toUpperCase()
@@ -498,7 +502,8 @@ function arrangePreview(ratio: number) {
 }
 function preview() {
   const aspect = Number(input('aspect').value)
-  const stitchRatio = fabric ? 0.76 : aspect
+  const ratio = measured[0] && measured[1] ? measured[0] / measured[1] : 0.76
+  const stitchRatio = fabric ? ratio : aspect
   arrangePreview(job.width / (job.height * stitchRatio))
   const v = $('viewport')
   const pad = getComputedStyle(v)
@@ -508,7 +513,7 @@ function preview() {
   const scale = Math.min(w / job.width, h / job.height / stitchRatio) * zoom
   const canvas = $<HTMLCanvasElement>('knit')
   canvas.classList.toggle('chart', !fabric)
-  draw(canvas, job, fabric, scale, aspect)
+  draw(canvas, job, fabric, scale, stitchRatio)
   if (!fabric && input('showFloats').checked) {
     const ctx = canvas.getContext('2d')!
     const dx = canvas.width / job.width,
@@ -535,11 +540,13 @@ function stopPlaying() {
 function jump(i: number) {
   if (hardware) return
   stopPlaying()
+  if (index !== i) interrupted = ''
   index = job.repeat ? Math.max(0, i) : Math.min(Math.max(0, i), job.passCount - 1)
   finished = !job.repeat && i >= job.passCount
   render()
 }
 function render() {
+  autosave()
   const pass = passAt(job, index)!,
     prev = passAt(job, index - 1),
     later = passAt(job, index + 1)
@@ -558,6 +565,7 @@ function render() {
   const locked = !!hardware || !!playing
   $<HTMLFieldSetElement>('setup').disabled = locked
   for (const key of [
+    'projects',
     'open',
     'traceFile',
     'demo',
@@ -612,17 +620,19 @@ function render() {
       : ''
   text(
     'next',
-    finished
-      ? endRow
-        ? 'Set the next width and start on row ' + (endRow + 1)
-        : 'All passes complete'
-      : preparing
-        ? preparing.line === 0
-          ? preparing.direction === 1
-            ? 'Selection pass · Move right'
-            : 'Selection pass · Move left'
-          : (port.startsWith('ws') ? 'Wi-Fi · ' : 'USB · ') + (preparing.version || port)
-        : prompt + (later ? next : '   ·   Final pass'),
+    interrupted && !hardware
+      ? 'Confirm the last completed pass before moving.'
+      : finished
+        ? endRow
+          ? 'Set the next width and start on row ' + (endRow + 1)
+          : 'All passes complete'
+        : preparing
+          ? preparing.line === 0
+            ? preparing.direction === 1
+              ? 'Selection pass · Move right'
+              : 'Selection pass · Move left'
+            : (port.startsWith('ws') ? 'Wi-Fi · ' : 'USB · ') + (preparing.version || port)
+          : prompt + (later ? next : '   ·   Final pass'),
   )
   $('thread').replaceChildren(ball(job.colors[pass.yarn] ?? '#ffffff'))
   const button = btn('play')
@@ -633,15 +643,17 @@ function render() {
       ? finish
         ? 'Finish last pass'
         : 'Disconnect'
-      : playing
-        ? 'Pause'
-        : port
-          ? 'Start knitting'
-          : finished
-            ? 'Replay'
-            : index
-              ? 'Resume'
-              : 'Start simulation',
+      : interrupted
+        ? 'Review restart'
+        : playing
+          ? 'Pause'
+          : port
+            ? 'Start knitting'
+            : finished
+              ? 'Replay'
+              : index
+                ? 'Resume'
+                : 'Start simulation',
   )
   $('progress').firstElementChild!.setAttribute(
     'style',
@@ -656,6 +668,20 @@ function render() {
   $('cursor').hidden = (!index && !playing && !hardware) || finished
   $('cursor').style.top = ((job.height - pass.row) / job.height) * 100 + '%'
   $('cursor').style.height = 100 / job.height + '%'
+  const arrow = direction(index) ? 'Move right →' : '← Move left'
+  station(
+    preparing
+      ? preparing.line === 0
+        ? preparing.direction === 1
+          ? 'Select right →'
+          : '← Select left'
+        : 'Wait'
+      : pass.blank
+        ? 'Return · ' + arrow
+        : arrow,
+    $('action').textContent!,
+  )
+  if (!$('station').hidden) return
   const steps = $('steps')
   steps.replaceChildren()
   const length = job.repeat ? Infinity : job.passCount
@@ -690,6 +716,7 @@ function render() {
 function simulate() {
   if (playing) stopPlaying()
   else {
+    interrupted = ''
     if (finished) {
       index = 0
       finished = false
@@ -715,6 +742,15 @@ async function load(file?: File | string, traceFile = false) {
     if (typeof file === 'string' || /\.(tiff?|pat|stp|cut)$/i.test(file.name)) {
       const data = await window.ayab.image(path)
       file = new File([data.bytes], data.name)
+    }
+    if (/\.ayab\.json$/i.test(file.name)) {
+      if (file.size > 8000000) throw Error('Project is too large.')
+      const projectData = JSON.parse(await file.text())
+      if (hardware || playing) return
+      restore(projectData)
+      if (path) void window.ayab.remember(path)
+      if (interrupted) btn('recover').click()
+      return
     }
     const img = await createImageBitmap(file)
     const bed = input('machine').value === '2' ? 112 : 200
@@ -757,7 +793,7 @@ async function load(file?: File | string, traceFile = false) {
     if (path) void window.ayab.remember(path)
   } catch (err) {
     void ask(
-      'Could not open image',
+      'Could not open file',
       err instanceof Error ? err.message : 'Choose a PNG, JPEG, BMP or WebP image.',
     )
   }
@@ -766,6 +802,7 @@ function defaults(traced = false) {
   for (const k of ['start', 'copies']) input(k).value = '1'
   input('offset').value = '0'
   endRow = undefined
+  sections = []
   notes.clear()
   original = pixels
   past.length = future.length = 0
@@ -836,6 +873,13 @@ $('machine').onchange = () => {
     select.selectedIndex = machineIndex
     return void ask('Too many stitches', 'The KH-270 supports up to 112 needles.')
   }
+  if (sections.some((s) => s.width > (select.value === '2' ? 112 : 200))) {
+    select.selectedIndex = machineIndex
+    return void ask(
+      'Garment too wide',
+      'Narrow the planned sections before switching to a smaller bed.',
+    )
+  }
   range = undefined
   machineIndex = select.selectedIndex
   rebuild()
@@ -850,6 +894,7 @@ $('mode').onchange = () => {
 }
 for (const k of ['start', 'mirror', 'copies', 'offset']) $(k).onchange = () => rebuild()
 $('revert').onclick = () => {
+  dirty = true
   pattern.colors = [...source.colors]
   job.colors = pattern.colors
   palette()
@@ -890,6 +935,8 @@ $('prev').onclick = () => jump(finished ? index : index - 1)
 $('forward').onclick = () => jump(index + 1)
 $('reset').onclick = () => jump(0)
 document.onkeydown = (e) => {
+  if (e.key === 'Escape' && !$('station').hidden && !document.querySelector('dialog[open]'))
+    return setStation(false)
   if (
     hardware ||
     document.querySelector('dialog[open]') ||
@@ -900,14 +947,20 @@ document.onkeydown = (e) => {
     const key = e.key.toLowerCase()
     if (['o', 's', 'z', 'y'].includes(key) && !playing) {
       e.preventDefault()
-      if (key === 'o' || key === 's') btn(key === 'o' ? 'open' : 'save').click()
+      if (key === 'o' || key === 's')
+        btn(key === 'o' ? 'open' : e.shiftKey ? 'saveProject' : 'save').click()
       else btn(key === 'y' || e.shiftKey ? 'redo' : 'undo').click()
     }
     return
   }
   if (e.key === 'ArrowLeft') btn('prev').click()
   if (e.key === 'ArrowRight') btn('forward').click()
-  if (e.key === ' ' && !port && !(e.target as HTMLElement).matches('button:focus-visible')) {
+  if (
+    e.key === ' ' &&
+    !interrupted &&
+    !port &&
+    !(e.target as HTMLElement).matches('button:focus-visible')
+  ) {
     e.preventDefault()
     simulate()
   }
@@ -916,21 +969,74 @@ $('help').onclick = () => dialog('about').showModal()
 $('manualLink').onclick = () => window.ayab.visit('manual')
 for (const key of ['releases', 'firmware']) $(key).onclick = () => window.ayab.visit(key)
 const ports = $<HTMLSelectElement>('port')
+let scanning = false
+let scanTimer = 0
+function usbHint() {
+  const list = [...ports.options]
+  const uno = list.filter((o) => o.dataset.uno === 'yes')
+  text(
+    'usbHint',
+    uno.length
+      ? 'Found ' +
+          uno.length +
+          ' possible Uno ' +
+          (uno.length === 1 ? 'controller.' : 'controllers.') +
+          ' Select one and check for AYAB firmware.'
+      : list.some((o) => o.value && !o.value.startsWith('ws'))
+        ? 'Choose your USB device to check for AYAB firmware.'
+        : 'Plug in a USB controller or continue in Simulation.',
+  )
+  btn('verifyUSB').disabled =
+    !ports.value || ports.value.startsWith('ws') || !!input('url').value.trim()
+}
 async function refresh() {
-  input('url').value = port.startsWith('ws') ? port : ''
-  ports.replaceChildren(new Option('Simulation', ''))
+  if (scanning) return
+  scanning = true
   try {
-    for (const path of await window.ayab.ports())
-      ports.add(new Option(path, path, false, path === port))
+    const candidates = await window.ayab.usb()
+    if (!dialog('connection').open) return
+    const selected = ports.value
+    const existing = [...ports.options].filter((o) => o.value && !o.value.startsWith('ws'))
+    if (
+      candidates.length !== existing.length ||
+      candidates.some((p, i) => existing[i].value !== p.path || existing[i].text !== p.label)
+    ) {
+      for (const o of existing) o.remove()
+      for (const p of candidates) {
+        const option = new Option(p.label, p.path)
+        if (p.uno) option.dataset.uno = 'yes'
+        ports.add(option)
+      }
+      ports.value = selected
+      if (ports.selectedIndex < 0) ports.value = ''
+    }
+    usbHint()
   } catch {
-    void ask('Cannot list USB ports', 'Check USB permissions, then refresh the list.')
+    text('usbHint', 'Cannot list USB ports. Check permissions and refresh.')
+    btn('verifyUSB').disabled = true
+  } finally {
+    scanning = false
   }
 }
 $('device').onclick = () => {
+  input('url').value = port.startsWith('ws') ? port : ''
+  ports.replaceChildren(new Option('Simulation', ''))
+  if (port && !input('url').value) ports.add(new Option(port, port, false, true))
+  usbHint()
   dialog('connection').showModal()
   void refresh()
+  scanTimer = window.setInterval(refresh, 1800)
 }
+dialog('connection').onclose = () => clearInterval(scanTimer)
 $('refresh').onclick = refresh
+$('url').oninput = usbHint
+$('verifyUSB').onclick = () => {
+  if (btn('verifyUSB').disabled) return
+  port = ports.value
+  text('deviceName', port)
+  dialog('connection').close()
+  void diagnose(true)
+}
 $('choose').onclick = () => {
   const url = input('url').value.trim()
   if (url && (!/^wss?:\/\//.test(url) || !URL.canParse(url))) {
@@ -967,6 +1073,13 @@ window.ayab.progress((progress) => {
         ? 'Connected · API 6 · Firmware ' + progress.version
         : progress.phase + ' · ' + progress.version,
     )
+    if (progress.phase === 'test' && readSensors) {
+      readSensors = false
+      void window.ayab
+        .command(42)
+        .then(() => window.ayab.command(43))
+        .catch((err) => failure(String(err)))
+    }
     if (progress.phase === 'test') text('guideTest', diagnosticHint(progress.result || ''))
     $<HTMLFieldSetElement>('commands').disabled = progress.phase !== 'test'
     if (progress.result) {
@@ -981,6 +1094,7 @@ window.ayab.progress((progress) => {
     text('sensors', progress.sensors || '')
     return
   }
+  if (progress.line >= 0) interrupted = ''
   const advance = progress.line !== hardware.line && progress.line > 0
   hardware = progress
   if (progress.direction) firstDirection = progress.direction * (sessionStart % 2 ? -1 : 1)
@@ -989,6 +1103,7 @@ window.ayab.progress((progress) => {
   render()
 })
 $('play').onclick = async () => {
+  if (interrupted && !hardware) return btn('recover').click()
   if (!port) return simulate()
   if (hardware) {
     const atEnd = hardware.phase === 'last'
@@ -1012,6 +1127,7 @@ $('play').onclick = async () => {
     if (done) {
       hardware = undefined
       interrupted = ''
+      void storeWork({ machine: undefined, machinePosition: undefined }).catch(storageError)
       firstDirection = 0
       jump(job.passCount)
     } else checkpoint()
@@ -1144,6 +1260,7 @@ $('edit').onclick = () => {
 function apply(next: number[][]) {
   pixels = next
   endRow = undefined
+  sections = []
   notes.clear()
   resetPattern()
   dimensions()
@@ -1260,7 +1377,10 @@ $('browse').onclick = async () => {
   library()
   dialog('library').showModal()
 }
-ports.onchange = () => (input('url').value = '')
+ports.onchange = () => {
+  input('url').value = ''
+  usbHint()
+}
 $('scan').onclick = async () => {
   btn('scan').disabled = true
   try {
@@ -1378,7 +1498,10 @@ function diagnosticHint(log: string) {
     return '2 · Read encoders while moving slowly. A and B should toggle. Use Auto read to compare samples.'
   return '3 · Compare readings in the log. Bare Uno inputs can float. On the machine, check needle selection against the first swatch.'
 }
-$('diagnose').onclick = async () => {
+let readSensors = false
+$('diagnose').onclick = () => void diagnose(false)
+async function diagnose(autoRead: boolean) {
+  readSensors = autoRead
   dialog('tools').close()
   $<HTMLFieldSetElement>('commands').disabled = true
   text('guideTest', 'Waiting for the API 6 handshake…')
@@ -1449,6 +1572,319 @@ function translate() {
     node.textContent = dictionary.get(aliases[key] ?? key) || label
   }
 }
+let sections: Section[] = []
+let ready = false
+let previousPosition = ''
+let dirty = true
+function position(): Position {
+  return {
+    index,
+    finished,
+    direction: firstDirection,
+    interrupted: hardware && hardware.line >= 0 ? stopDescription(hardware) : interrupted,
+  }
+}
+function project(): Project {
+  return {
+    version: 1,
+    title,
+    pixels,
+    colors: pattern.colors,
+    machineIndex,
+    settings,
+    limit: slipLimit,
+    names,
+    slots,
+    notes: [...notes],
+    sections,
+    gauge: measured,
+    position: position(),
+  }
+}
+function stopDescription(status: Progress) {
+  return (
+    'At stop · ' +
+    location(job, index) +
+    '\n' +
+    (status.line === 0 ? 'First selection only.' : 'Next selection · ' + location(job, index + 1)) +
+    '\nCheck the last completed pass on the machine before reconnecting.'
+  )
+}
+function storageError() {
+  text('storageState', 'Autosave failed. Save a project file before closing.')
+  $('projects').classList.add('saveWarning')
+  $('projects').title = 'Autosave failed. Save a project file.'
+  dirty = true
+}
+function autosave() {
+  if (!ready) return
+  const pos = position()
+  const key = JSON.stringify(pos)
+  if (!dirty && previousPosition === key) return
+  const changes: Record<string, unknown> = { draftPosition: pos }
+  if (dirty) changes.draft = project()
+  if (hardware && hardware.line >= 0) {
+    if (hardware.line === 0 || dirty) changes.machine = project()
+    changes.machinePosition = pos
+  }
+  previousPosition = key
+  dirty = false
+  void storeWork(changes).catch(storageError)
+}
+function restore(p: Project) {
+  const restored = validateProject(
+    p,
+    Array.from(select('machine').options, (o) => Number(o.value)),
+  )
+  const s = p.settings
+  machineIndex = select('machine').selectedIndex = p.machineIndex
+  for (const id of ['start', 'mode', 'copies', 'offset'] as const) input(id).value = String(s[id])
+  for (const id of ['repeat', 'mirror', 'silent', 'continuous'] as const)
+    input(id).checked = !!s[id]
+  input('align').value = align = s.align!
+  range = s.range
+  endRow = s.end
+  slipLimit = p.limit
+  input('limit').value = String(['single', 'circular'].includes(s.mode) ? 2 : slipLimit)
+  measured = p.gauge
+  input('gaugeX').value = String(p.gauge[0] ?? '')
+  input('gaugeY').value = String(p.gauge[1] ?? '')
+  pixels = original = p.pixels
+  past.length = future.length = 0
+  title = p.title
+  source = restored
+  pattern = { ...source, colors: p.colors }
+  names = p.names
+  slots = p.slots
+  sections = p.sections
+  notes = new Map(p.notes)
+  index = p.position.index
+  firstDirection = p.position.direction
+  finished = p.position.finished
+  interrupted = p.position.interrupted
+  port = ''
+  text('deviceName', 'Simulation')
+  zoom = 1
+  rebuild(true)
+}
+$('projects').onclick = async () => {
+  try {
+    const pending = await readWork<Position>('machinePosition')
+    btn('lastMachine').disabled = !pending
+    text('lastMachine', pending ? 'Recover last machine session' : 'No unfinished machine session')
+  } catch {
+    storageError()
+  }
+  dialog('projectMenu').showModal()
+}
+$('lastMachine').onclick = async () => {
+  try {
+    const pending = await readProject('machine')
+    if (!pending || hardware || playing) return
+    dialog('projectMenu').close()
+    restore(pending)
+    btn('recover').click()
+  } catch {
+    void ask('Recovery unavailable', 'The saved machine job could not be opened.')
+  }
+}
+$('openProject').onclick = () => input('projectFile').click()
+$('projectFile').onchange = () => {
+  const file = input('projectFile').files?.[0]
+  input('projectFile').value = ''
+  if (file) {
+    dialog('projectMenu').close()
+    void load(file)
+  }
+}
+$('saveProject').onclick = () => {
+  const a = document.createElement('a')
+  const data = new Blob([JSON.stringify(project())], { type: 'application/json' })
+  a.href = URL.createObjectURL(data)
+  a.download = title + '.ayab.json'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+  dialog('projectMenu').close()
+}
+
+function setupMode() {
+  const advanced = btn('advanced').ariaPressed === 'true'
+  const custom = settings.copies !== 1 || settings.offset !== 0 || settings.mirror
+  for (const el of document.querySelectorAll<HTMLElement>('.extraSetup'))
+    el.hidden = !advanced && !custom
+  $('simpleTip').hidden = advanced
+  text(
+    'simpleTip',
+    job.mode === 'slip'
+      ? 'One yarn at a time. Knit out and back before changing yarn.'
+      : job.mode === 'single'
+        ? 'Use both yarns on each pass.'
+        : 'This technique uses a ribber.',
+  )
+  text('advanced', advanced ? 'Simple setup' : 'Advanced')
+}
+$('advanced').onclick = () => {
+  btn('advanced').ariaPressed = String(btn('advanced').ariaPressed !== 'true')
+  localStorage.setItem('advanced', btn('advanced').ariaPressed!)
+  setupMode()
+}
+
+function setStation(show: boolean) {
+  $('station').hidden = !show
+  btn('stationToggle').ariaPressed = String(show)
+  if (show) {
+    if (!document.fullscreenElement) void document.body.requestFullscreen().catch(() => {})
+    btn('leaveStation').focus()
+  } else {
+    if (document.fullscreenElement) void document.exitFullscreen()
+    btn('stationToggle').focus()
+  }
+  render()
+}
+$('stationToggle').onclick = () => setStation(true)
+$('leaveStation').onclick = () => setStation(false)
+document.onfullscreenchange = () => {
+  if (!document.fullscreenElement && !$('station').hidden) setStation(false)
+}
+$('stationRecover').onclick = () => btn('recover').click()
+function station(move: string, action: string) {
+  if ($('station').hidden) return
+  const p = passAt(job, index)!
+  text(
+    'stationDevice',
+    hardware ? 'Connected · ' + port : port ? 'Offline · ' + port : 'Simulation',
+  )
+  text('stationName', title)
+  text(
+    'stationCount',
+    $('row').textContent +
+      '  ·  ' +
+      $('pass').textContent +
+      (job.repeat
+        ? '  ·  Repeat ' +
+          (index < job.passCount ? 1 : 2 + Math.floor((index - job.passCount) / job.cycleLength))
+        : ''),
+  )
+  const offline = !hardware && !!port
+  text(
+    'stationMove',
+    finished ? action : interrupted ? 'Check the last pass' : offline ? 'Ready to connect' : move,
+  )
+  $('stationYarn').replaceChildren()
+  if (!finished) {
+    for (const id of job.mode === 'single' ? [0, 1] : [p.yarn])
+      $('stationYarn').append(ball(job.colors[id]))
+    $('stationYarn').append(action)
+  }
+  let next = ''
+  if (!finished && job.mode !== 'single' && job.colors.length > 1) {
+    const limit = Math.min(job.cycleLength, job.repeat ? Infinity : job.passCount - index - 1)
+    for (let k = 1; k <= limit; k++) {
+      const later = passAt(job, index + k)!
+      if (later.yarn !== p.yarn) {
+        next = 'In ' + k + (k === 1 ? ' pass' : ' passes') + ' · ' + yarnName(later.yarn)
+        break
+      }
+    }
+  }
+  text(
+    'stationChange',
+    finished
+      ? $('next').textContent!
+      : next || (!job.repeat && index === job.passCount - 1 ? 'Final pass' : ''),
+  )
+  text('stationNote', finished ? '' : notes.get(p.row) || '')
+  btn('stationRecover').disabled = btn('recover').disabled
+  text('stationRecover', interrupted ? 'Recover' : 'Choose pass')
+}
+
+for (const id of ['earlier', 'rowStart', 'later'])
+  $(id).onclick = () => {
+    const i = restartPreview()
+    if (i < 0) return
+    const dest =
+      id === 'rowStart' ? i - passAt(job, i)!.ordinal + 1 : i + (id === 'earlier' ? -1 : 1)
+    if (dest >= 0 && passAt(job, dest)) {
+      input('restartIndex').value = String(dest + 1)
+      restartPreview()
+    }
+  }
+
+function listSections() {
+  $('sectionList').replaceChildren()
+  try {
+    const proposed = sectionsFor(input('sectionText').value, job.height, job.bed)
+    const x = input('gaugeX').valueAsNumber,
+      y = input('gaugeY').valueAsNumber
+    text(
+      'shapeStatus',
+      x > 0 && y > 0
+        ? 'Sizes use your swatch gauge. Choose a section to save and load it.'
+        : 'Enter a gauge in Plan yarns to see sizes. Choose a section to save and load it.',
+    )
+    proposed.forEach(({ through, width }, i) => {
+      const start = i ? proposed[i - 1].through + 1 : 1
+      const b = document.createElement('button')
+      const previous = proposed[i - 1]?.width ?? width
+      const change = width - previous
+      b.textContent =
+        'Rows ' +
+        start +
+        '–' +
+        through +
+        ' · ' +
+        width +
+        ' stitches' +
+        (change ? ' (' + (change > 0 ? '+' : '') + change + ')' : '') +
+        (x > 0 && y > 0
+          ? ' · ' +
+            ((width * 10) / x).toFixed(1) +
+            ' × ' +
+            (((through - start + 1) * 10) / y).toFixed(1) +
+            ' cm'
+          : '')
+      b.onclick = () => {
+        try {
+          const s = sectionSettings(settings, proposed, i, pixels[0].length)
+          plan(pattern, s)
+          sections = proposed
+          range = s.range
+          endRow = s.end
+          input('start').value = String(s.start)
+          input('offset').value = '0'
+          input('repeat').checked = false
+          input('align').value = align = s.align
+          dialog('shaping').close()
+          rebuild()
+        } catch (err) {
+          text('shapeStatus', (err as Error).message)
+        }
+      }
+      $('sectionList').append(b)
+    })
+    btn('saveSections').disabled = false
+    return proposed
+  } catch (err) {
+    text('shapeStatus', (err as Error).message)
+    btn('saveSections').disabled = true
+  }
+}
+$('shape').onclick = () => {
+  dialog('projectMenu').close()
+  input('sectionText').value = sections.map((s) => s.through + ' ' + s.width).join('\n')
+  listSections()
+  dialog('shaping').showModal()
+}
+$('sectionText').oninput = listSections
+$('saveSections').onclick = () => {
+  const proposed = listSections()
+  if (!proposed) return
+  sections = proposed
+  dirty = true
+  autosave()
+  dialog('shaping').close()
+}
+
 async function init() {
   window.speechSynthesis?.getVoices()
   const data = await window.ayab.catalog()
@@ -1472,16 +1908,30 @@ async function init() {
       else input(id).value = prefs[id]
     }
   machineIndex = select('machine').selectedIndex = prefs.machine ?? 0
+  btn('advanced').ariaPressed = String(localStorage.getItem('advanced') === 'true')
   align = input('align').value as Settings['align']
   translate()
-  resetPattern()
+  const path = await window.ayab.initial()
+  try {
+    const draft = await readProject('draft')
+    if (draft) {
+      restore(draft)
+      previousPosition = JSON.stringify(position())
+      dirty = false
+    } else resetPattern()
+  } catch {
+    resetPattern()
+    storageError()
+  }
+  ready = true
   new ResizeObserver(() => {
     preview()
     render()
   }).observe($('viewport'))
   if (input('autoUpdate').checked) void updates()
-  const path = await window.ayab.initial()
+
   setupTour(!path && !hardware && !playing)
   if (path) void load(path)
+  else if (interrupted) btn('recover').click()
 }
 void init()

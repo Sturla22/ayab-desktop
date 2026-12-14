@@ -107,7 +107,6 @@ function start(path: string, pattern: Pattern, settings: Settings, testing: bool
     device.open(ready)
   }
 }
-ipcMain.handle('ports', serialPorts)
 ipcMain.handle('command', (_, code: number, ...args: number[]) => active?.command(code, ...args))
 ipcMain.handle(
   'start',

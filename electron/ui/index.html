@@ -13,11 +13,14 @@
   <body>
     <header>
       <div class="brand"><img src="icon.svg" alt="" />AYAB <span>Electron</span></div>
-      <button id="open"><i data-lucide="folder-open"></i>Open image</button>
+      <button id="projects" title="Projects and recovery">
+        <i data-lucide="folder-open"></i><span>Project</span>
+      </button>
+      <button id="open">Open image</button>
       <input
         id="file"
         type="file"
-        accept="image/png,image/jpeg,image/bmp,image/webp,image/gif,.tif,.tiff,.pat,.stp,.cut"
+        accept="image/png,image/jpeg,image/bmp,image/webp,image/gif,.tif,.tiff,.pat,.stp,.cut,.ayab.json"
         hidden
       />
       <button id="traceFile" title="Trace a photo or chart" aria-label="Trace a photo or chart">
@@ -53,7 +56,12 @@
     <div id="layout">
       <aside>
         <fieldset id="setup">
-          <h2>Machine setup</h2>
+          <div class="line">
+            <h2>Machine setup</h2>
+            <div class="spacer"></div>
+            <button id="advanced" aria-pressed="false">Advanced</button>
+          </div>
+          <p id="simpleTip"></p>
           <label
             >Knitting machine
             <select id="machine">
@@ -87,7 +95,7 @@
               <i data-lucide="sliders-horizontal"></i>
             </button>
           </div>
-          <div class="pair">
+          <div class="pair extraSetup">
             <label>Repeats<input type="number" id="copies" value="1" min="1" /></label>
             <label>Offset<input type="number" id="offset" value="0" /></label>
           </div>
@@ -95,7 +103,9 @@
           <div id="bedlabels">
             <span id="left"></span><strong id="needles"></strong><span id="right"></span>
           </div>
-          <label class="switch">Mirror horizontally<input id="mirror" type="checkbox" /></label>
+          <label class="switch extraSetup"
+            >Mirror horizontally<input id="mirror" type="checkbox"
+          /></label>
           <div class="divider"></div>
           <div class="line">
             <h2>Yarn palette</h2>
@@ -149,6 +159,21 @@
         </section>
       </main>
     </div>
+    <section id="station" hidden aria-label="Knitting screen">
+      <div class="line">
+        <strong id="stationDevice"></strong><span id="stationName"></span>
+        <div class="spacer"></div>
+        <button id="stationRecover">Choose pass</button
+        ><button id="leaveStation"><i data-lucide="x"></i>Back to design</button>
+      </div>
+      <div class="instructions" aria-live="polite">
+        <div id="stationCount"></div>
+        <div id="stationMove"></div>
+        <div id="stationYarn"></div>
+        <div id="stationChange"></div>
+        <strong id="stationNote"></strong>
+      </div>
+    </section>
     <footer>
       <div id="progress"><div></div></div>
       <div id="position"><strong id="row"></strong><small id="pass"></small></div>
@@ -157,6 +182,14 @@
         <strong id="action"></strong><small id="next"></small><small id="memo" hidden></small>
       </div>
       <div class="spacer"></div>
+      <button
+        id="stationToggle"
+        aria-pressed="false"
+        title="Full-screen knitting"
+        aria-label="Full-screen knitting"
+      >
+        <i data-lucide="maximize-2"></i>
+      </button>
       <div id="transport">
         <button id="reset" aria-label="Restart" title="Restart">
           <i data-lucide="rotate-ccw"></i>
@@ -170,6 +203,42 @@
       </div>
       <button class="primary" id="play"></button>
     </footer>
+    <dialog id="projectMenu">
+      <div class="line">
+        <h2>Project</h2>
+        <button data-close aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <p id="storageState">
+        The last design and pass reopen automatically on this computer. Save a project file to keep
+        a separate copy.
+      </p>
+      <button class="full primary" id="saveProject">Save project file</button>
+      <input hidden type="file" id="projectFile" accept=".ayab.json" />
+      <button class="full" id="openProject">Open project file</button>
+      <button class="full" id="lastMachine" disabled>Recover last machine session</button>
+      <div class="divider"></div>
+      <button class="full" id="shape">Plan garment sections</button>
+    </dialog>
+    <dialog id="shaping">
+      <div class="line">
+        <h2>Garment sections</h2>
+        <button data-close aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <p>
+        Enter the last design row and needle count for each section. Widths are centered. Shape the
+        fabric by hand between sections.
+      </p>
+      <label
+        >End row and stitches<textarea
+          id="sectionText"
+          rows="4"
+          placeholder="8 60&#10;16 56&#10;24 52"
+        ></textarea>
+      </label>
+      <p id="shapeStatus" role="status"></p>
+      <div id="sectionList"></div>
+      <button id="saveSections" class="primary full">Save plan</button>
+    </dialog>
     <dialog id="guide" class="wide">
       <div class="line">
         <h2>Knitting plan</h2>
@@ -226,6 +295,13 @@
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
       </div>
       <p id="interrupted"></p>
+      <p>
+        Check the fabric and carriage. If you undid stitches, choose the first pass to knit again.
+      </p>
+      <div class="actions">
+        <button id="earlier">Previous pass</button><button id="rowStart">Start of row</button
+        ><button id="later">Next pass</button>
+      </div>
       <label
         >Pass number from the start of this job<input
           id="restartIndex"
@@ -263,7 +339,7 @@
         <button data-trace-cancel aria-label="Close"><i data-lucide="x"></i></button>
       </div>
       <div class="traceBar" id="paintTools">
-        <button id="selectArea">Select</button>
+        <button id="selectArea">Select</button><button id="motifs">My motifs</button>
         <button id="copyArea">Copy</button>
         <button id="moveArea" title="Leave yarn 1 behind">Move</button>
         <button id="tileArea" title="Repeat this selection over the whole design">
@@ -444,6 +520,28 @@
         ><button id="useTrace" class="primary">Use pattern</button>
       </div>
     </dialog>
+    <dialog id="motifLibrary">
+      <div class="line">
+        <h2>My motifs</h2>
+        <button data-close aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="line">
+        <input type="text" maxlength="50" id="motifName" aria-label="Selection name" /><button
+          id="motifSave"
+          class="primary"
+        >
+          Save selection
+        </button>
+      </div>
+      <div class="line">
+        <select id="motifList" aria-label="Saved motifs"></select
+        ><button id="motifRemove">Remove</button>
+      </div>
+      <canvas id="motifPreview" aria-label="Motif in current yarns"></canvas>
+      <p id="motifStatus" role="status"></p>
+      <div id="motifMap"></div>
+      <button class="primary full" id="motifUse">Place motif</button>
+    </dialog>
     <dialog id="editor">
       <div class="line">
         <h2>Image actions</h2>
@@ -612,6 +710,8 @@
             <i data-lucide="refresh-cw"></i>
           </button>
         </div>
+        <p id="usbHint" role="status"></p>
+        <button type="button" id="verifyUSB">Check selected controller</button>
         <button id="scan" type="button">Find Wi-Fi controllers</button
         ><label
           >WebSocket address<input id="url" type="text" placeholder="ws://machine.local/ws"

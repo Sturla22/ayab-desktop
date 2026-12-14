@@ -23,6 +23,14 @@ To practice afterward, check that the connection menu says **Simulation**. Press
 
 Image reduction can give different palette choices from Qt, especially on photographs and anti-aliased edges. Check the pass chart before knitting. Preferences include chart aspect ratio, minimum stitch width, sound, hardware reporting and language. Existing translations come from Qt. New and untranslated text appears in English.
 
+## Save and resume a project
+
+**Project → Save project file** downloads an editable `.ayab.json` copy. Reopen it with **Open project file** or drop it into AYAB. A project includes the stitch image, palette, machine setup, placement, yarn names, feeders, row notes, gauge, garment sections and pass position. Keep the source photograph separately. Undo history, uncommitted dialog edits, device addresses and the local motif library stay outside the file.
+
+The latest design and pass reopen locally in Simulation. Save a named file before replacing a design you want to keep. A separate checkpoint preserves the last unfinished machine session across other designs and practice runs. **Project → Recover last machine session** opens it for review. The first selection of a new hardware session replaces that checkpoint. AYAB never reconnects automatically.
+
+Choose **Advanced** to adjust repeats, offset and mirroring. Simple setup keeps custom values visible. **Full-screen knitting** beside the bottom playback controls enlarges the direction, yarn, pass and row notes. Use **Back to design** to return.
+
 ## Make the pattern easier to see
 
 - Select **Aa** in the header for larger text and controls. AYAB remembers this setting on the computer.
@@ -54,6 +62,7 @@ Open **Edit → Edit pixels** to paint an existing design, including a stitch-si
 
 - Select a yarn below the canvas. Click a pixel or drag to draw a continuous stroke. Right-click or Alt-click a pixel to pick its yarn. The square color picker recolors every stitch of the selected yarn. **+ Yarn** appears when the palette has room under the yarn limit.
 - In **Correct** or **Edit pixels**, **Select** a motif by clicking its opposite corners, dragging across it, or using arrows and Space twice. **Copy** and **Move** take the top left destination. Move fills vacated stitches with yarn 1. **Tile design** repeats the selection across the whole chart, including partial copies along the edges.
+- Use **Select → My motifs**, name the selection and choose **Save selection**. In another chart, open **My motifs**, map each color to a yarn, check the preview and choose **Place motif**. Pick its top left corner in the chart. Undo reverses the placement. The library is stored on this computer.
 - **Repeat strokes** paints matching positions at the selection's spacing. **Mirror left/right** and **Mirror top/bottom** reflect strokes across the design. Each stroke or placement takes one undo. **Clear selection** leaves the stitches intact.
 - Zoom in with **+**. **Grid** shows cell boundaries when the stitches are large enough. Use **Ctrl+Z** and **Ctrl+Y** or the arrow buttons to undo and redo strokes. Grid lines and review markers never appear in the PNG.
 - The editor works on the base pattern with its current yarn colors, before mirroring, placement and repeats. **Cancel** discards the session. **Apply edits** commits the yarn-colored image as one undoable image edit and clears row notes and yarn assignments. Check the yarn order before knitting. **Export PNG** saves a copy of the resulting chart.
@@ -61,15 +70,18 @@ Open **Edit → Edit pixels** to paint an existing design, including a stitch-si
 ## Before knitting
 
 - Paste a bitmap, open a file or choose **Library → Try a first swatch**. **Plan yarns** shows yarn order, passes, changes and color reduction. Name yarns and optionally assign feeder labels. Spoken prompts use an installed local English voice with a tone fallback. Quiet mode mutes both. Row notes start with a design row number and a space, one note per line.
-- Single-bed float warnings mark gaps of six or more stitches between two uses of a yarn. The red chart bars exclude edge carries. Estimate one full chart from a swatch measured in stitches and **design rows** per 10 cm. The size estimate includes working ribber flanks.
+- Single-bed float warnings mark gaps of six or more stitches between two uses of a yarn. The red chart bars exclude edge carries. Estimate one full chart from a swatch measured in stitches and **design rows** per 10 cm. The size estimate includes working ribber flanks. Applying both gauge values changes the proportions of the Fabric preview. Check the result against a swatch since the preview cannot predict tension or drape.
 - Use **Needle bed → Stop after design row** for shaping. Finish the section, adjust the working needles, set the next start row and reconnect. API 6 uses a fixed range per connection. Continuous repeat disables the stopping row.
+- For several widths, open **Project → Plan garment sections**. Enter one end row and centered needle count per line. For example, `8 60` followed by `16 56` uses 60 needles through row 8 and 56 for rows 9–16. Use enough repeats to cover the widest single-bed section. Choose a section to load it. After the last pass, shape by hand, load the next section and reconnect.
 - **Go to pass** selects an absolute pass in the current job. After a disconnect, **Recover** shows the interrupted knitting pass and following selection separately. Confirm what was actually knitted. Reselect the next pass from the indicated side. The wire counter restarts at zero while the yarn, mask and repeat rotation continue from the chosen pass. A wrong-side calibration stops before requesting knitting.
-- Recovery and notes are in memory for the loaded job. Changing the pattern or placement resets recovery. Image edits clear row notes and yarn assignments. Exported PNGs contain the chart only.
+- If you undo stitches, use **Previous pass**, **Start of row** or **Next pass** to select the first pass to re-knit. Check the yarn and carriage side before choosing **Use this pass**. Changing the pattern or placement resets the current position. Image edits clear row notes, yarn assignments and garment sections.
 - The feedback window previews optional machine details. They are unchecked by default. The app does not attach artwork or the port address.
 
 ## Using a controller
 
 Close other apps using the serial port. Select the Simulation menu and choose a USB port, search for a Wi-Fi controller or enter a WebSocket address. Confirm the setup before starting. The first traverse selects needles. Follow the yarn prompt for the pass being knitted while the machine selects the next pass. Finish the last physical pass before confirming completion. Stop the carriage before disconnecting.
+
+The Connection window refreshes USB choices while open and labels likely Uno boards. Choose **Check selected controller** to verify API 6 and read the Hall sensors and encoder. Discovery only lists ports. See the [current hardware plan and KH930 swatch checklist](CURRENT-HARDWARE.md) for the printable pass sheet and test project.
 
 **Tools** provides an API 6 hardware test and firmware installation. Verify your board, select its USB port and confirm before flashing. The offline images are Uno R3 1.0.0 and Silver Reed ESP32-C3 1.11.1. Linux needs avrdude on PATH for the Uno. The Uno R3 image is incompatible with Uno R4.
 

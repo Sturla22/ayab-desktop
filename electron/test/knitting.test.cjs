@@ -430,3 +430,71 @@ test('maximum six-yarn plan keeps row and ordinal at section and repeat boundari
   assert.deepEqual(passAt(j, 23), { row: 2000, yarn: 5, ordinal: 12, count: 12, blank: false })
   assert.deepEqual(passAt(j, 24024), { row: 1, yarn: 0, ordinal: 1, count: 12, blank: false })
 })
+
+test('portable project restores a multicolor pass across repeats and rejects broken settings', () => {
+  const { validateProject, yarnsFor } = require('../dist/project')
+  const pixels = garden()
+  const settings = {
+    ...options,
+    copies: 2,
+    mirror: true,
+    align: 'center',
+    repeat: true,
+    silent: false,
+    continuous: false,
+  }
+  const pattern = yarnsFor(pixels, 'slip', 4)
+  const job = plan(pattern, settings)
+  const index = job.passCount + 12
+  const p = {
+    version: 1,
+    title: 'Swatch',
+    pixels,
+    settings,
+    colors: pattern.colors,
+    limit: 4,
+    names: ['Moss'],
+    slots: ['3'],
+    notes: [[2, 'Shape']],
+    machineIndex: 0,
+    gauge: [28, 20],
+    sections: [],
+    position: { index, direction: 1, finished: false, interrupted: 'Check carriage' },
+  }
+  const restored = validateProject(JSON.parse(JSON.stringify(p)), [1, 2])
+  const next = plan(restored, settings)
+  assert.deepEqual(mask(next, index), mask(job, index))
+  assert.deepEqual(passAt(next, index), passAt(job, index))
+  for (const bad of [
+    { version: 2 },
+    { pixels: [[1, 2], [3]] },
+    { machineIndex: 1 },
+    { colors: ['red'] },
+    { gauge: [0, 0] },
+    { position: { ...p.position, index: -1 } },
+    { settings: { ...settings, repeat: false } },
+    { sections: [{ through: 100, width: 40 }] },
+  ])
+    assert.throws(() => validateProject({ ...p, ...bad }, [1, 2]))
+})
+
+test('manual shaping uses complete rows and refuses unsupported widths', () => {
+  const { sectionSettings, sectionsFor } = require('../dist/project')
+  const pattern = indexPixels(garden(), 4)
+  const sections = sectionsFor('8 60\n16 55', 32, 200)
+  const section = plan(pattern, sectionSettings({ ...options, repeat: true }, sections, 1, 60))
+  assert.equal(section.repeat, false)
+  assert.equal(section.width, 55)
+  assert.equal(section.left, 73)
+  assert.equal(passAt(section, 0).row, 9)
+  assert.equal(passAt(section, section.passCount - 1).row, 16)
+  assert.equal(passAt(section, section.passCount), undefined)
+  assert.throws(() => sectionsFor('8 20\n8 30', 32, 200))
+  assert.throws(() => sectionsFor('9 113', 32, 112))
+  assert.throws(() => sectionSettings(options, sections, 0, 30))
+})
+
+test('KH930 verification project reproduces 391 three times across L12 to R12', () => {
+  const { sheet } = require('./kh930-swatch.cjs')
+  assert.equal(sheet().trim().split('\n').length, 69)
+})

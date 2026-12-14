@@ -22,7 +22,7 @@ const steps = [
   {
     target: '.line:has(#rangeSetup), #bedlabels',
     title: 'Place the pattern',
-    tip: 'Use Repeats to add copies side by side. Offset moves the design left or right. Check the needle range under the green bar.',
+    tip: 'Choose Advanced to see Repeats and Offset. Add copies side by side or move the design left or right. Check the needle range under the green bar.',
   },
   {
     target: '.line:has(#review)',

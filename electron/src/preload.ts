@@ -2,7 +2,7 @@ import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { Pattern, Settings } from './pattern'
 import type { Progress } from './protocol'
 const bridge = {
-  ports: (): Promise<string[]> => ipcRenderer.invoke('ports'),
+  usb: (): Promise<{ path: string; label: string; uno: boolean }[]> => ipcRenderer.invoke('usb'),
   start: (path: string, p: Pattern, s: Settings, testing = false): Promise<void> =>
     ipcRenderer.invoke('start', path, p, s, testing),
   command: (code: number, ...args: number[]) => ipcRenderer.invoke('command', code, ...args),

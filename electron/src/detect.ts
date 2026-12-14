@@ -1,6 +1,6 @@
-import { rectangle, type ImageSource } from './trace'
+import { rectangle, type Point, type ImageSource } from './trace'
 
-export type Region = { x: number; y: number; w: number; h: number }
+export type Region = { x: number; y: number; w: number; h: number; corners?: Point[] }
 
 // Work on a bounded luminance map. Shaded charts on graph paper and separate
 // motifs on white paper need different minimum ink densities.
@@ -105,6 +105,10 @@ export function detectCharts(image: ImageSource) {
     }
   }
   if (paper >= 230) components(paper * 0.87, 2, 0.92)
+  if (!found.length && paper >= 230 && Math.min(w, h) >= 100) {
+    const ruled = ruledPage(pixels, w, h, scale, paper * 0.86)
+    if (ruled) found.push(ruled)
+  }
   if (!found.length) components(paper * 0.6, Math.max(2, Math.round(Math.min(w, h) * 0.009)), 0.045)
   return found
     .sort((a, b) => b.w * b.h - a.w * a.h)
@@ -115,6 +119,7 @@ export function detectCharts(image: ImageSource) {
 // A continuous dark frame separated from the artwork by white space is
 // useful for measuring perspective. Require a consistent band on ALL sides.
 export function chartCorners(image: ImageSource, r: Region) {
+  if (r.corners) return r.corners.map((p) => ({ ...p }))
   const bounds = rectangle(r.x, r.y, r.w, r.h)
   if (Math.min(r.w, r.h) < 100) return bounds
   function side(vertical: boolean, end: boolean) {
@@ -169,4 +174,58 @@ export function chartCorners(image: ImageSource, r: Region) {
     const x = (v.b + v.m * h.b) / (1 - v.m * h.m)
     return { x: r.x + x, y: r.y + h.m * x + h.b }
   })
+}
+
+// For a pale ruled chart filling most of a scan, find the four extremes
+// where two rules meet. Ignore isolated specks and dashed selection borders.
+function ruledPage(
+  data: Uint8Array,
+  w: number,
+  h: number,
+  scale: number,
+  threshold: number,
+): Region | undefined {
+  const corners = []
+  for (const [sx, sy] of [
+    [1, 1],
+    [-1, 1],
+    [-1, -1],
+    [1, -1],
+  ]) {
+    let best = Infinity,
+      corner
+    for (let j = 0; j < h * 0.28; j++)
+      for (let i = 0; i < w * 0.28; i++) {
+        if (i + j >= best) break
+        const x = sx === 1 ? i : w - 1 - i,
+          y = sy === 1 ? j : h - 1 - j
+        const k = y * w + x
+        if (data[k] > threshold) continue
+        let hit = true
+        for (let n = 1; n <= 4; n++) {
+          if (data[k + sx * n] > threshold || data[k + sy * w * n] > threshold) {
+            hit = false
+            break
+          }
+        }
+        if (hit) {
+          best = i + j
+          corner = { x: (x + Number(sx < 0)) * scale, y: (y + Number(sy < 0)) * scale }
+        }
+      }
+    if (!corner) return
+    corners.push(corner)
+  }
+  const [a, b, c, d] = corners
+  // Require a large, nearly rectangular chart with consistent tilt on opposing sides.
+  if (
+    Math.abs(b.y - a.y) < 3 ||
+    Math.abs(b.y - a.y - (c.y - d.y)) > h * scale * 0.04 ||
+    Math.abs(d.x - a.x - (c.x - b.x)) > w * scale * 0.04 ||
+    Math.abs((b.y - a.y) / (b.x - a.x) + (d.x - a.x) / (d.y - a.y)) > 0.08
+  )
+    return
+  const x = Math.min(a.x, d.x),
+    y = Math.min(a.y, b.y)
+  return { x, y, w: Math.max(b.x, c.x) - x, h: Math.max(c.y, d.y) - y, corners }
 }

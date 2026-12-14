@@ -61,16 +61,15 @@ export function draw(
   job: Pick<Job, 'rows' | 'colors' | 'width' | 'height'>,
   fabric: boolean,
   scale: number,
-  aspect = 1,
+  ratio = fabric ? 0.76 : 1,
 ) {
   const { rows, width, height, colors } = job
-  const ratio = fabric ? 0.76 : aspect
   const density = Math.min(
     scale * 2,
     42,
     8192 / height / ratio,
     8192 / width,
-    Math.sqrt(20000000 / (width * height)),
+    Math.sqrt(20000000 / (width * height * Math.max(1, ratio))),
   )
   const w = Math.ceil(width * density),
     h = Math.ceil(height * ratio * density)

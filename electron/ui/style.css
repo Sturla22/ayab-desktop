@@ -1759,3 +1759,178 @@ dialog button:not(.primary):enabled:hover,
   background: var(--yarn);
   border: 1px solid #849695;
 }
+
+#projects.saveWarning,
+#stationNote:not(:empty) {
+  background: #fff0cd;
+  color: #743d00;
+}
+#projectMenu button.full,
+#sectionList button,
+#advanced,
+#stationToggle,
+#stationRecover,
+#leaveStation,
+#verifyUSB {
+  background: var(--soft);
+  color: var(--green);
+}
+#projectMenu button.primary,
+#advanced[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+#advanced {
+  font-size: 0.875rem;
+}
+#simpleTip {
+  line-height: 1.45;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  margin: 6px 0;
+}
+#shaping,
+#preferences {
+  max-height: 92vh;
+  overflow: auto;
+}
+#sectionList button {
+  width: 100%;
+  margin-bottom: 6px;
+  white-space: normal;
+  min-height: var(--target);
+  height: auto;
+  padding: 8px;
+}
+#sectionText {
+  width: 100%;
+}
+#station {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 0;
+  overflow: auto;
+  background: linear-gradient(160deg, #e0f4ed, #fafcfb 54%, #e5f0f5);
+  padding: clamp(18px, 3vw, 48px);
+}
+body:has(#station:not([hidden])) {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+body:has(#station:not([hidden])) :is(header, #layout, #stationToggle) {
+  display: none;
+}
+body:has(#station:not([hidden])) footer {
+  min-height: 96px;
+}
+#station .line {
+  gap: 1rem;
+}
+#stationDevice {
+  background: #183d46;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 24px;
+  max-width: 32vw;
+}
+#stationName,
+#stationDevice {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#stationName {
+  font-weight: 650;
+  font-size: 1.25rem;
+}
+#leaveStation {
+  background: white;
+}
+.instructions {
+  align-self: center;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 2vh;
+  overflow-wrap: anywhere;
+}
+#stationCount {
+  font-size: clamp(1.5rem, 4vh, 4rem);
+  font-weight: 650;
+}
+#stationMove {
+  font-size: clamp(3rem, min(10vw, 14vh), 10rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: #00574f;
+}
+#stationYarn {
+  display: flex;
+  align-items: center;
+  gap: 1.5vw;
+  font-size: clamp(2rem, 5.4vh, 6rem);
+  font-weight: 720;
+}
+#stationYarn .ball {
+  width: 9vh;
+  height: 9vh;
+  flex-shrink: 0;
+}
+#stationChange,
+#stationNote {
+  font-size: clamp(1.25rem, 3.8vh, 3rem);
+}
+#stationNote:not(:empty) {
+  padding: 0.4em 1em;
+  border-radius: 0.6em;
+}
+@media (max-width: 1350px) {
+  #projects span {
+    display: none;
+  }
+}
+@media (max-width: 1010px) {
+  #edit span,
+  #traceFile span {
+    display: none;
+  }
+  #device {
+    max-width: 138px;
+  }
+}
+#motifLibrary {
+  max-height: 92vh;
+  overflow: auto;
+}
+#motifPreview {
+  display: block;
+  object-fit: contain;
+  width: 100%;
+  height: 19vh;
+  image-rendering: pixelated;
+  background: #eef3f3;
+}
+#motifLibrary .line {
+  margin: 10px 0;
+  gap: 8px;
+}
+#motifLibrary :is(input, select) {
+  min-width: 0;
+  margin: 0;
+}
+#motifMap label {
+  display: grid;
+  grid-template-columns: 30px 90px 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-top: 5px;
+}
+#motifMap i {
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+}
+body:fullscreen,
+footer {
+  background: white;
+}

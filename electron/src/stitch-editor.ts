@@ -1,3 +1,4 @@
+import { motifs } from './motifs'
 import { paintTargets, placement, selection, Selection } from './stitch-tools'
 import type { Chart, Point } from './trace'
 import type { Pattern } from './pattern'
@@ -36,9 +37,11 @@ export function stitchEditor(name: string, direct = false) {
     mirrorY = check('reflectY')
   const outline = el('areaOutline')
   const hint = el('traceMessage')
-  let operation: 'select' | 'copy' | 'move' | undefined
+  let stamp: number[][] | undefined
+  let operation: 'stamp' | 'select' | 'copy' | 'move' | undefined
   let anchor: Point | undefined, area: Selection | undefined
   function select(region?: Selection) {
+    stamp = undefined
     area = region
     operation = anchor = undefined
     button('selectArea').ariaPressed = 'false'
@@ -93,19 +96,35 @@ export function stitchEditor(name: string, direct = false) {
       },
       options,
     )
-  function place(op: 'copy' | 'move' | 'tile', p: Point) {
-    if (!area) return
-    if (op !== 'tile' && (p.x + area.w > output.width || p.y + area.h > output.height)) {
+  button('motifs').addEventListener(
+    'click',
+    () => {
+      void motifs(chart, area, (rows) => {
+        select()
+        stamp = rows
+        operation = 'stamp'
+        button('clearArea').disabled = false
+        hint.textContent = 'Choose the top left stitch to place the motif. Clear selection cancels.'
+      }).catch(() => {
+        hint.textContent = 'Could not open the motif library.'
+      })
+    },
+    options,
+  )
+  function place(op: 'stamp' | 'copy' | 'move' | 'tile', p: Point) {
+    const region = stamp ? { ...p, w: stamp[0].length, h: stamp.length } : area
+    if (!region) return
+    if (op !== 'tile' && (p.x + region.w > output.width || p.y + region.h > output.height)) {
       hint.textContent = 'The motif would not fit. Pick a destination further left or higher.'
       return
     }
-    const changes = placement(chart.rows, area, p, op)
+    const changes = placement(chart.rows, region, p, op, stamp)
     if (changes.length) {
       editor.beforeEdit()
       for (const edit of changes) paint(edit.x, edit.y, edit.after)
       record(changes)
     }
-    select(op === 'tile' ? area : { ...area, ...p })
+    select(op === 'tile' ? region : { ...region, ...p })
     hint.textContent = changes.length
       ? 'Motif applied. Undo restores the previous stitches.'
       : 'These stitches already match.'

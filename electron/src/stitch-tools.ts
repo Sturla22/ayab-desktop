@@ -15,7 +15,8 @@ export function placement(
   rows: number[][],
   area: Selection,
   dest: Point,
-  operation: 'copy' | 'move' | 'tile',
+  operation: 'copy' | 'move' | 'tile' | 'stamp',
+  stamp?: number[][],
 ) {
   const height = rows.length,
     width = rows[0].length
@@ -38,7 +39,7 @@ export function placement(
       if (operation === 'move' && i >= x && i < x + w && j >= y && j < y + h) after = 0
       if (tile) after = rows[y + ((((j - y) % h) + h) % h)][x + ((((i - x) % w) + w) % w)]
       else if (i >= dest.x && i < dest.x + w && j >= dest.y && j < dest.y + h)
-        after = rows[y + j - dest.y][x + i - dest.x]
+        after = stamp ? stamp[j - dest.y][i - dest.x] : rows[y + j - dest.y][x + i - dest.x]
       if (before !== after) changes.push({ x: i, y: j, before, after })
     }
   return changes

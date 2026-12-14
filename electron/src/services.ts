@@ -14,7 +14,7 @@ const helper = join(tools, 'ayab-tools' + (process.platform === 'win32' ? '.exe'
 const desktop = 'Sturla22/ayab-desktop'
 
 const issues = 'https://github.com/' + desktop + '/issues/new'
-const extension = /\.(png|jpg|jpeg|gif|webp|bmp|tiff?|cut|stp|pat)$/i
+const extension = /\.(png|jpg|jpeg|gif|webp|bmp|tiff?|cut|stp|pat|ayab\.json)$/i
 const recent = join(app.getPath('userData'), 'recent.json')
 async function history(): Promise<string[]> {
   try {
@@ -78,6 +78,14 @@ async function discover() {
 }
 
 export function services(win: BrowserWindow, busy: () => boolean) {
+  ipcMain.handle('usb', async () =>
+    (await SerialPort.list()).map((p) => {
+      const uno =
+        ['2341', '2a03'].includes(p.vendorId?.toLowerCase() ?? '') && p.productId === '0043'
+      const label = [p.path, uno ? 'Arduino Uno' : p.manufacturer].filter(Boolean).join(' · ')
+      return { path: p.path, uno, label }
+    }),
+  )
   ipcMain.handle('catalog', () => require('./catalog.json'))
   ipcMain.handle('discover', discover)
   ipcMain.handle('history', history)

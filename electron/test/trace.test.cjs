@@ -379,3 +379,17 @@ test('follow a bowed stitch texture and reject a featureless crop', () => {
     undefined,
   )
 })
+
+test('recover corners of a faint, tilted full-page grid', () => {
+  const { detectCharts, chartCorners } = require('../dist/detect')
+  const image = raster(420, 250, (x, y) => {
+    const u = (x - 34 + 0.07 * (y - 13)) / 1.0049
+    const v = y - 13 - 0.07 * u
+    if (u < 0 || u >= 360 || v < 0 || v >= 200) return 0xf7f7f7
+    return u % 18 < 2 || v % 20 < 2 || u >= 358 || v >= 198 ? 0xbababa : 0xffffff
+  })
+  const [r] = detectCharts(image)
+  assert.ok(r?.corners)
+  const crop = chartCorners(image, r)
+  assert.deepEqual(gridSize(image, crop, 200), [20, 10])
+})
