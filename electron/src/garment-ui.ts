@@ -67,7 +67,7 @@ function fold(name: string) {
 
 export function garmentDialog(
   work: Work,
-  apply: (g: Garment) => void,
+  apply: (g: Garment, samePiece: boolean) => void,
   ask: (title: string, body: string, action: string) => Promise<boolean>,
 ) {
   const dialog = document.querySelector<HTMLDialogElement>('#garment')!
@@ -76,6 +76,7 @@ export function garmentDialog(
     work.version === 2
       ? structuredClone(work)
       : { version: 2, title: work.title, active: 0, pieces: [piece(structuredClone(work))] }
+  const original = g.pieces[g.active]
   const top = node('div', '', 'coachTop')
   const grid = node('div', '', 'coachGrid')
   const nav = node('nav'),
@@ -118,7 +119,7 @@ export function garmentDialog(
     () => {
       if (!valid()) return
       try {
-        apply(g)
+        apply(g, g.pieces[g.active] === original)
         dialog.close()
       } catch (e) {
         report(e)
@@ -305,7 +306,10 @@ export function garmentDialog(
           )
         }
         const text = field('', s.text, (v) => (s.text = v))
-        text.required = s.kind === 'note'
+        if (s.kind === 'note') {
+          text.required = true
+          text.pattern = '.*\\S.*'
+        }
         const line2 = group(
           label(
             'Every N rows',

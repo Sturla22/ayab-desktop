@@ -446,6 +446,12 @@ async function wireless(win, shot) {
     await win.click('#rowStart')
     assert.equal(await win.inputValue('#restartIndex'), '1')
     await win.keyboard.press('Escape')
+    await win.click('#forward')
+    assert.equal(await win.innerText('#play'), 'Review restart')
+    await win.click('#play')
+    await win.waitForSelector('#restart[open]')
+    assert.equal(await win.inputValue('#restartIndex'), '4')
+    await win.keyboard.press('Escape')
     await win.click('#browse')
     await win.click('#firstSwatch')
     await win.click('#projects')
@@ -1420,6 +1426,63 @@ async function machineChecks(win, shot) {
   await win.click('#recover')
   assert.equal(await win.locator('#recoverPicture .needleStrip .raised').count(), 56)
   await escape()
+  const { panel } = require('./marius.cjs')
+  async function loadPanel(project) {
+    await win.setInputFiles('#projectFile', {
+      name: 'Setup.ayab.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(project)),
+    })
+    await win.waitForFunction(
+      (title) => document.querySelector('#name').textContent === title,
+      project.title,
+    )
+  }
+  const setup = panel('Yarn setup', 12, 8).project
+  setup.settings.copies = 12
+  setup.colors = ['#112233', '#aa66cc']
+  setup.slots = ['A', 'B']
+  await loadPanel(setup)
+  await win.selectOption('#machine', { index: 6 })
+  await win.click('#okay')
+  assert.equal(await win.inputValue('#copies'), '12')
+  assert.equal(await win.inputValue('#machine'), '0')
+  // White appears first in this chart. Slip and Fair Isle sort it differently.
+  for (const [mode, color, name, slot] of [
+    ['slip', '#aa66cc', 'White', 'B'],
+    ['single', '#112233', 'Blue', 'A'],
+  ]) {
+    await win.selectOption('#mode', mode)
+    await win.click('#review')
+    assert.equal(await win.inputValue('#name0'), name)
+    assert.equal(await win.inputValue('#slot0'), slot)
+    assert.equal(await win.inputValue('#yarns input'), color)
+    await escape()
+  }
+  const narrow = panel('Narrow', 24, 12).project
+  narrow.settings.range = [87, 105]
+  await loadPanel(narrow)
+  for (const index of [6, 4]) {
+    await win.selectOption('#machine', { index })
+    assert.equal(await win.innerText('#needles'), 'L13 – R6')
+  }
+  narrow.title = 'Off center'
+  narrow.settings.range = [10, 28]
+  await loadPanel(narrow)
+  await win.selectOption('#machine', { index: 6 })
+  await win.click('#okay')
+  assert.equal(await win.innerText('#needles'), 'L90 – L72')
+  await loadPanel(panel('Wide', 140, 20).project)
+  await win.click('#edit')
+  await win.click('[data-edit=left]')
+  await escape()
+  await win.selectOption('#machine', { index: 6 })
+  await win.click('#edit')
+  await win.click('#original')
+  await win.click('#okay')
+  await escape()
+  assert.equal(await win.inputValue('#copies'), '1')
+  assert.equal(await win.innerText('#size'), '20 stitches × 140 rows')
   console.log('Machine setup and recovery passed for seven models × six modes')
 }
 
@@ -1598,12 +1661,22 @@ async function garmentChecks(win, shot, app, profile) {
   await win.waitForFunction(() =>
     document.querySelector('#name').textContent.startsWith('Left sleeve'),
   )
+  await win.selectOption('#machine', { index: 0 })
+  assert.equal(await txt('#size'), '84 stitches × 172 rows')
+  await win.selectOption('#machine', { index: 4 })
   await click('#name')
   await win.keyboard.press('Control+z')
   await win.keyboard.press('Control+y')
   await click('#forward')
   await click('#edit')
   await click('[data-edit=horizontal]')
+  await win.keyboard.press('Escape')
+  await open()
+  await win.fill('#pieceName', 'Sleeve A')
+  await win.fill('#pieceTension', '6')
+  await use()
+  await click('#edit')
+  assert.ok(await win.isEnabled('#undo'))
   await win.keyboard.press('Control+z')
   await win.keyboard.press('Control+Shift+z')
   await click('#undo')
@@ -1616,6 +1689,8 @@ async function garmentChecks(win, shot, app, profile) {
   assert.equal(await win.inputValue('#slot0'), 'A')
   await win.keyboard.press('Escape')
   await open()
+  assert.equal(await win.inputValue('#pieceName'), 'Sleeve A')
+  assert.equal(await win.inputValue('#pieceTension'), '6')
   await click('#instructions summary')
   assert.equal(await win.getAttribute('#castOn', 'placeholder'), '84')
   assert.ok(await win.isHidden('#garment .coachWarning'))
@@ -1627,6 +1702,9 @@ async function garmentChecks(win, shot, app, profile) {
   const increase = win.locator('.pieceStep').nth(1)
   await increase.locator('input[type=number]').nth(1).fill('')
   await increase.locator('select').first().selectOption('note')
+  await increase.locator('input[type=text]').fill('   ')
+  await choose(0)
+  assert.equal(await win.inputValue('#pieceName'), 'Sleeve A')
   await increase.locator('input[type=text]').fill('Manual transfer')
   await use()
   await open()
@@ -1641,6 +1719,22 @@ async function garmentChecks(win, shot, app, profile) {
   assert.equal((await txt('#memo')).match(/Increase/g)?.length, 1)
   assert.match(await txt('#memo'), /Increase 2 · Left/)
   await click('#forward')
+  await click('#device')
+  await win.fill('#url', 'invalid')
+  await click('#choose')
+  await click('#okay')
+  assert.ok(await win.isVisible('#connection'))
+  const url = 'ws://127.0.0.1:1234/ws'
+  await win.fill('#url', url)
+  await win.press('#url', 'Enter')
+  assert.equal(await txt('#deviceName'), url)
+  assert.equal(await txt('#play'), 'Next section')
+  await click('#device')
+  assert.equal(await win.inputValue('#port'), url)
+  await win.selectOption('#port', '')
+  await click('#choose')
+  assert.equal(await txt('#deviceName'), 'Simulation')
+  assert.equal(await txt('#play'), 'Next section')
   await click('#play')
   assert.match(await txt('#message'), /Increase 2 · Left/)
   await click('#okay')

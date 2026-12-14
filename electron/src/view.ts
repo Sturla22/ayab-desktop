@@ -300,7 +300,7 @@ async function sample(titleText: string, rows: number[][], mode: Mode) {
   if (!(await leaveGarment())) return
   input('mode').value = mode
   input('repeat').checked = input('mirror').checked = false
-  align = 'center'
+  input('align').value = align = 'center'
   pixels = rows
   title = titleText
   defaults()
@@ -432,13 +432,23 @@ function alertPass(first = false) {
   cue()
 }
 
-function resetPattern() {
+function resetPattern(keepYarns = false) {
   if (hardware) return
   if (['single', 'circular'].includes(input('mode').value)) input('limit').value = '2'
-  names = []
-  slots = []
-  source = yarnsFor(pixels, input('mode').value as Mode, value('limit', 2, 6))
-  pattern = { ...source, colors: [...source.colors] }
+  const next = yarnsFor(pixels, input('mode').value as Mode, value('limit', 2, 6))
+  // Modes sort the same yarns differently. Match the original RGB, never the
+  // user's display color, and consume each padded white slot only once.
+  const previous = keepYarns ? [...source.colors] : []
+  const ids = next.colors.map((color) => {
+    const i = previous.indexOf(color)
+    if (i >= 0) previous[i] = ''
+    return i
+  })
+  const colors = next.colors.map((color, i) => (ids[i] < 0 ? color : pattern.colors[ids[i]]))
+  names = keepYarns ? ids.map((i) => names[i] ?? '') : []
+  slots = keepYarns ? ids.map((i) => slots[i] ?? '') : []
+  source = next
+  pattern = { ...source, colors }
   rebuild()
 }
 function rebuild(preserve = false) {
@@ -619,9 +629,9 @@ function stopPlaying() {
 function jump(i: number) {
   if (hardware) return
   stopPlaying()
-  if (index !== i) interrupted = ''
+  // Browsing the pass list cannot confirm what the carriage actually knitted.
   index = job.repeat ? Math.max(0, i) : Math.min(Math.max(0, i), job.passCount - 1)
-  finished = !job.repeat && i >= job.passCount
+  finished = !interrupted && !job.repeat && i >= job.passCount
   render()
 }
 function render() {
@@ -1036,28 +1046,40 @@ $('save').onclick = () => {
 let machineIndex = 0
 $('machine').onchange = () => {
   const select = $<HTMLSelectElement>('machine')
-  if (pixels[0].length > bedWidth(Number(select.value))) {
+  const bed = bedWidth(Number(select.value))
+  if (pixels[0].length * settings.copies > bed) {
     select.selectedIndex = machineIndex
     return void ask(msg('Too many stitches'), msg('The KH-270 supports up to 112 needles.'))
   }
-  if (sections.some((s) => s.width > bedWidth(Number(select.value)))) {
+  if (sections.some((s) => s.width > bed)) {
     select.selectedIndex = machineIndex
     return void ask(
       msg('Garment too wide'),
       msg('Narrow the planned sections before switching to a smaller bed.'),
     )
   }
-  range = undefined
+  // Ranges use zero-based bed indices. Preserve the L/R needle numbers.
+  if (range) {
+    const shift = (bed - job.bed) / 2
+    if (range[0] + shift < 0 || range[1] + shift >= bed) {
+      select.selectedIndex = machineIndex
+      return void ask(
+        msg('Needle bed'),
+        msg('Check the pattern width, needle position and start row.'),
+      )
+    }
+    range = [range[0] + shift, range[1] + shift]
+  }
   machineIndex = select.selectedIndex
   rebuild()
 }
 $('limit').onchange = () => {
   slipLimit = value('limit', 2, 6)
-  resetPattern()
+  resetPattern(true)
 }
 $('mode').onchange = () => {
   input('limit').value = String(slipLimit)
-  resetPattern()
+  resetPattern(true)
 }
 for (const k of ['start', 'mirror', 'copies', 'offset']) $(k).onchange = () => rebuild()
 $('revert').onclick = () => {
@@ -1219,9 +1241,9 @@ async function refresh() {
   }
 }
 $('device').onclick = () => {
-  input('url').value = port.startsWith('ws') ? port : ''
+  input('url').value = ''
   ports.replaceChildren(new Option(msg('Simulation'), ''))
-  if (port && !input('url').value) ports.add(new Option(port, port, false, true))
+  if (port) ports.add(new Option(port, port, false, true))
   usbHint()
   dialog('connection').showModal()
   void refresh()
@@ -1237,15 +1259,15 @@ $('verifyUSB').onclick = () => {
   dialog('connection').close()
   void diagnose(true)
 }
-$('choose').onclick = () => {
+dialog('connection').querySelector('form')!.onsubmit = (event) => {
   const url = input('url').value.trim()
   if (url && (!/^wss?:\/\//.test(url) || !URL.canParse(url))) {
+    event.preventDefault()
     void ask(msg('Connection'), msg('Use a WebSocket address such as ws://machine.local/ws'))
     return
   }
   port = url || ports.value
   text('deviceName', port || msg('Simulation'))
-  if (finished) jump(0)
   render()
 }
 function failure(message: string) {
@@ -1510,7 +1532,7 @@ function moveEdit(from: Project[], to: Project[]) {
   if (playing || hardware || !from.length) return
   const target = from.at(-1)!
   const current = project()
-  restore(snapshot(target), true)
+  restore(snapshot({ ...target, title, tension }), true)
   from.pop()
   to.push(current)
   dimensions()
@@ -1544,7 +1566,12 @@ $('pixelEdit').onclick = async () => {
   const next = await editPixels(pattern, title, value('limit', 2, 6))
   if (next) await applyPixelEdits(next)
 }
-$('original').onclick = () => edit(original)
+$('original').onclick = () => {
+  // Rotation can make an originally wide chart fit a smaller machine.
+  if (original[0].length > job.bed)
+    return void ask(msg('Too many stitches'), msg('The KH-270 supports up to 112 needles.'))
+  edit(original)
+}
 for (const el of document.querySelectorAll<HTMLElement>('[data-edit]'))
   el.onclick = () => {
     const op = el.dataset.edit
@@ -2023,7 +2050,7 @@ function autosave() {
   dirty = false
   void storeWork(changes).catch(storageError)
 }
-function restore(work: Work, editing = false) {
+function restore(work: Work, keepHistory = false) {
   const restored = validateWork(work)
   const p = activeProject(work)
   garment = work.version === 2 ? work : undefined
@@ -2043,7 +2070,7 @@ function restore(work: Work, editing = false) {
   input('gaugeX').value = String(p.gauge[0] ?? '')
   input('gaugeY').value = String(p.gauge[1] ?? '')
   pixels = p.pixels
-  if (!editing) {
+  if (!keepHistory) {
     original = pixels
     past.length = future.length = 0
     dimensions()
@@ -2068,8 +2095,8 @@ $('pieces').onclick = () => {
   dialog('projectMenu').close()
   garmentDialog(
     snapshot(),
-    (g) => {
-      restore(g)
+    (g, samePiece) => {
+      restore(g, samePiece)
       if (interrupted) queueMicrotask(() => btn('recover').click())
     },
     ask,
