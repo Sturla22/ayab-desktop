@@ -53,6 +53,7 @@ En el <a href="#editing">editor de puntos</a>, las flechas mueven el cursor y la
 [projects]
 Guardar y volver a abrir el trabajo
 Usa <b>Proyecto → Guardar archivo de proyecto</b> para conservar una copia editable antes de abrir otro diseño. Elige <b>Abrir archivo de proyecto</b> o arrastra a AYAB el archivo <code>.ayab.json</code> guardado.
+<b>Proyecto → Proyecto de prenda</b> Añade una pieza o copia la actual. Para reanudar una pieza, selecciónala y pulsa <b>Aplicar</b>. Guarda el archivo del proyecto para conservar juntas las piezas, las instrucciones y las fotos. Recordatorios de tareas manuales antes de una vuelta. La selección de agujas no cambia.
 ¿Qué archivo conviene conservar?
 Archivo de proyecto
 Incluye la imagen de los puntos, la paleta, los ajustes, la colocación, la densidad de la muestra, las secciones, las etiquetas de los hilos, los guiahílos, las notas por fila y la pasada actual. Conserva la fotografía original por separado.

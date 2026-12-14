@@ -1,6 +1,19 @@
 import { models, bedWidth, bulkySample } from './machines'
 import { dictionary } from './reading'
 import { joinPhotos } from './studio'
+import { garmentDialog } from './garment-ui'
+import {
+  maxPieces,
+  maxProjectBytes,
+  activeProject,
+  validateWork,
+  type Work,
+  type Garment,
+  checkPiece,
+  instructionAt,
+  piece,
+  useSetup,
+} from './garment'
 import { notebook } from './notebook'
 import { assistant, recoveryPicture } from './assistant'
 import { baseColumn, rowIndex } from './inspection'
@@ -10,7 +23,6 @@ import {
   type Project,
   type Section,
   type Position,
-  validateProject,
   yarnsFor,
   sectionsFor,
   sectionSettings,
@@ -53,7 +65,7 @@ import {
   Check,
   Usb,
 } from 'lucide'
-import { garden, passAt, Mode, needle, plan, Job, Pattern, Settings } from './pattern'
+import { garden, passAt, type Pass, Mode, needle, plan, Job, Pattern, Settings } from './pattern'
 import {
   changeOrder,
   floats,
@@ -282,8 +294,9 @@ $('guideDone').onclick = () => {
   preview()
   render()
 }
-function sample(titleText: string, rows: number[][], mode: Mode) {
+async function sample(titleText: string, rows: number[][], mode: Mode) {
   dialog('library').close()
+  if (!(await leaveGarment())) return
   input('mode').value = mode
   input('repeat').checked = input('mirror').checked = false
   align = 'center'
@@ -307,6 +320,14 @@ document.addEventListener('paste', (e) => {
     void load(file)
   }
 })
+let garment: Garment | undefined
+let tension: string | undefined
+function reminder({ row, ordinal }: Pass, upcoming = false) {
+  const part = garment?.pieces[garment.active]
+  const instruction = part && ordinal === 1 ? instructionAt(part, row, upcoming) : ''
+  return [notes.get(row), instruction].filter(Boolean).join(' · ')
+}
+
 function nextPassInstructions(i: number) {
   const p = passAt(job, i)!
   const details =
@@ -318,7 +339,7 @@ function nextPassInstructions(i: number) {
   return [
     msg('Knit next · {0}', location(job, i)),
     details,
-    notes.get(p.row),
+    reminder(p),
     firstDirection ? msg('Start selection at the {0}.', msg(selectionSide(firstDirection, i))) : '',
   ]
     .filter(Boolean)
@@ -384,7 +405,7 @@ function alertPass(first = false) {
         ? msg('Load both yarns')
         : msg('Yarn {0}', yarnLabel(p.yarn))
       : '',
-    p.ordinal === 1 ? notes.get(p.row) : '',
+    p.ordinal === 1 ? reminder(p) : '',
   ]
     .filter(Boolean)
     .join('. ')
@@ -462,7 +483,7 @@ function rebuild(preserve = false) {
     (job.right - job.left + 1) * value('stitch', 1, 32) + 'px',
   )
   const { width, height } = job
-  text('name', title)
+  text('name', garment ? garment.title + ' · ' + title : title)
   text('size', msg('{0} stitches × {1} rows', width, height))
   text(
     'passCount',
@@ -612,7 +633,7 @@ function render() {
   const direction = (i: number) => selectionSide(firstDirection || -1, i) === 'right'
   btn('recover').disabled = !!hardware || !!playing
   text('recover', interrupted ? msg('Recover') : msg('Go to pass'))
-  const note = [notes.get(pass.row), shapeCue(pass.row)].filter(Boolean).join(' · ')
+  const note = [reminder(pass, true), shapeCue(pass.row)].filter(Boolean).join(' · ')
   $('memo').hidden = !note || finished
   text('memo', note || '')
   $('memo').title = note || ''
@@ -796,11 +817,22 @@ function simulate() {
   }
   render()
 }
+async function leaveGarment() {
+  return (
+    !garment ||
+    (await ask(
+      msg('Garment project'),
+      msg('Save a project file before replacing this garment.'),
+      msg('Continue'),
+    ))
+  )
+}
 async function load(file?: File | string, traceFile = false) {
   if (
     !file ||
     hardware ||
     playing ||
+    dialog('garment').open ||
     dialog('calculators').open ||
     dialog('trace').open ||
     dialog('tour').open
@@ -813,9 +845,10 @@ async function load(file?: File | string, traceFile = false) {
       file = new File([data.bytes], data.name)
     }
     if (/\.ayab\.json$/i.test(file.name)) {
-      if (file.size > 8000000) throw Error(msg('Project is too large.'))
+      if (file.size > maxProjectBytes) throw Error(msg('Project is too large.'))
       const projectData = JSON.parse(await file.text())
       if (hardware || playing) return
+      if (!(await leaveGarment())) return
       restore(projectData)
       if (path) void window.ayab.remember(path)
       if (interrupted) btn('recover').click()
@@ -851,7 +884,7 @@ async function load(file?: File | string, traceFile = false) {
             return image.data[k] * 65536 + image.data[k + 1] * 256 + image.data[k + 2]
           }),
         )
-    if (!next || hardware || playing) return
+    if (!next || hardware || playing || !(await leaveGarment())) return
     pixels = next
     if (tracing) {
       input('mirror').checked = false
@@ -869,6 +902,8 @@ async function load(file?: File | string, traceFile = false) {
   }
 }
 function defaults(traced = false) {
+  garment = undefined
+  tension = undefined
   swatch = undefined
   for (const k of ['start', 'copies']) input(k).value = '1'
   input('offset').value = '0'
@@ -895,6 +930,7 @@ function coach(step = 0) {
   assistant({
     job,
     project: project(),
+    reminder,
     mode: select('mode').selectedOptions[0].text,
     spans,
     step,
@@ -954,8 +990,9 @@ input('file').onchange = () => {
   forceTrace = false
   input('file').value = ''
 }
-$('demo').onclick = () => {
+$('demo').onclick = async () => {
   dialog('about').close()
+  if (!(await leaveGarment())) return
   pixels = garden()
   title = msg('Nordic bloom')
   defaults()
@@ -1301,6 +1338,14 @@ $('play').onclick = async () => {
       jump(job.passCount)
     } else checkpoint()
   } else {
+    if (garment) {
+      const part = garment.pieces[garment.active]
+      const { issues } = checkPiece({ ...part, project: project() })
+      if (issues.length) {
+        await ask(msg('Check stitches'), issues.join('\n'))
+        return
+      }
+    }
     const start = finished ? 0 : index
     const selectionDirection = firstDirection * (start % 2 ? -1 : 1)
     const instructions = [
@@ -1816,16 +1861,23 @@ async function translate() {
 let swatch: Project['swatch']
 $('swatches').onclick = () => {
   dialog('projectMenu').close()
-  notebook(project(), (g) => {
-    measured = g
-    input('gaugeX').value = String(g[0])
-    input('gaugeY').value = String(g[1])
-    dirty = true
-    preview()
-    render()
-  })
+  notebook(
+    project(),
+    (g) => {
+      measured = g
+      input('gaugeX').value = String(g[0])
+      input('gaugeY').value = String(g[1])
+      dirty = true
+      preview()
+      render()
+    },
+    (profile) => {
+      const next = useSetup(project(), profile)
+      restore(snapshot(next))
+    },
+  )
 }
-let beforePanel: Project | undefined
+let beforePanel: Work | undefined
 $('calcMenu').onclick = () => {
   dialog('projectMenu').close()
   btn('calculate').click()
@@ -1852,19 +1904,29 @@ $('calculate').onclick = () => {
   calculators(project(), pattern, job, index, finished, openGuide, async (next, g) => {
     if (hardware || playing) return
     if (next) {
+      if (garment && garment.pieces.length >= maxPieces) {
+        await ask(msg('Add a piece'), msg('Project is too large.'))
+        return
+      }
       if (
         !(await ask(
-          msg('Create a new panel?'),
-          msg(
-            'This replaces the current draft, placement and section plan. Check yarn numbers before knitting. Restore the previous project from Project until you close AYAB or make another panel.',
-          ),
+          garment ? msg('Add a piece') : msg('Create a new panel?'),
+          garment
+            ? next.title
+            : msg(
+                'This replaces the current draft, placement and section plan. Check yarn numbers before knitting. Restore the previous project from Project until you close AYAB or make another panel.',
+              ),
           msg('Create panel'),
         ))
       )
         return
       if (hardware || playing) return
-      beforePanel = structuredClone(project())
-      restore(next)
+      const current = snapshot()
+      beforePanel = structuredClone(current)
+      if (current.version === 2) {
+        current.active = current.pieces.push(piece(next)) - 1
+        restore(current)
+      } else restore(next)
       $('undoPanel').hidden = false
     } else {
       measured = g
@@ -1892,6 +1954,7 @@ function position(): Position {
 function project(): Project {
   return {
     version: 1,
+    tension,
     swatch,
     title,
     pixels,
@@ -1906,6 +1969,12 @@ function project(): Project {
     gauge: measured,
     position: position(),
   }
+}
+function snapshot(current = project()): Work {
+  if (!garment) return current
+  const pieces = garment.pieces.slice()
+  pieces[garment.active] = { ...pieces[garment.active], project: current }
+  return { ...garment, pieces }
 }
 function stopDescription(status: Progress) {
   return (
@@ -1932,20 +2001,20 @@ function autosave() {
   const key = JSON.stringify(pos)
   if (!dirty && previousPosition === key) return
   const changes: Record<string, unknown> = { draftPosition: pos }
-  if (dirty) changes.draft = project()
+  if (dirty) changes.draft = snapshot()
   if (hardware && hardware.line >= 0) {
-    if (hardware.line === 0 || dirty) changes.machine = project()
+    if (hardware.line === 0 || dirty) changes.machine = changes.draft ?? snapshot()
     changes.machinePosition = pos
   }
   previousPosition = key
   dirty = false
   void storeWork(changes).catch(storageError)
 }
-function restore(p: Project) {
-  const restored = validateProject(
-    p,
-    Array.from(select('machine').options, (o) => Number(o.value)),
-  )
+function restore(work: Work) {
+  const restored = validateWork(work)
+  const p = activeProject(work)
+  garment = work.version === 2 ? work : undefined
+  tension = p.tension ?? p.swatch?.tension
   const s = p.settings
   machineIndex = select('machine').selectedIndex = p.machineIndex
   for (const id of ['start', 'mode', 'copies', 'offset'] as const) input(id).value = String(s[id])
@@ -1978,6 +2047,17 @@ function restore(p: Project) {
   zoom = 1
   rebuild(true)
 }
+$('pieces').onclick = () => {
+  dialog('projectMenu').close()
+  garmentDialog(
+    snapshot(),
+    (g) => {
+      restore(g)
+      if (interrupted) queueMicrotask(() => btn('recover').click())
+    },
+    ask,
+  )
+}
 $('projects').onclick = async () => {
   try {
     const pending = await readWork<Position>('machinePosition')
@@ -1996,6 +2076,7 @@ $('lastMachine').onclick = async () => {
     const pending = await readProject('machine')
     if (!pending || hardware || playing) return
     dialog('projectMenu').close()
+    if (!(await leaveGarment())) return
     restore(pending)
     btn('recover').click()
   } catch {
@@ -2012,7 +2093,12 @@ $('projectFile').onchange = () => {
   }
 }
 $('saveProject').onclick = () => {
-  downloadProject(project())
+  try {
+    downloadProject(snapshot())
+  } catch (e) {
+    void ask(msg('Save project file'), (e as Error).message)
+    return
+  }
   dialog('projectMenu').close()
 }
 
@@ -2063,7 +2149,7 @@ function station(move: string, action: string) {
     'stationDevice',
     hardware ? msg('Connected · {0}', port) : port ? msg('Offline · {0}', port) : msg('Simulation'),
   )
-  text('stationName', title)
+  text('stationName', $('name').textContent!)
   text(
     'stationCount',
     $('row').textContent +

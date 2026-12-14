@@ -53,6 +53,7 @@ Im <a href="#editing">Mascheneditor</a> bewegen die Pfeiltasten den Cursor, die 
 [projects]
 Arbeit speichern und wieder öffnen
 Sichere vor dem Öffnen eines neuen Entwurfs eine bearbeitbare Kopie mit <b>Projekt → Projektdatei speichern</b>. Wähle <b>Projektdatei öffnen</b> oder ziehe die gespeicherte Datei mit der Endung <code>.ayab.json</code> in AYAB.
+<b>Projekt → Kleidungsstück</b> Füge ein Teil hinzu oder kopiere das aktuelle. Wähle zum Fortsetzen ein Teil und drücke auf <b>Anwenden</b>. Speichere die Projektdatei, um alle Teile, Reihenanweisungen und Fotos zusammen zu behalten. Erinnerungen an Handgriffe vor einer Reihe. Die Nadelauswahl bleibt unverändert.
 Welche Datei soll ich aufheben?
 Projektdatei
 Enthält Maschenbild, Palette, Einstellungen, Platzierung, Maschenprobe, Abschnitte, Garnbezeichnungen, Fadenführer, Reihennotizen und aktuelle Fahrt. Bewahre das Originalfoto separat auf.

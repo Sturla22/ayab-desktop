@@ -53,6 +53,7 @@ V <a href="#editing">editoru ok</a> posouváte kurzor šipkami a vybarvujete mez
 [projects]
 Uložení a opětovné otevření práce
 Než otevřete nový návrh, uložte si kopii pro další úpravy pomocí <b>Projekt → Uložit soubor projektu</b>. K otevření zvolte <b>Otevřít soubor projektu</b> nebo přetáhněte uložený soubor <code>.ayab.json</code> do AYAB.
+<b>Projekt → Projekt oděvu</b> Přidejte díl nebo zkopírujte aktuální. Pro pokračování vyberte díl a stiskněte <b>Použít</b>. Uložte soubor projektu, abyste zachovali všechny díly, pokyny a fotografie pohromadě. Připomínky ručních úkonů před řadou. Výběr jehel se nemění.
 Který soubor si mám nechat?
 Soubor projektu
 Obsahuje obrázek ok, paletu, nastavení, umístění, hustotu pletení, úseky, názvy přízí, vodiče příze, poznámky k řadám a aktuální přejezd. Původní fotografii si uložte zvlášť.

@@ -48,6 +48,11 @@ async function main() {
     await win.click('#tourNext')
     assert.ok(await win.isVisible('#tourSpot'))
     await win.click('#tourSkip')
+    if (process.env.GARMENT_CHECKS) {
+      await garmentChecks(win, shot, app, profile)
+      assert.equal(errors.length, 0)
+      return
+    }
     if (process.env.MACHINE_CHECKS) {
       await machineChecks(win, shot)
       assert.equal(errors.length, 0)
@@ -353,6 +358,7 @@ async function main() {
     }
     await wireless(win, shot)
     await machineChecks(win, shot)
+    await garmentChecks(win, shot, app, profile)
     assert.equal(errors.length, 0)
     console.log('Electron UI smoke test passed')
   } finally {
@@ -1393,4 +1399,163 @@ async function machineChecks(win, shot) {
   assert.equal(await win.locator('#recoverPicture .needleStrip .raised').count(), 56)
   await escape()
   console.log('Machine setup and recovery passed for seven models × six modes')
+}
+
+async function garmentChecks(win, shot, app, profile) {
+  const { jacket, panel } = require('./marius.cjs')
+  const click = (selector) => win.click(selector)
+  const open = async () => {
+    await click('#projects')
+    await click('#pieces')
+  }
+  const choose = async (i) => win.locator('#garment nav button').nth(i).click()
+  const use = async () => {
+    await click('#usePiece')
+    await win.waitForSelector('#garment', { state: 'hidden' })
+  }
+  const file = (name, data) => ({
+    name: name + '.ayab.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  })
+  await win.setViewportSize({ width: 1140, height: 820 })
+  await win.check('#largeText')
+  await win.setInputFiles('#projectFile', file('Marius', jacket()))
+  await win.waitForFunction(() => document.querySelector('#name').textContent.includes('Marius'))
+  assert.equal(await win.inputValue('#machine'), '0')
+  assert.equal(await win.innerText('#size'), '168 stitches × 233 rows')
+  await click('#recover')
+  await win.fill('#recoverRow', '174')
+  await click('#setPass')
+  assert.match(await win.innerText('#memo'), /175.*Begin colorwork/)
+  await click('#forward')
+  assert.equal(await win.innerText('#memo'), 'Begin colorwork')
+  const png = await exported(win)
+  await open()
+  await win.check('#pieceDone')
+  await choose(1)
+  assert.match(await win.innerText('#garment .coachWarning'), /55.*59.*4/)
+  await shot('Marius-review')
+  await choose(3)
+  await click('#instructions summary')
+  await shot('Marius-sleeve')
+  await use()
+  assert.equal(await win.innerText('#size'), '84 stitches × 172 rows')
+  await click('#projects')
+  await click('#shape')
+  await win.locator('#sectionList button').nth(22).click()
+  assert.match(await win.innerText('#row'), /Row 132 /)
+  assert.match(await win.innerText('#memo'), /Increase/)
+  await click('#forward')
+  assert.match(await win.innerText('#memo'), /134.*Begin colorwork/)
+  await click('#forward')
+  assert.equal(await win.innerText('#memo'), 'Begin colorwork')
+  await win.reload()
+  await win.waitForSelector('.step')
+  assert.match(await win.innerText('#row'), /Row 134 /)
+  await open()
+  assert.match(await win.innerText('#garment nav>strong'), /1 \/ 7/)
+  await shot('Marius-pieces')
+  await click('#pieceJournal summary')
+  await win.fill('#pieceJournal textarea', 'Check shoulder fit')
+  await win.setInputFiles('#pieceJournal input', {
+    name: 'swatch.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(png.split(',')[1], 'base64'),
+  })
+  await click('#pieceJournal button')
+  await win.waitForSelector('#pieceJournal img')
+  await choose(4)
+  await use()
+  assert.match(await win.innerText('#row'), /Row 1 /)
+  await open()
+  await choose(0)
+  await use()
+  assert.match(await win.innerText('#row'), /Row 175 /)
+  const out = path.join(profile, 'jacket.ayab.json')
+  await app.evaluate(({ session }, file) => {
+    session.defaultSession.once('will-download', (_, item) => item.setSavePath(file))
+  }, out)
+  await click('#projects')
+  await click('#saveProject')
+  for (let i = 0; i < 100 && !fs.existsSync(out); i++)
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  const saved = JSON.parse(fs.readFileSync(out, 'utf8'))
+  const sleeve = saved.pieces[3]
+  assert.equal(sleeve.project.position.index, 2)
+  assert.equal(sleeve.journal[0].text, 'Check shoulder fit')
+  assert.match(sleeve.journal[0].photo, /^data:image\/jpeg;base64,/)
+  await win.setInputFiles('#projectFile', out)
+  await click('#okay')
+  await open()
+  await choose(3)
+  await click('#pieceJournal summary')
+  await win.locator('#pieceJournal img').evaluate((el) => el.decode())
+  await win.setInputFiles('#addPieceFile', file('New', panel('Cuff', 28, 40).project))
+  await win.waitForFunction(() => document.querySelector('#pieceName').value === 'Cuff')
+  await click('#instructions summary')
+  await click('#addInstruction')
+  await win.fill('.pieceStep input[type=text]', 'Hand transfer')
+  await click('#instructions summary')
+  await click('#resizePiece summary')
+  await win.fill('#pieceWidth', '12')
+  await win.fill('#pieceHeight', '15')
+  await click('#resizePiece button')
+  assert.match(await win.innerText('#garment .pieceInfo'), /34 stitches × 60 rows/)
+  await click('#garment summary:text-is("Add a piece")')
+  await click('#garment button:text-is("Linked mirror")')
+  await win.fill('#pieceName', 'Other cuff')
+  await choose(8)
+  await win.fill('#pieceTension', '6')
+  await choose(9)
+  assert.equal(await win.inputValue('#pieceTension'), '8')
+  await click('#garment button:has-text("Update from")')
+  await click('#okay')
+  await win.waitForFunction(() => document.querySelector('#pieceTension').value === '6')
+  assert.equal(await win.inputValue('#pieceName'), 'Other cuff')
+  await use()
+  assert.equal(await win.isChecked('#mirror'), true)
+  assert.match(await win.innerText('#memo'), /Hand transfer/)
+  await click('#projects')
+  await click('#swatches')
+  await win.locator('#notebook input[type=text]').nth(1).fill('7')
+  await click('#notebook button:text-is("Save swatch")')
+  await win.waitForSelector('#notebook button:enabled:text-is("Use machine, yarns and gauge")')
+  await click('#notebook button:text-is("Use machine, yarns and gauge")')
+  await open()
+  assert.equal(await win.inputValue('#pieceTension'), '7')
+  assert.equal(await win.inputValue('#pieceName'), 'Other cuff')
+  await win.setViewportSize({ width: 960, height: 700 })
+  await click('#instructions summary')
+  assert.ok(
+    await win
+      .locator('#garment, #garment nav, #garment section')
+      .evaluateAll((els) => els.every((el) => el.scrollWidth <= el.clientWidth + 1)),
+  )
+  await win.keyboard.press('Escape')
+  // Build a new garment from a version 1 slip chart. One manual action
+  // applies to the design row even though the carriage crosses it repeatedly.
+  const slip = panel('Slip test', 28, 12).project
+  slip.settings.mode = 'slip'
+  await win.setInputFiles('#projectFile', file('Slip', slip))
+  await click('#okay')
+  await win.waitForFunction(() => document.querySelector('#name').textContent === 'Slip test')
+  await open()
+  await win.fill('#garmentTitle', 'Pair')
+  await click('#instructions summary')
+  await click('#addInstruction')
+  await win.selectOption('.pieceStep select', 'increase')
+  const interval = win.locator('.pieceStep input[type=number]').nth(2)
+  await interval.fill('0')
+  await click('#usePiece')
+  assert.ok(await win.isVisible('#garment'))
+  await interval.fill('3')
+  await use()
+  assert.match(await win.innerText('#memo'), /Increase/)
+  await click('#forward')
+  assert.match(await win.innerText('#row'), /Row 1 /)
+  assert.doesNotMatch(await win.textContent('#memo'), /Increase/)
+  console.log(
+    'Marius garment passed import, row checks, section changes, independent progress, journal, resize and mirror',
+  )
 }

@@ -1,3 +1,4 @@
+import { maxProjectBytes, type Work } from './garment'
 import { msg } from './i18n'
 import {
   createElement,
@@ -130,12 +131,15 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = '') {
   e.textContent = text
   return e
 }
-export function downloadProject(p: Project) {
+export function downloadProject(p: Work) {
   download(p.title + '.ayab.json', JSON.stringify(p), 'application/json')
 }
 function download(name: string, contents: string, type: string) {
   const a = element('a')
-  a.href = URL.createObjectURL(new Blob([contents], { type }))
+  const blob = new Blob([contents], { type })
+  if (type === 'application/json' && blob.size > maxProjectBytes)
+    throw Error(msg('Project is too large.'))
+  a.href = URL.createObjectURL(blob)
   a.download = name
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 30000)

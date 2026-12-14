@@ -1,6 +1,6 @@
 import { models } from './machines'
 import { msg } from './i18n'
-import { type Job, needle, passAt } from './pattern'
+import { type Job, type Pass, needle, passAt } from './pattern'
 import { location, type Span } from './guidance'
 import { bedState, contrastWarnings, inspect, type Finding } from './inspection'
 import type { Project } from './project'
@@ -154,13 +154,23 @@ export function recoveryPicture(job: Job, index: number, first: number, modelInd
 type Options = {
   job: Job
   project: Project
+  reminder: (pass: Pass, upcoming?: boolean) => string
   spans: Span[]
   mode: string
   step: number
   open: (id: string, step?: number) => void
   correct: (point: Finding) => void
 }
-export function assistant({ job, project: p, spans, mode, step, open, correct }: Options) {
+export function assistant({
+  job,
+  project: p,
+  reminder,
+  spans,
+  mode,
+  step,
+  open,
+  correct,
+}: Options) {
   const dlg = document.getElementById('assistant') as HTMLDialogElement
   const nav = node('nav'),
     body = node('section'),
@@ -414,8 +424,8 @@ export function assistant({ job, project: p, spans, mode, step, open, correct }:
         })
         buttons(...yarns)
       }
-      const note = p.notes.find(([row]) => row === pass.row)
-      if (note) body.append(node('p', note[1]))
+      const note = reminder(pass, true)
+      if (note) body.append(node('p', note))
     }
     const move = (goingRight: boolean) => {
       if (goingRight !== right) {

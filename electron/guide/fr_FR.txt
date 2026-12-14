@@ -53,6 +53,7 @@ Dans l’<a href="#editing">éditeur de mailles</a>, les flèches déplacent le 
 [projects]
 Enregistrer et rouvrir un ouvrage
 Utilisez <b>Projet → Enregistrer le fichier de projet</b> pour garder une copie modifiable avant d’ouvrir un autre dessin. Choisissez <b>Ouvrir un fichier de projet</b> ou faites glisser le fichier <code>.ayab.json</code> enregistré dans AYAB.
+<b>Projet → Projet de vêtement</b> Ajoutez une pièce ou copiez la pièce actuelle. Pour reprendre une pièce, sélectionnez-la et appuyez sur <b>Appliquer</b>. Enregistrez le fichier de projet pour conserver ensemble les pièces, les instructions et les photos. Rappels des gestes à effectuer avant un rang. La sélection des aiguilles reste inchangée.
 Quel fichier conserver ?
 Fichier de projet
 Il contient l’image des mailles, la palette, les réglages, le positionnement, la densité de l’échantillon, les sections, les noms des fils, les guide-fils, les notes par rang et le passage en cours. Conservez la photo d’origine séparément.

@@ -63,9 +63,25 @@ The latest design and pass reopen locally in Simulation. Save a named file befor
 
 Choose **Advanced** to adjust repeats, offset and mirroring. Simple setup keeps custom values visible. **Full-screen knitting** beside the bottom playback controls enlarges the direction, yarn, pass and row notes. Use **Back to design** to return.
 
+### Make a garment from several pieces
+
+1. Open the chart for your first piece. Choose **Project → Garment project** and name the garment and the piece.
+2. Choose **Add project file** for an existing single-piece project. Or open **Add a piece** to copy the current piece. A **Linked mirror** reflects placement, the chart and left/right instructions. Written notes stay as written. Use **Update from** to refresh a linked piece yourself. This resets its progress and keeps its journal. Unlink a copy before removing its source.
+3. Open **Row instructions**. For a sleeve starting with 84 stitches, enter 84 under **Cast on**, then add an increase at row 6, one stitch each side, every 6 rows, 28 times. Enter 140 under **Final stitches** to check the result. Add another row with a note for the first color change.
+4. Select the piece you want to knit and choose **Apply**. The piece opens in Simulation at its saved pass. Check the displayed instructions and the needle range before starting. Mark **Done** yourself when you finish the real piece. Use **Photo journal → Add entry** to keep a dated note or reduced photo with it.
+5. Choose **Project → Save project file** to keep the whole garment, including photos. **Details → Save piece only** exports the selected chart as a single-piece project, leaving out garment instructions, links and journal entries.
+
+Instructions refer to design rows, counted from the bottom. Perform the indicated operation **once before the first pass** of that row. Increasing adds working stitches. Decreasing or holding subtracts them. Count a return to work as an increase and add a note explaining the transfer. Instructions are reminders only. Use the section plan to change the working needle range. Check discrepancies before connecting to hardware. You can rehearse in Simulation while correcting the counts.
+
+**Resize a copy** previews a separate chart from measurements in cm and gauge per 10 cm. It scales the full design, section plan, notes and instructions. Verify rounding, shaping and motif repeats against your swatch. For whole repeats or a new taper, use **Calculators**. Creating a panel while working on a garment adds a piece.
+
+A garment is a version 2 `.ayab.json` file with a title, an active piece index and up to 64 pieces. Each piece contains a version 1 project, completion flag, instructions and journal. Links refer to earlier pieces by zero-based index. See `src/garment.ts` for the format. `test/marius.cjs` builds a seven-piece jacket rehearsal from measurements and original test marks. It deliberately leaves a four-stitch discrepancy in the fronts. Run `npm test` and then `GARMENT_CHECKS=1 npm run smoke` for the offline Electron walkthrough. No account, knitting machine or external pattern library is needed.
+
 ### Keep a swatch with a project
 
 Use **Project → Swatch notebook**. Enter tension, stitches and design rows per 10 cm, notes and an optional photo. **Save swatch** adds a local snapshot including the current pattern, yarn names, settings and pass. One star marks the same machine and mode. Two stars also indicate matching yarn names. Compare the tension and material before choosing **Apply gauge**.
+
+To reuse a saved setup on a fresh chart, select its swatch and choose **Use machine, yarns and gauge**. This also applies the tension, colors and feeder labels. Check that yarn numbers agree. The knitting mode and yarn count must match.
 
 Choose **Save project with photo** to take that entry to another computer as a single project. The file includes your notes and a reduced JPEG of the swatch, so check them before sharing. Keep the original photo separately. Opening the file restores the project in Simulation. To keep a local notebook entry on the other computer, open the notebook and save the swatch there.
 

@@ -1,4 +1,5 @@
-import type { Project, Position } from './project'
+import { activeProject, type Work } from './garment'
+import type { Position } from './project'
 
 // Keep pass updates small. A new design and its starting position commit together.
 // The separately pinned machine job survives opening another image or rehearsing.
@@ -20,6 +21,8 @@ export async function storeWork(values: Record<string, unknown>) {
   await new Promise<void>((resolve, reject) => {
     transaction.oncomplete = () => resolve()
     transaction.onabort = () => reject(transaction.error)
+    // Submit queued writes before a quick reload can discard the transaction.
+    transaction.commit()
   })
 }
 
@@ -34,9 +37,9 @@ export async function readWork<T>(key: string): Promise<T | undefined> {
 
 export async function readProject(key: 'draft' | 'machine') {
   const [project, position] = await Promise.all([
-    readWork<Project>(key),
+    readWork<Work>(key),
     readWork<Position>(key + 'Position'),
   ])
-  if (project && position) project.position = position
+  if (project && position) activeProject(project).position = position
   return project
 }

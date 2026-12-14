@@ -53,6 +53,7 @@ Nell’<a href="#editing">editor delle maglie</a>, le frecce spostano il cursore
 [projects]
 Salvare e riaprire il lavoro
 Usa <b>Progetto → Salva file di progetto</b> per conservare una copia modificabile prima di aprire un nuovo disegno. Scegli <b>Apri file di progetto</b> o trascina in AYAB il file <code>.ayab.json</code> salvato.
+<b>Progetto → Progetto del capo</b> Aggiungi un pezzo o copia quello attuale. Per riprendere un pezzo, selezionalo e premi <b>Applica</b>. Salva il file di progetto per tenere insieme pezzi, istruzioni e foto. Promemoria delle operazioni manuali prima del ferro. La selezione degli aghi resta invariata.
 Quale file conviene conservare?
 File di progetto
 Contiene l’immagine delle maglie, la tavolozza, le impostazioni, il posizionamento, la densità del campione, le sezioni, i nomi dei filati, i guidafili, le note per riga e il passaggio corrente. Conserva a parte la fotografia originale.

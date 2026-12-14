@@ -4,7 +4,7 @@ import { readWork, storeWork } from './storage'
 import { downloadProject } from './calculator-ui'
 import type { Project, Swatch } from './project'
 
-async function thumbnail(file: File) {
+export async function thumbnail(file: File) {
   const photo = await createImageBitmap(file)
   try {
     const scale = Math.min(1, 960 / Math.max(photo.width, photo.height))
@@ -19,7 +19,11 @@ async function thumbnail(file: File) {
   }
 }
 
-export function notebook(p: Project, apply: (g: Project['gauge']) => void) {
+export function notebook(
+  p: Project,
+  apply: (g: Project['gauge']) => void,
+  setup: (project: Project) => void,
+) {
   const dialog = document.getElementById('notebook') as HTMLDialogElement
   const name = node('input'),
     tension = node('input'),
@@ -59,6 +63,15 @@ export function notebook(p: Project, apply: (g: Project['gauge']) => void) {
     apply([x.valueAsNumber, y.valueAsNumber])
     dialog.close()
   })
+  const loadSetup = action(msg('Use machine, yarns and gauge'), () => {
+    if (!valid()) return
+    try {
+      setup({ ...current(), tension: tension.value, gauge: [x.valueAsNumber, y.valueAsNumber] })
+      dialog.close()
+    } catch (e) {
+      status.textContent = (e as Error).message
+    }
+  })
   const remove = action(msg('Remove'), async () => {
     if (list.selectedIndex <= 0) return
     if (!confirming) {
@@ -86,7 +99,8 @@ export function notebook(p: Project, apply: (g: Project['gauge']) => void) {
     const project = current(),
       s = project.swatch
     name.value = s?.name ?? project.title
-    tension.value = s?.tension ?? ''
+    tension.value = project.tension ?? s?.tension ?? ''
+    loadSetup.disabled = project === p
     notes.value = s?.notes ?? ''
     photo.value = ''
     picture.hidden = !s?.photo
@@ -104,6 +118,7 @@ export function notebook(p: Project, apply: (g: Project['gauge']) => void) {
       modeName(project),
       project.names.filter(Boolean).join(', '),
       project.title,
+      project.tension ?? '',
     ]
       .filter(Boolean)
       .join(' · ')
@@ -152,7 +167,12 @@ export function notebook(p: Project, apply: (g: Project['gauge']) => void) {
       notes: notes.value,
       photo: base.swatch?.photo,
     }
-    const saved: Project = { ...base, swatch, gauge: [x.valueAsNumber, y.valueAsNumber] }
+    const saved: Project = {
+      ...base,
+      swatch,
+      tension: tension.value,
+      gauge: [x.valueAsNumber, y.valueAsNumber],
+    }
     add.disabled = download.disabled = remove.disabled = true
     try {
       if (photo.files?.[0]) swatch.photo = await thumbnail(photo.files[0])
@@ -185,7 +205,7 @@ export function notebook(p: Project, apply: (g: Project['gauge']) => void) {
   const gauges = node('div', '', 'pair')
   gauges.append(field('Stitches', x), field('Design rows', y))
   const controls = node('div', '', 'coachActions')
-  controls.append(add, use, download, remove)
+  controls.append(add, use, loadSetup, download, remove)
   dialog.replaceChildren(
     bar,
     node('p', msg('★ Same machine and mode. Check yarn and tension before using this gauge.')),

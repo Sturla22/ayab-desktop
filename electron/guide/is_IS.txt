@@ -53,6 +53,7 @@ Afturkalla eða endurtaka breytingu á mynd
 [projects]
 Vista verk og opna aftur
 Veldu <b>Verkefni → Vista verkefnisskrá</b> til að vista afrit sem þú getur breytt áður en þú opnar nýtt mynstur. Veldu <b>Opna verkefnisskrá</b> eða dragðu vistuðu <code>.ayab.json</code>-skrána inn í AYAB.
+<b>Verkefni → Flík</b> Bættu við stykki eða afritaðu núverandi stykki. Veldu stykki og ýttu á <b>Nota</b> til að halda áfram. Vistaðu verkefnisskrána til að geyma öll stykki, leiðbeiningar og myndir saman. Áminningar um handvirkar aðgerðir fyrir umferð. Nálaval breytist ekki.
 Hvaða skrá á ég að geyma?
 Verkefnisskrá
 Geymir lykkjumynd, liti, stillingar, staðsetningu, prjónfestu, hluta stykkis, garnheiti, garnleiðara, athugasemdir við umferðir og stöðu í ferðatöflu. Geymdu upprunalegu ljósmyndina sér.

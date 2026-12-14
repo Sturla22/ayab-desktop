@@ -7,6 +7,7 @@ export type Position = { index: number; finished: boolean; direction: number; in
 export type Swatch = { name: string; tension: string; notes: string; photo?: string }
 export type Project = {
   swatch?: Swatch
+  tension?: string
   version: 1
   title: string
   pixels: number[][]
@@ -92,6 +93,14 @@ export function sectionSettings(
 function integer(n: number, min: number, max: number) {
   return Number.isSafeInteger(n) && n >= min && n <= max
 }
+export function validPhoto(photo: string) {
+  return (
+    typeof photo === 'string' &&
+    photo.length <= 2000000 &&
+    /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(photo)
+  )
+}
+
 export function validateProject(p: Project, machines: number[]) {
   const invalid = () => {
     throw Error(msg('Invalid or incompatible AYAB project. Choose an intact version 1 project.'))
@@ -100,6 +109,7 @@ export function validateProject(p: Project, machines: number[]) {
     p?.version !== 1 ||
     typeof p.title !== 'string' ||
     !Array.isArray(p.pixels) ||
+    (p.tension !== undefined && typeof p.tension !== 'string') ||
     !p.settings ||
     !p.position
   )
@@ -111,10 +121,7 @@ export function validateProject(p: Project, machines: number[]) {
       typeof swatch.name !== 'string' ||
       typeof swatch.tension !== 'string' ||
       typeof swatch.notes !== 'string' ||
-      (swatch.photo !== undefined &&
-        (typeof swatch.photo !== 'string' ||
-          swatch.photo.length > 2000000 ||
-          !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(swatch.photo))))
+      (swatch.photo !== undefined && !validPhoto(swatch.photo)))
   )
     return invalid()
   const height = pixels.length,
