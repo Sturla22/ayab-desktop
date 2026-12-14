@@ -1,3 +1,8 @@
+import { dictionary } from './reading'
+import { joinPhotos } from './studio'
+import { notebook } from './notebook'
+import { assistant, recoveryPicture } from './assistant'
+import { baseColumn, rowIndex } from './inspection'
 import { msg, setMessages } from './i18n'
 import { calculators, downloadProject } from './calculator-ui'
 import {
@@ -312,7 +317,13 @@ function nextPassInstructions(i: number) {
     .filter(Boolean)
     .join('\n')
 }
+$('recoverRow').oninput = () => {
+  const n = rowIndex(job, input('recoverRow').valueAsNumber, index)
+  input('restartIndex').value = n === undefined ? '' : String(n + 1)
+  restartPreview()
+}
 function restartPreview() {
+  $('recoverPicture').replaceChildren()
   const i = input('restartIndex').valueAsNumber - 1
   btn('setPass').disabled = !Number.isSafeInteger(i) || i < 0 || (!job.repeat && i >= job.passCount)
   if (btn('setPass').disabled) {
@@ -323,10 +334,14 @@ function restartPreview() {
     'restartPreview',
     (i ? msg('Last completed · {0}', location(job, i - 1)) + '\n' : '') + nextPassInstructions(i),
   )
+  if (document.activeElement !== input('recoverRow'))
+    input('recoverRow').value = String(passAt(job, i)!.row)
+  $('recoverPicture').replaceChildren(recoveryPicture(job, i, firstDirection))
   return i
 }
 $('recover').onclick = () => {
   stopPlaying()
+  input('recoverRow').max = String(job.end)
   input('restartIndex').value = String(index + 1)
   text(
     'interrupted',
@@ -374,6 +389,7 @@ function alertPass(first = false) {
       .find((v) => v.localService && v.lang.split(/[-_]/)[0] === language)
     if (voice) {
       const speech = new SpeechSynthesisUtterance(message)
+      speech.rate = input('speechRate').valueAsNumber
       speech.voice = voice
       speech.lang = voice.lang
       speech.onerror = (ev) => {
@@ -525,7 +541,26 @@ function preview() {
   const scale = Math.min(w / job.width, h / job.height / stitchRatio) * zoom
   const canvas = $<HTMLCanvasElement>('knit')
   canvas.classList.toggle('chart', !fabric)
-  draw(canvas, job, fabric, scale, stitchRatio)
+  const accessible = input('safeColors').checked
+  const colors = accessible
+    ? ['#101820', '#fffdf4', '#0072b2', '#e69f00', '#cc79a7', '#00835c'].slice(0, job.colors.length)
+    : job.colors
+  draw(canvas, { ...job, colors }, fabric, scale, stitchRatio)
+  $('safeNotice').hidden = !accessible
+  if (accessible && !fabric && scale * stitchRatio >= 14 && scale >= 13) {
+    const ctx = canvas.getContext('2d')!,
+      dx = canvas.width / job.width,
+      dy = canvas.height / job.height
+    ctx.font = 'bold ' + Math.floor(Math.min(dx, dy) * 0.65) + 'px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    job.rows.forEach((r, i) =>
+      r.forEach((v, x) => {
+        ctx.fillStyle = [0, 2, 5].includes(v) ? '#ffffff' : '#101820'
+        ctx.fillText(String(v + 1), (x + 0.5) * dx, (job.height - i - 0.5) * dy)
+      }),
+    )
+  }
   if (!fabric && input('showFloats').checked) {
     const ctx = canvas.getContext('2d')!
     const dx = canvas.width / job.width,
@@ -777,7 +812,7 @@ async function load(file?: File | string, traceFile = false) {
       restore(projectData)
       if (path) void window.ayab.remember(path)
       if (interrupted) btn('recover').click()
-      return
+      return true
     }
     const img = await createImageBitmap(file)
     const bed = input('machine').value === '2' ? 112 : 200
@@ -818,6 +853,7 @@ async function load(file?: File | string, traceFile = false) {
     title = file.name.replace(/\.[^.]+$/, '')
     defaults(tracing)
     if (path) void window.ayab.remember(path)
+    return true
   } catch (err) {
     void ask(
       msg('Could not open file'),
@@ -826,6 +862,7 @@ async function load(file?: File | string, traceFile = false) {
   }
 }
 function defaults(traced = false) {
+  swatch = undefined
   for (const k of ['start', 'copies']) input(k).value = '1'
   input('offset').value = '0'
   endRow = undefined
@@ -846,6 +883,53 @@ function defaults(traced = false) {
   zoom = 1
   resetPattern()
 }
+function coach(step = 0) {
+  if (hardware || playing || document.querySelector('dialog[open]')) return
+  assistant({
+    job,
+    project: project(),
+    machine: select('machine').selectedOptions[0].text,
+    mode: select('mode').selectedOptions[0].text,
+    spans,
+    step,
+    open(id, returnStep) {
+      if (id === 'guide') return openGuide()
+      if (id === 'open' || id === 'traceFile') guidedFile = true
+      btn(id).click()
+      if (id === 'rangeSetup' || id === 'review' || id === 'pixelEdit') {
+        const panel = document.querySelector<HTMLDialogElement>('dialog[open]')
+        panel?.addEventListener('close', () => coach(returnStep), { once: true })
+      }
+    },
+    async correct(item) {
+      const x = baseColumn(job, pattern, settings.mirror, item.x)
+      const next = await editPixels(pattern, title, value('limit', 2, 6), {
+        x,
+        y: job.height - item.row,
+        yarn: item.yarn,
+      })
+      if (next) await applyPixelEdits(next)
+      coach(1)
+    },
+  })
+}
+$('coach').onclick = () => coach()
+$('combine').onclick = () => {
+  const guided = !dialog('projectMenu').open
+  dialog('projectMenu').close()
+  joinPhotos(
+    (file) =>
+      void load(file, true).then((loaded) => {
+        if (guided) coach(loaded ? 1 : 0)
+      }),
+  )
+}
+let guidedFile = false
+input('file').oncancel = () => {
+  if (guidedFile) coach()
+  guidedFile = false
+  forceTrace = false
+}
 let forceTrace = false
 $('open').onclick = () => {
   forceTrace = false
@@ -856,7 +940,12 @@ $('traceFile').onclick = () => {
   input('file').click()
 }
 input('file').onchange = () => {
-  void load(input('file').files?.[0], forceTrace)
+  const follow = guidedFile
+  guidedFile = false
+  void load(input('file').files?.[0], forceTrace).then((loaded) => {
+    if (follow) coach(loaded ? 1 : 0)
+  })
+  forceTrace = false
   input('file').value = ''
 }
 $('demo').onclick = () => {
@@ -875,7 +964,7 @@ document.ondragleave = (e) => {
 document.ondrop = (e) => {
   e.preventDefault()
   $('drop').classList.remove('dragging')
-  void load(e.dataTransfer?.files[0])
+  if (!document.querySelector('dialog[open]')) void load(e.dataTransfer?.files[0])
 }
 $('save').onclick = () => {
   const canvas = document.createElement('canvas')
@@ -970,6 +1059,11 @@ document.onkeydown = (e) => {
     (e.target as HTMLElement).matches('input,select')
   )
     return
+  if (!input('shortcuts').checked) return
+  if (!playing && !e.metaKey && !e.altKey && !e.ctrlKey && e.key.toLowerCase() === 'k') {
+    coach()
+    return
+  }
   if (e.metaKey || e.ctrlKey) {
     const key = e.key.toLowerCase()
     if (['o', 's', 'z', 'y'].includes(key) && !playing) {
@@ -1251,6 +1345,11 @@ function cue() {
 
 $('largeText').onchange = savePreferences
 const prefKeys = [
+  'contrast',
+  'safeColors',
+  'bilingual',
+  'shortcuts',
+  'speechRate',
   'largeText',
   'mode',
   'align',
@@ -1354,11 +1453,32 @@ $('redo').onclick = () => {
   past.push(pixels)
   apply(future.pop()!)
 }
+async function applyPixelEdits(next: number[][]) {
+  if (hardware || playing) return
+  if (
+    (notes.size ||
+      sections.length ||
+      index ||
+      endRow ||
+      finished ||
+      names.some(Boolean) ||
+      slots.some(Boolean)) &&
+    !(await ask(
+      msg('Edit pixels'),
+      msg(
+        'Applying edits resets the pass, yarn assignments, row notes and sections. Save a project copy first if you need them.',
+      ),
+      msg('Apply'),
+    ))
+  )
+    return
+  edit(next)
+}
 $('pixelEdit').onclick = async () => {
   if (hardware || playing) return
   dialog('editor').close()
   const next = await editPixels(pattern, title, value('limit', 2, 6))
-  if (next && !hardware && !playing) edit(next)
+  if (next) await applyPixelEdits(next)
 }
 $('original').onclick = () => edit(original)
 for (const el of document.querySelectorAll<HTMLElement>('[data-edit]'))
@@ -1654,10 +1774,47 @@ async function translate() {
   const locale = select('language').value || 'en_US'
   const messages = await window.ayab.language(locale)
   setMessages(messages)
+  document.documentElement.classList.toggle('contrast', input('contrast').checked)
+  $('glossary').onclick = () => dictionary()
+  $('translationProblem').hidden = locale === 'en_US'
+  $('translationProblem').onclick = () => dictionary(messages)
   document.documentElement.lang = locale.replace('_', '-')
-  for (const [node, label] of labels) node.textContent = msg(label)
+  for (const [node, label] of labels) {
+    const translated = msg(label)
+    node.textContent =
+      node instanceof Attr &&
+      node.name === 'title' &&
+      input('bilingual').checked &&
+      label !== translated
+        ? translated + ' · ' + label
+        : translated
+  }
+  for (const [node, label] of labels) {
+    const b = node.parentElement?.closest('button')
+    if (!b || b.hasAttribute('data-lucide') || labels.has(b.getAttributeNode('title')!)) continue
+    if (b.dataset.english) {
+      b.removeAttribute('title')
+      delete b.dataset.english
+    }
+    if (input('bilingual').checked && msg(label) !== label && !b.title) {
+      b.title = msg(label) + ' · ' + label
+      b.dataset.english = 'true'
+    }
+  }
   text('deviceName', port || msg('Simulation'))
   if (versionLabel) text('versions', versionLabel())
+}
+let swatch: Project['swatch']
+$('swatches').onclick = () => {
+  dialog('projectMenu').close()
+  notebook(project(), (g) => {
+    measured = g
+    input('gaugeX').value = String(g[0])
+    input('gaugeY').value = String(g[1])
+    dirty = true
+    preview()
+    render()
+  })
 }
 let beforePanel: Project | undefined
 $('calcMenu').onclick = () => {
@@ -1726,6 +1883,7 @@ function position(): Position {
 function project(): Project {
   return {
     version: 1,
+    swatch,
     title,
     pixels,
     colors: pattern.colors,
@@ -1789,6 +1947,7 @@ function restore(p: Project) {
   endRow = s.end
   slipLimit = p.limit
   input('limit').value = String(['single', 'circular'].includes(s.mode) ? 2 : slipLimit)
+  swatch = p.swatch
   measured = p.gauge
   input('gaugeX').value = String(p.gauge[0] ?? '')
   input('gaugeY').value = String(p.gauge[1] ?? '')

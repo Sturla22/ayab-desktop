@@ -393,3 +393,29 @@ test('recover corners of a faint, tilted full-page grid', () => {
   const crop = chartCorners(image, r)
   assert.deepEqual(gridSize(image, crop, 200), [20, 10])
 })
+
+test('learn from this crop only, skip hand edits and reject conflicting examples', () => {
+  const { similarCorrections, rectangle } = require('../dist/trace')
+  const image = { width: 40, height: 10, data: new Uint8ClampedArray(1600) }
+  const args = [image, rectangle(0, 0, 40, 10), [[0, 0, 0, 0]]]
+  for (const symbols of [true, false]) {
+    const matches = similarCorrections(...args, [[1, 0, 0, 0]], symbols, 128)
+    assert.equal(matches.length, 3)
+    assert.deepEqual(matches[0], { x: 1, y: 0, yarn: 1 })
+    assert.deepEqual(similarCorrections(...args, [[1, 0, 2, 0]], symbols, 128), [])
+  }
+})
+
+test('learned crosses keep their yarn when the print shifts by a tenth of a cell', () => {
+  const image = raster(80, 20, (x, y) => {
+    const cell = Math.floor(x / 20)
+    if (cell === 0) return 0xffffff
+    if (cell === 1) return 0
+    const dx = (x % 20) - 10 - (cell === 3 ? 2 : 0)
+    return Math.abs(Math.abs(dx) - Math.abs(y - 10)) <= 1 ? 0 : 0xffffff
+  })
+  const result = trace(image, rectangle(0, 0, 80, 20), 4, 1, 'symbols', 3, 145, {
+    templates: [0, 1, 2].map((x) => ({ x, y: 0 })),
+  })
+  assert.deepEqual(result.rows, [[0, 1, 2, 2]])
+})

@@ -117,6 +117,7 @@ export function panelProject(
   plan(source, settings)
   return {
     ...base,
+    swatch: undefined,
     title: base.title + ' · ' + name,
     gauge,
     pixels,
@@ -280,4 +281,29 @@ export function wedge(width: number, span: number, rows: number) {
     const held = Math.round(((i + 1) * span) / (rows / 2))
     return [2 * i + 1 + '–' + (2 * i + 2), held, width - held]
   })
+}
+
+// A flat, seamed mitten with a separate thumb tube. The opening spans both
+// edges of the flat hand, so its depth is half the thumb circumference.
+export function mitten(
+  width: number,
+  height: number,
+  openingStart: number,
+  openingDepth: number,
+  tipRows: number,
+  bed: number,
+) {
+  const end = height - tipRows
+  if (
+    ![height, width, openingStart, openingDepth, tipRows].every(Number.isInteger) ||
+    height > 2000 ||
+    width < 6 ||
+    tipRows < 2 ||
+    openingStart < 1 ||
+    openingDepth < 1 ||
+    openingStart + openingDepth >= end
+  )
+    throw Error(msg('Check the thumb opening and tip length.'))
+  const final = width - 2 * Math.min(tipRows - 1, Math.floor(width / 3))
+  return taper(width, final, tipRows, bed).map((s) => ({ ...s, through: end + s.through }))
 }

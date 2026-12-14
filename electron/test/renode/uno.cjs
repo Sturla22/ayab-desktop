@@ -9,6 +9,7 @@ const { Controller, Decoder, frame, crc } = require('../../dist/protocol')
 const { passAt, plan } = require('../../dist/pattern')
 const { designs, traverse } = require('../designs.cjs')
 const scenario = require('./scenario.cjs')
+const { bedState } = require('../../dist/inspection')
 
 const wait = (seconds) => 'emulation RunFor "' + seconds + '"'
 function move(n, seconds = 0.001) {
@@ -156,6 +157,12 @@ async function test(dir, design) {
         const trace = await exchange([], move(steps, ms / 1000))
         low = lastLow(trace, low)
         assert.equal(low ^ 255, design.masks[i], design.job.mode + ' pass ' + (i + 1))
+        const practice = bedState(design.job, i, 1)
+        assert.equal(
+          practice.selected.reduce((bits, on, n) => bits | (Number(on) << n), 0),
+          low ^ 255,
+        )
+        assert.equal(practice.side, i % 2 ? 'right' : 'left')
         assert.equal(passAt(design.job, i).yarn + 1, Number(design.yarns[i]))
         const tail = await exchange([0x82], move(clear, ms / 1000))
         low = lastLow(tail, low)

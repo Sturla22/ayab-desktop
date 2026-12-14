@@ -15,6 +15,7 @@ import { draw } from './fabric'
 import { passAt, type Job, type Pattern } from './pattern'
 import { type Project, type Section } from './project'
 import {
+  mitten,
   centered,
   convert,
   fabricArea,
@@ -665,7 +666,14 @@ export function calculators(
       msg('Drop-shoulder sweater'),
       msg('Seamed gathered hat'),
       msg('Scarf'),
+      msg('Seamed mittens'),
     ])
+    dist('hand', msg('Hand around'), 20)
+    dist('mittenLength', msg('Length including cuff'), 26)
+    dist('thumbStart', msg('Cuff edge to thumb'), 10)
+    dist('thumb', msg('Thumb around'), 7)
+    dist('thumbLength', msg('Thumb length'), 7)
+    dist('tip', msg('Tip length'), 4)
     dist('chest', msg('Chest around'), 96)
     dist('head', msg('Head around'), 56)
     dist('ease', msg('Ease, total'), 8, -500)
@@ -691,6 +699,7 @@ export function calculators(
         ['chest', 'ease', 'body', 'neck', 'cuff', 'upper', 'sleeve'],
         ['head', 'hatEase', 'hat'],
         ['scarfW', 'scarfH'],
+        ['hand', 'mittenLength', 'thumbStart', 'thumb', 'thumbLength', 'tip'],
       ]
       groups.forEach((keys, i) =>
         keys.forEach((k) => (values.get(k)!.parentElement!.hidden = style !== i)),
@@ -698,7 +707,42 @@ export function calculators(
       values.get('seam')!.parentElement!.hidden = style === 2
       const stitches = (cm: number) => Math.round((cm * x) / 10)
       const rows = (cm: number) => Math.round((cm * y) / 10)
-      if (style === 2) {
+      if (style === 3) {
+        const w = stitches(n('hand') + 2 * n('seam')),
+          height = rows(n('mittenLength')),
+          from = rows(n('thumbStart')),
+          depth = rows(n('thumb') / 2)
+        const parts = mitten(w, height, from, depth, rows(n('tip')), job.bed)
+        const thumb = stitches(n('thumb') + 2 * n('seam')),
+          thumbRows = rows(n('thumbLength'))
+        if (thumb < 2 || thumb >= w || thumbRows < 1 || thumbRows > 2000)
+          throw Error(msg('Check the thumb opening and tip length.'))
+        result(msg('Seamed mittens'))
+        choices([msg('Hand × 2'), msg('Thumb × 2')], selectedPart, (i) => (selectedPart = i))
+        say(
+          msg(
+            'Seam each hand, leaving rows {0}–{1} open for the thumb. Seam and attach the thumb tube. Gather both tips.',
+            from + 1,
+            from + depth,
+          ),
+        )
+        if (selectedPart) panel(msg('Thumb × 2'), thumb, thumb, thumbRows)
+        else {
+          const design = tileChart(pattern, centered(w, tile), height, project.settings.mirror)
+          picture(design, parts)
+          const work = sectionWork({ rows: design, colors: pattern.colors }, parts, project)
+          table(
+            [msg('Rows'), msg('Needles'), msg('Passes'), msg('Then')],
+            work.map((part, i) => [
+              part.start + '–' + part.through,
+              needles(part.width, job.bed),
+              part.passes,
+              i === parts.length - 1 ? msg('Finish') : msg('{0} each side', '−1'),
+            ]),
+          )
+          make(design, parts, msg('Hand × 2'))
+        }
+      } else if (style === 2) {
         const w = stitches(n('scarfW'))
         result(msg('Scarf · one flat piece'))
         panel(msg('Scarf'), w, w, rows(n('scarfH')))

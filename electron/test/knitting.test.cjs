@@ -621,3 +621,73 @@ test('localized prompts reorder arguments without interpreting yarn names or use
   }
   assert.equal(msg('Load'), 'Load')
 })
+
+const { inspect, bedState, rowIndex, contrastWarnings, baseColumn } = require('../dist/inspection')
+test('review a broken motif and an isolated stitch without editing the design', () => {
+  const rows = Array.from({ length: 7 }, () => [
+    1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1,
+  ])
+  rows[3][3] = 1
+  const job = jobFor(rows)
+  const snapshot = JSON.stringify(job.rows)
+  const result = inspect(job, [])
+  assert.equal(result.isolated.length, 1)
+  assert.equal(result.mirror.length, 1)
+  assert.equal(result.width, 6)
+  assert.ok(result.repeat.some((f) => f.row === 4 && f.x === 3))
+  assert.equal(JSON.stringify(job.rows), snapshot)
+  assert.deepEqual(contrastWarnings(['#ffffff', '#101010', '#fcfcfc']), ['1 ↔ 3'])
+  const cropped = jobFor([[1, 2, 3, 4]], { mirror: true, copies: 2, range: [96, 99] })
+  for (let x = 0; x < 4; x++)
+    assert.equal(
+      cropped.rows[0][x],
+      baseColumn(cropped, { rows: [[0, 1, 2, 3]], colors: [] }, true, x),
+    )
+})
+test('practice and recovery use the same selections as the printed 391 and ribber fixtures', () => {
+  for (const { job, masks } of require('./designs.cjs').designs) {
+    masks.forEach((expected, i) => {
+      const state = bedState(job, i, 1)
+      assert.equal(
+        state.selected.reduce((n, b, k) => n + (Number(b) << k), 0),
+        expected,
+      )
+      assert.equal(state.side, i % 2 ? 'right' : 'left')
+      assert.equal(rowIndex(job, state.pass.row, i), i - state.pass.ordinal + 1)
+    })
+    assert.equal(bedState(job, masks.length, 1), undefined)
+  }
+  const job = jobFor(
+    [
+      [1, 2],
+      [1, 1],
+      [2, 2],
+    ],
+    { start: 2, repeat: true },
+  )
+  assert.equal(rowIndex(job, 1, 0), job.passCount)
+  assert.equal(rowIndex(job, 3, job.passCount), job.passCount + 6)
+  assert.equal(rowIndex(job, 4, 0), undefined)
+})
+test('swatch projects round trip without changing masks and reject invalid photo data', () => {
+  const { validateProject } = require('../dist/project')
+  const p = structuredClone(require('./kh930-swatch.cjs').project)
+  p.swatch = {
+    name: 'test',
+    tension: '5.5',
+    notes: 'blocked',
+    photo: 'data:image/jpeg;base64,/9j/2Q==',
+  }
+  assert.deepEqual(validateProject(JSON.parse(JSON.stringify(p)), [1]).colors, p.colors)
+  p.swatch.photo = 'invalid'
+  assert.throws(() => validateProject(p, [1]))
+})
+test('mitten tip has paired decreases, enough room for the thumb and a valid final row', () => {
+  const { mitten } = require('../dist/calculations')
+  const s = mitten(59, 94, 36, 13, 14, 200)
+  assert.equal(s.at(-1).through, 94)
+  assert.equal(s[0].width, 59)
+  assert.ok(s.slice(1).every((a, i) => a.width === s[i].width - 2 && a.through > s[i].through))
+  assert.throws(() => mitten(59, 50, 36, 13, 14, 200))
+  assert.throws(() => mitten(115, 94, 36, 13, 14, 112))
+})

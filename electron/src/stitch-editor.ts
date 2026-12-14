@@ -1,3 +1,4 @@
+import { stampTool } from './studio'
 import { msg } from './i18n'
 import { motifs } from './motifs'
 import { paintTargets, placement, selection, Selection } from './stitch-tools'
@@ -99,6 +100,20 @@ export function stitchEditor(name: string, direct = false) {
       },
       options,
     )
+  button('makeStamp').addEventListener(
+    'click',
+    () =>
+      stampTool(chart, brush, (rows) => {
+        select()
+        stamp = rows
+        operation = 'stamp'
+        button('clearArea').disabled = false
+        hint.textContent = msg(
+          'Choose the top left stitch to place the motif. Clear selection cancels.',
+        )
+      }),
+    options,
+  )
   button('motifs').addEventListener(
     'click',
     () => {
@@ -536,6 +551,7 @@ export function stitchEditor(name: string, direct = false) {
     reset,
     palette,
     correct,
+    moveTo,
     get brush() {
       return brush
     },
@@ -544,13 +560,26 @@ export function stitchEditor(name: string, direct = false) {
   return editor
 }
 
-export async function editPixels(pattern: Pattern, name: string, limit: number) {
+export async function editPixels(
+  pattern: Pattern,
+  name: string,
+  limit: number,
+  suggestion?: Point & { yarn: number },
+) {
   const editor = stitchEditor(name, true)
   el('traceMessage').textContent = msg(
     'Right-click to pick a yarn. Use arrows to move, 1–6 to choose yarn and Space to paint. Applying edits clears row notes.',
   )
   const chart = { rows: pattern.rows.map((row) => [...row]).reverse(), colors: [...pattern.colors] }
   editor.show(chart, { limit })
+  if (suggestion) {
+    editor.correct(suggestion.x, suggestion.y, suggestion.yarn)
+    editor.moveTo(suggestion)
+    el('traceMessage').textContent =
+      msg('Preview correction') +
+      ' · ' +
+      msg('Applying affects every copy. Undo or cancel to keep the original.')
+  }
   const result = await editor.result
   if (!result) return
   const rgb = pattern.colors.map((c) => parseInt(c.slice(1), 16))

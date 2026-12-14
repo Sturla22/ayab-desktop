@@ -3,7 +3,9 @@ import { indexPixels, plan, type Mode, type Settings } from './pattern'
 
 export type Section = { through: number; width: number }
 export type Position = { index: number; finished: boolean; direction: number; interrupted: string }
+export type Swatch = { name: string; tension: string; notes: string; photo?: string }
 export type Project = {
+  swatch?: Swatch
   version: 1
   title: string
   pixels: number[][]
@@ -101,7 +103,19 @@ export function validateProject(p: Project, machines: number[]) {
     !p.position
   )
     return invalid()
-  const { settings: s, pixels, position: pos } = p
+  const { settings: s, pixels, position: pos, swatch } = p
+  if (
+    swatch !== undefined &&
+    (!swatch ||
+      typeof swatch.name !== 'string' ||
+      typeof swatch.tension !== 'string' ||
+      typeof swatch.notes !== 'string' ||
+      (swatch.photo !== undefined &&
+        (typeof swatch.photo !== 'string' ||
+          swatch.photo.length > 2000000 ||
+          !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(swatch.photo))))
+  )
+    return invalid()
   const height = pixels.length,
     width = pixels[0]?.length
   const bed = s.machine === 2 ? 112 : 200

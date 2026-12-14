@@ -63,6 +63,7 @@
     <div id="layout">
       <aside>
         <fieldset id="setup">
+          <button id="coach" class="primary"><i data-lucide="flower-2"></i>Knit with me</button>
           <div class="line">
             <h2>Machine setup</h2>
             <div class="spacer"></div>
@@ -130,6 +131,7 @@
             <div>
               <h1 id="name"></h1>
               <div id="size"></div>
+              <small id="safeNotice" hidden>Preview colors only</small>
               <span id="sensors"></span>
             </div>
             <div class="spacer"></div>
@@ -210,6 +212,11 @@
       </div>
       <button class="primary" id="play"></button>
     </footer>
+    <dialog id="dictionary" class="workDialog wide" data-topic="modes"></dialog>
+    <dialog id="designStamp" class="workDialog" data-topic="editing"></dialog>
+    <dialog id="joinPhotos" class="workDialog wide" data-topic="trace"></dialog>
+    <dialog id="notebook" data-topic="swatch-gauge" class="wide"></dialog>
+    <dialog id="assistant" aria-label="Knit with me"></dialog>
     <dialog id="calculators" aria-label="Knitting calculators"></dialog>
     <dialog id="projectMenu" data-topic="projects">
       <div class="line">
@@ -225,7 +232,9 @@
       <button class="full" id="openProject">Open project file</button>
       <button class="full" id="lastMachine" disabled>Recover last machine session</button>
       <div class="divider"></div>
-      <button class="full" id="calcMenu">Calculators</button>
+      <button class="full" id="combine">Join photos</button
+      ><button class="full" id="swatches">Swatch notebook</button
+      ><button class="full" id="calcMenu">Calculators</button>
       <button class="full" id="undoPanel" hidden>Restore project before calculator</button>
       <button class="full" id="shape">Plan garment sections</button>
     </dialog>
@@ -319,7 +328,9 @@
           type="number"
           step="1"
       /></label>
+      <label>Row<input id="recoverRow" type="number" min="1" /></label>
       <p id="restartPreview"></p>
+      <div id="recoverPicture"></div>
       <button class="full primary" id="setPass">Use this pass</button>
     </dialog>
     <dialog id="library" data-topic="images" class="wide">
@@ -352,7 +363,8 @@
         <button data-trace-cancel aria-label="Close"><i data-lucide="x"></i></button>
       </div>
       <div class="traceBar" id="paintTools">
-        <button id="selectArea">Select</button><button id="motifs">My motifs</button>
+        <button id="makeStamp">Create motif</button><button id="selectArea">Select</button
+        ><button id="motifs">My motifs</button>
         <button id="copyArea">Copy</button>
         <button id="moveArea" title="Leave yarn 1 behind">Move</button>
         <button id="tileArea" title="Repeat this selection over the whole design">
@@ -421,7 +433,7 @@
           ></label>
           <button id="traceLearn">Learn key</button>
           <button id="traceSuggest">Suggest key</button>
-          <button id="traceUncertain">Review</button>
+          <button id="similar">Find similar</button><button id="traceUncertain">Review</button>
           <button id="traceClassify">Apply key</button>
           <label id="traceInvertLabel"
             ><input type="checkbox" id="traceInvert" /> Light holes</label
@@ -612,6 +624,17 @@
       <label class="switch"
         >Check GitHub at startup<input type="checkbox" id="autoUpdate" checked
       /></label>
+      <label class="switch">High contrast<input type="checkbox" id="contrast" /></label>
+      <label class="switch"
+        >Accessible preview colors<input type="checkbox" id="safeColors"
+      /></label>
+      <label class="switch">English tooltips<input type="checkbox" id="bilingual" /></label>
+      <label class="switch"
+        >Keyboard shortcuts<input type="checkbox" id="shortcuts" checked
+      /></label>
+      <label
+        >Speech speed<input id="speechRate" type="range" min="0.5" max="1.5" step="0.1" value="1"
+      /></label>
       <button id="prefsDone" class="primary full" data-close>Done</button>
     </dialog>
     <dialog id="placement" data-topic="placement">
@@ -651,7 +674,8 @@
         This creates a public issue on Sturla22/ayab-desktop using GitHub CLI. If unavailable,
         review and submit the draft in your browser. Include only information you want to share.
       </p>
-      <label>Summary<input id="summary" type="text" maxlength="180" /></label>
+      <button class="full" id="translationProblem">Report translation problem</button
+      ><label>Summary<input id="summary" type="text" maxlength="180" /></label>
       <label>Details<textarea id="details" rows="6" maxlength="4000"></textarea></label>
       <label class="switch">Include machine details<input id="share" type="checkbox" /></label>
       <pre id="reportData"></pre>
@@ -756,7 +780,8 @@
         </div>
       </form>
       <button class="primary full" id="openGuide">User guide · F1</button>
-      <button class="full" id="takeTour"><i data-lucide="flower-2"></i>Take the tour</button>
+      <button class="full" id="glossary">Knitting glossary</button
+      ><button class="full" id="takeTour"><i data-lucide="flower-2"></i>Take the tour</button>
       <p>
         Press F1 for offline help with the current tool. Keep the guide beside your project while
         you work.

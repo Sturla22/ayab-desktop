@@ -4,6 +4,7 @@ import { draw } from './fabric'
 import { stitchEditor } from './stitch-editor'
 import { checkRepeat, Correction, extractRepeat, findRepeat } from './trace-repeat'
 import {
+  similarCorrections,
   cardPattern,
   cardRows,
   cellAt,
@@ -80,6 +81,7 @@ export function traceDialog(
     learned = false,
     repeats = false
   let examples: Point[] = []
+  let baseline: number[][] = []
   let uncertain: Correction[] = []
   let issues: Correction[] = []
   let issue = 0
@@ -110,6 +112,7 @@ export function traceDialog(
     button('chooseStage').disabled = learning || !!activeIssue() || !!tile
     button('correctStage').disabled = button('expandPaint').disabled
     button('knitStage').disabled = apply.disabled || !!activeIssue()
+    button('similar').hidden = card || learning || !!tile || apply.disabled
     button('traceLearn').hidden = card
     button('traceSuggest').hidden = !learning
     button('traceUncertain').hidden = learning || !uncertain.length || apply.disabled
@@ -395,6 +398,7 @@ export function traceDialog(
       sourceRow = card.sourceRow
       chart.rows = card.rows
     }
+    baseline = chart.rows.map((r) => r.slice())
     across.max = across.value = String(cols)
     high.max = high.value = String(chart.rows.length)
     if (custom) {
@@ -501,6 +505,24 @@ export function traceDialog(
       'Check the outlined samples. Choose a yarn and click a different example, or apply the key.',
     )
   })
+  on('similar', () => {
+    stopReview()
+    issues = similarCorrections(
+      image,
+      corners,
+      baseline,
+      chart.rows,
+      mode.value === 'symbols',
+      cutoff.valueAsNumber,
+      bend(),
+      weave,
+    )
+    if (!issues.length) {
+      message.textContent = msg('Paint a correction first. No matching stitches found.')
+      return
+    }
+    review()
+  })
   on('traceUncertain', () => {
     issues = uncertain.filter((p) => chart.rows[p.y][p.x] !== p.yarn)
     uncertain = []
@@ -517,6 +539,7 @@ export function traceDialog(
       return
     }
     chart.rows = mapped.rows
+    baseline = chart.rows.map((r) => r.slice())
     if (mode.value !== 'symbols') chart.colors = mapped.colors
     learning = false
     learned = true

@@ -228,8 +228,15 @@ export function trace(
         alternative = 0,
         choice = 0
       templates.forEach((t, id) => {
-        let d = 0
-        for (let j = 0; j < 49; j++) d += mark[j] ^ t[j]
+        // A slightly displaced cross may overlap very little of its example.
+        // Compare ink coverage as well as shape, keeping the same 0–49 scale.
+        let different = 0,
+          balance = 0
+        for (let j = 0; j < 49; j++) {
+          different += mark[j] ^ t[j]
+          balance += mark[j] - t[j]
+        }
+        const d = (different + 3 * Math.abs(balance)) / 4
         if (d < best) {
           second = best
           alternative = choice
@@ -641,4 +648,62 @@ export function cardPattern(rows: number[][], trim: boolean, first: number) {
   const offset = Number.isInteger(first) && first >= 1 && first <= count ? first - 1 : 0
   const sourceRow = (y: number) => top + ((y + count - offset) % count)
   return { rows: Array.from({ length: count }, (_, y) => rows[sourceRow(y)]), sourceRow }
+}
+
+// Reuse painted corrections only within the current aligned crop. Match the
+// original ink shape (or mean colour) as well as the original class. Ambiguous
+// examples cancel each other. Suggestions never paint over user edits.
+export function similarCorrections(
+  image: ImageSource,
+  corners: Point[],
+  before: number[][],
+  after: number[][],
+  symbols: boolean,
+  cutoff: number,
+  bend = 0,
+  weave?: Weave,
+) {
+  const w = before[0].length,
+    h = before.length
+  const sample = sampler(image, corners, bend, weave)
+  function key(x: number, y: number) {
+    let shape = 0,
+      r = 0,
+      g = 0,
+      b = 0
+    for (let j = -2; j <= 2; j++)
+      for (let i = -2; i <= 2; i++) {
+        const pos = sample((x + 0.5 + i * 0.15) / w, (y + 0.5 + j * 0.15) / h)
+        if (symbols) shape = shape * 2 + Number(light(image.data, pos) < cutoff)
+        else {
+          r += image.data[pos]
+          g += image.data[pos + 1]
+          b += image.data[pos + 2]
+        }
+      }
+    return symbols
+      ? shape
+      : Math.floor(r / 400) * 256 + Math.floor(g / 400) * 16 + Math.floor(b / 400)
+  }
+  const edits = new Map<number, Map<number, number>>()
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const from = before[y][x],
+        to = after[y][x]
+      if (from === to) continue
+      if (!edits.has(from)) edits.set(from, new Map())
+      const votes = edits.get(from)!,
+        id = key(x, y)
+      votes.set(id, votes.has(id) && votes.get(id) !== to ? -1 : to)
+    }
+  const suggestions = []
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const from = before[y][x]
+      if (from !== after[y][x] || !edits.has(from)) continue
+      const yarn = edits.get(from)!.get(key(x, y))
+      if (yarn !== undefined && yarn >= 0) suggestions.push({ x, y, yarn })
+      if (suggestions.length === 500) return suggestions
+    }
+  return suggestions
 }

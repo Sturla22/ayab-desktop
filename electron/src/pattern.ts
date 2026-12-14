@@ -129,6 +129,7 @@ export function plan(pattern: Pattern, settings: Settings) {
     height,
     colors,
     first,
+    origin,
     bed,
     machine,
     mode,

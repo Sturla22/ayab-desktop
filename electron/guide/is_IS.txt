@@ -22,6 +22,7 @@ Opnaðu <b>Safn → Prófa fyrstu prjónaprufu</b>. Veldu <b>Mynstur</b> til að
 Ýttu á hægri örina til að færa vagninn eina ferð áfram. Taktu eftir stefnubreytingunni neðst. Veldu <b>Hefja hermun</b> eða <b>Halda áfram</b> til að keyra hermunina og <b>Hlé</b> til að gera hlé.
 Ýttu á <b>F1</b> í AYAB til að fá hjálp við verkfærið sem þú notar. Hafðu gluggann við hlið mynstursins. Hermun og stýring halda áfram þótt þú opnir hjálpina.
 Prófaðu næst að <a href="#trace">lesa inn prentað mynstur</a> eða <a href="#fit-pattern">laga mynstur að breidd stykkis</a>.
+Veldu <b>Prjónum saman</b> (K) og opnaðu mynd af mynsturteikningu. Athugaðu rúðunet og garn og skoðaðu merktar lykkjur. Þú mátt sleppa tillögum. Í <b>Æfðu án vélar</b> velurðu upphafshlið, fylgir örinni og þræðir garnið sem sýnt er. Vistuð staða breytist ekki.
 
 [controls]
 Letur, stækkun og flýtilyklar

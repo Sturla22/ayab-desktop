@@ -22,6 +22,7 @@ Ouvrez <b>Bibliothèque → Essayer un premier échantillon</b>. Choisissez <b>G
 Appuyez sur la flèche droite pour avancer d’un passage. Observez le changement de sens en bas de l’écran. Choisissez <b>Démarrer la simulation</b> ou <b>Reprendre</b> pour lancer la lecture, puis <b>Pause</b> pour l’interrompre.
 Dans AYAB, appuyez sur <b>F1</b> pour obtenir de l’aide sur l’outil en cours. Gardez cette fenêtre à côté de votre motif. La lecture et le fonctionnement du contrôleur se poursuivent pendant la consultation de l’aide.
 Essayez ensuite de <a href="#trace">relever une grille imprimée</a> ou d’<a href="#fit-pattern">adapter un motif à un panneau</a>.
+Choisissez <b>Tricotons ensemble</b> (K) et ouvrez une photo de la grille. Vérifiez le quadrillage, les fils et les mailles signalées. Vous pouvez ignorer une suggestion. Dans <b>S’entraîner sans machine</b>, choisissez le côté de départ, suivez la flèche et enfilez le fil indiqué. La position enregistrée reste inchangée.
 
 [controls]
 Texte, zoom et raccourcis

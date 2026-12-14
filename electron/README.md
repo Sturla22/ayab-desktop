@@ -14,6 +14,18 @@ Choose **Preferences → Language**, then **Done** and reopen the guide with **F
 
 Press **Ctrl+F** to search all topics and **Enter** to open the first match. Choose **Aa** for larger text or **Print guide** for the complete manual. The separate **AYAB manual** link opens the project website.
 
+## From a book photo to the first pass
+
+Save a copy of any project in progress. Keep **Simulation** selected. Choose your machine and knitting mode, then **Knit with me** (K). You can skip ahead or return to any step.
+
+1. **Start with a pattern** → **Trace a photo or chart**. Pick a chart, check the corners and count the stitches. For a split chart, use **Join photos** with two straight, closely cropped photos in reading order. Choose the direction and adjust the overlap until the seam lines up. This join needs manual alignment.
+2. In Trace, check the yarn key. Paint a wrong stitch and choose **Find similar** to review cells with the same original class and a matching symbol or similar color. Conflicting examples are ignored. The examples stay in this crop and are discarded when the grid is rebuilt. **Use pattern** returns you to the assistant.
+3. **Check your pattern** shows long floats, lone stitches surrounded by a single color, differences in nearly mirrored motifs and inconsistencies in repeats. A brightness warning identifies yarns that may be hard to tell apart. The cross marks a suggested change. **Preview correction** opens it in the editor with Undo available. A float suggestion adds a visible stitch, and a change to the base image affects every copy. Skip intentional details. Check the result again after applying any edit.
+4. **Machine setup** shows the working range, yarns and expected needle selection. Expand **Selected needles** for a list. The carriage sketch is a reminder for the chosen technique. Check the controls on your model before moving the carriage. See [AYAB carriage and threading notes](https://www.ayab-knitting.com/tips-n-tricks/) and the [Brother KH-930 manual](https://manualzz.com/doc/54953410/brother-kh-930-owner-manual) for pattern selection, MC and PART settings. Use the matching ribber manual for two beds.
+5. **Practice without a machine**. Choose a starting side and follow the selection arrow. Load the yarn shown and make the return trip. A wrong direction or missing yarn leaves the practice pass unchanged. The diagram uses the same needle selections as the controller. It cannot sense the actual machine, tension or fabric. Closing practice leaves your saved pass alone.
+
+For a real interruption, stop the carriage. Open **Recover** or use **Troubleshooting**. Enter the first design row you need to knit again, then choose the exact pass if part of that row is complete. Compare neighboring rows, the selected needles, yarn and carriage side with your work. A direction appears only when known. Confirm the pass before reconnecting.
+
 ## Take the guided tour
 
 Choose **Start tour** on first launch or **Help (?) → Take the tour** whenever the machine and simulation are idle. Follow the highlights with **Next** and **Back** or the right and left arrow keys. **Esc** exits at any time. The tour leaves your pattern, pass and connection unchanged.
@@ -39,6 +51,12 @@ The latest design and pass reopen locally in Simulation. Save a named file befor
 
 Choose **Advanced** to adjust repeats, offset and mirroring. Simple setup keeps custom values visible. **Full-screen knitting** beside the bottom playback controls enlarges the direction, yarn, pass and row notes. Use **Back to design** to return.
 
+### Keep a swatch with a project
+
+Use **Project → Swatch notebook**. Enter tension, stitches and design rows per 10 cm, notes and an optional photo. **Save swatch** adds a local snapshot including the current pattern, yarn names, settings and pass. One star marks the same machine and mode. Two stars also indicate matching yarn names. Compare the tension and material before choosing **Apply gauge**.
+
+Choose **Save project with photo** to take that entry to another computer as a single project. The file includes your notes and a reduced JPEG of the swatch, so check them before sharing. Keep the original photo separately. Opening the file restores the project in Simulation. To keep a local notebook entry on the other computer, open the notebook and save the swatch there.
+
 ## Knitting calculators
 
 Open the calculator icon beside **Edit** or use **Project → Calculators**. Choose centimeters or inches. Gauge is expressed per 10 cm or per 4 inches, with the small difference converted automatically. Values shown without a saved gauge are examples. Replace them with measurements from a washed, blocked swatch in your technique.
@@ -47,7 +65,7 @@ Open the calculator icon beside **Edit** or use **Project → Calculators**. Cho
 2. **Fit pattern** uses the base image and suggests an exact horizontal repeat when available. To use part of the image, specify the number of stitches from its left edge. Enter a finished panel width including seam allowances. Compare actual sizes and needle ranges, choose whole repeats, trim the edges or add plain stitches in a chosen yarn. With an eight-stitch tile, 28 stitches per 10 cm and a 42 cm target, compare 112, 118 and 120 stitches.
 3. **Convert pattern** recalculates one flat piece from hand-pattern counts and gauge, finished dimensions or machine counts. Review the rounded size. The chart repeats and crops to cover the piece. This does not translate stitch instructions or reshape a motif.
 4. **Shape a piece** distributes paired edge changes across design rows. For a 48 to 56 stitch taper over 40 rows, shape after rows 8, 16, 24 and 32. After finishing each section, make the transfers by hand, confirm **Next section** and reconnect. The separate across-row transfer and plain stockinette short-row worksheets are manual guides.
-5. **Garments** creates a scarf, seamed gathered hat or drop-shoulder boat-neck sweater from the current design. For a sweater, enter total ease, seam allowance per edge and the upper arm circumference including ease. Save the body and sleeve separately from the same worksheet. Knit two of each. Check seam lengths, openings, shaping stops and finished size before knitting.
+5. **Garments** creates a scarf, seamed gathered hat, pair of seamed mittens or drop-shoulder boat-neck sweater from the current design. For mittens, enter finished measurements including the desired ease. Save the hand and thumb separately and knit two of each. Leave the marked rows open in the hand seam, attach the thumb tube and gather the tips. Shape by hand. For a sweater, enter total ease, seam allowance per edge and the upper arm circumference including ease. Save the body and sleeve separately from the same worksheet. Knit two of each. Check seam lengths, openings, shaping stops and finished size before knitting.
 6. **Yarn & cones** uses the full sample area and measured yarn weight. For colorwork, weigh each cone before and after making a representative swatch. Include a reserve. **My cones** saves named length and weight measurements on this computer. Reweigh and update manually. Nothing is deducted automatically. To combine two strands, enter the combined sample mass and both lengths in meters per 100 grams.
 7. **Knitting time** counts planned passes and changes. Enter your own timings. Choose the whole job, the displayed pass onward or all saved single-bed sections. For continuous jobs enter a finite number of passes. Include the first yarn and selection traverse in setup time.
 8. **Bands & buttons** maps pickups along an edge and distributes openings after margins. **Neck & arms** gives a suggested round or V opening with cumulative edge counts. These are manual planning aids. Check rib alignment, carriage side and holding technique yourself.
@@ -57,6 +75,9 @@ Open the calculator icon beside **Edit** or use **Project → Calculators**. Cho
 See [research and worked examples](KNITTING-CALCULATORS.md) for the calculations and machine limits.
 
 ## Make the pattern easier to see
+
+- **Preferences** includes high contrast, alternative preview colors, optional English tooltips, keyboard shortcuts and speech speed. Preview colors leave the yarn assignments and exported PNG unchanged.
+- **Help → Knitting glossary** accepts English and translated terms. In a translated interface use **Feedback → Report translation problem** to add the original and translated wording to a draft. Review it before posting.
 
 - Select **Aa** in the header for larger text and controls. AYAB remembers this setting on the computer.
 - At **100%**, the preview fits the whole design to the available space, preserving the stitch proportions. The pass chart moves beside tall patterns when that gives you larger stitches. Choose **Enlarge** in the preview toolbar to hide setup and passes together. Press the same button to restore them.
@@ -82,6 +103,8 @@ The guide lets you revisit any available step. **Choose** opens first for large 
 6. Check the size, colors and orientation in **Knit**. Printed pass charts such as Brother 391 are binary needle selections. Their margin numbers and yarn sequence are not inferred. Select **Use pattern** or **Use tile**, then **Export PNG**. Each stitch becomes one pixel. Tracing clears mirroring and switches two-color-only modes to multicolor slip when the result needs more yarns. Cancel leaves the current design unchanged.
 
 ## Edit individual stitches
+
+Choose **Create motif** inside the stitch editor for a diamond, rectangle outline, oval, star, patterned border, lettering or a two-yarn stencil from an SVG. Choose width, height, yarns and a border variation. Check the preview, choose **Place motif** and click its top left stitch. The background yarn replaces existing stitches inside the rectangle. Use Undo to try another placement.
 
 Open **Edit → Edit pixels** to paint an existing design, including a stitch-sized PNG. The same controls are available under **Paint** in Trace.
 
