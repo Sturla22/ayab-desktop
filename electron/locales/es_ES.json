@@ -17,7 +17,6 @@
   "Large text and controls": "Texto y controles grandes",
   "Large text": "Texto grande",
   "Preferences": "Preferencias",
-  "Send feedback on GitHub": "Enviar comentarios en GitHub",
   "Feedback": "Comentarios",
   "Help and guided tour · F1 opens the user guide": "Ayuda y visita guiada · F1 abre la guía de uso",
   "Help and releases": "Ayuda y versiones",
@@ -221,7 +220,6 @@
   "Last row": "Última fila",
   "For shaping, finish one section before changing the needle range.": "Para dar forma al tejido, termina la sección antes de cambiar el intervalo de agujas.",
   "Apply": "Aplicar",
-  "This creates a public issue on Sturla22/ayab-desktop using GitHub CLI. If unavailable, review and submit the draft in your browser. Include only information you want to share.": "GitHub CLI creará una incidencia pública en Sturla22/ayab-desktop. Si la herramienta no está disponible, revisa y envía el borrador desde el navegador. Incluye solo la información que quieras compartir.",
   "Summary": "Resumen",
   "Details": "Detalles",
   "Include machine details": "Incluir datos de la máquina",
@@ -825,7 +823,6 @@
   "Choose how to knit": "Elegir cómo tejer",
   "Select your machine and mode. Two-color Fair Isle uses both yarns together. Multicolor slip uses one yarn at a time. Row 1 starts at the bottom.": "Selecciona la máquina y el modo. El jacquard a dos colores (Fair Isle) usa ambos hilos juntos. El punto deslizado multicolor usa un hilo cada vez. La fila 1 está abajo.",
   "Place the pattern": "Colocar el motivo",
-  "Choose Advanced to see Repeats and Offset. Add copies side by side or move the design left or right. Check the needle range under the green bar.": "Elige «Opciones avanzadas» para ver «Repeticiones» y «Desplazamiento». Añade copias una junto a otra o mueve el diseño a izquierda o derecha. Comprueba el intervalo de agujas bajo la barra verde.",
   "Plan your yarn changes": "Planificar los cambios de hilo",
   "Choose Plan yarns to name each color, assign feeders and add row notes. Apply plan shows those names in the prompts as you knit.": "Elige «Planificar hilos» para nombrar cada color, asignar guiahílos y añadir notas por fila. «Aplicar plan» muestra esos nombres en las indicaciones mientras tejes.",
   "Check the stitches": "Comprobar los puntos",
@@ -960,5 +957,12 @@
   "Times": "Veces",
   "Unlink": "Desvincular",
   "Update from {0}": "Actualizar desde {0}",
-  "Use machine, yarns and gauge": "Usar máquina, hilos y muestra"
+  "Use machine, yarns and gauge": "Usar máquina, hilos y muestra",
+  "Repeat & mirror": "Repetir y reflejar",
+  "Rotate & flip": "Girar y voltear",
+  "Fit repeats": "Ajustar repeticiones",
+  "Copy feedback": "Copiar comentarios",
+  "Copy your feedback and paste it into a message or email. Posting publicly on GitHub requires sign-in.": "Copia tus comentarios y pégalos en un mensaje o correo electrónico. Para publicar en GitHub debes iniciar sesión.",
+  "Copied. Paste it into a message or email.": "Texto copiado. Pégalo en un mensaje o correo electrónico.",
+  "Fit repeats places as many whole copies side by side as will fit. Check the first and last needles above the preview.": "«Ajustar repeticiones» coloca tantas copias completas como quepan una al lado de otra. Comprueba la primera y la última aguja encima de la vista previa."
 }

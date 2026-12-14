@@ -451,6 +451,41 @@ function resetPattern(keepYarns = false) {
   pattern = { ...source, colors }
   rebuild()
 }
+function offsetLimits(space: number, alignment: Settings['align']) {
+  const base = alignment === 'left' ? 0 : alignment === 'right' ? space : Math.ceil(space / 2)
+  return [Math.min(0, space) - base, Math.max(0, space) - base] as const
+}
+
+// One pixel per stitch for both the bed map and PNG export.
+function paintChart(canvas: HTMLCanvasElement, job: Job) {
+  canvas.width = job.width
+  canvas.height = job.height
+  const ctx = canvas.getContext('2d')!
+  job.rows.forEach((r, i) =>
+    r.forEach((y, x) => {
+      ctx.fillStyle = job.colors[y]
+      ctx.fillRect(x, job.height - i - 1, 1, 1)
+    }),
+  )
+}
+
+// The green bar is the working range. The artwork can be narrower on a ribber.
+function bedMap(id: string, preview: Job) {
+  const map = $(id)
+  const canvas = map.querySelector('canvas')!
+  const rail = map.querySelector<HTMLElement>('.working')!
+  const { bed, left, right, first, width } = preview
+  const percent = (n: number) => (100 * n) / bed + '%'
+  paintChart(canvas, preview)
+  canvas.style.left = percent(first)
+  canvas.style.width = percent(width)
+  canvas.style.height = 'auto'
+  rail.style.left = percent(left)
+  rail.style.width = percent(right - left + 1)
+  map.style.setProperty('--pitch', percent(1))
+  map.title =
+    msg('Pattern preview') + ' · ' + needle(first, bed) + ' – ' + needle(first + width - 1, bed)
+}
 function rebuild(preserve = false) {
   dirty = true
   stopPlaying()
@@ -458,8 +493,7 @@ function rebuild(preserve = false) {
     bed = bedWidth(machine)
   const copies = value('copies', 1, Math.floor(bed / pixels[0].length))
   const space = (range ? range[1] - range[0] + 1 : bed) - pixels[0].length * copies
-  const base = align === 'left' ? 0 : align === 'right' ? space : Math.ceil(space / 2)
-  const offset = value('offset', Math.min(0, space) - base, Math.max(0, space) - base)
+  const offset = value('offset', ...offsetLimits(space, align))
   const mode = input('mode').value as Mode
   select('mode').title = select('mode').selectedOptions[0].text
   input('limit').disabled = mode === 'single' || mode === 'circular'
@@ -510,12 +544,8 @@ function rebuild(preserve = false) {
   text('left', 'L' + bed / 2)
   text('right', 'R' + bed / 2)
   text('needles', needle(job.left, bed) + ' – ' + needle(job.right, bed))
-  $('range').style.cssText =
-    'margin-left:' +
-    (job.left * 100) / bed +
-    '%;width:' +
-    ((job.right - job.left + 1) * 100) / bed +
-    '%'
+  $('chartEdges').firstElementChild!.textContent = needle(job.first, bed)
+  $('chartEdges').lastElementChild!.textContent = needle(job.first + job.width - 1, bed)
   palette()
   preview()
   render()
@@ -527,6 +557,7 @@ function ball(color: string) {
   return shape
 }
 function palette() {
+  bedMap('bed', job)
   $('yarns').replaceChildren()
   job.colors.forEach((c, i) => {
     const label = document.createElement('label'),
@@ -544,6 +575,7 @@ function palette() {
       job.colors[i] = color.value
       sample.style.setProperty('--yarn', color.value)
       code.textContent = color.value.toUpperCase()
+      bedMap('bed', job)
       preview()
       render()
     }
@@ -1029,15 +1061,7 @@ document.ondrop = (e) => {
 }
 $('save').onclick = () => {
   const canvas = document.createElement('canvas')
-  canvas.width = job.width
-  canvas.height = job.height
-  const ctx = canvas.getContext('2d')!
-  job.rows.forEach((r, i) =>
-    r.forEach((y, x) => {
-      ctx.fillStyle = job.colors[y]
-      ctx.fillRect(x, job.height - i - 1, 1, 1)
-    }),
-  )
+  paintChart(canvas, job)
   const a = document.createElement('a')
   a.download = title + '.png'
   a.href = canvas.toDataURL()
@@ -1459,6 +1483,66 @@ dialog('preferences').onclose = async () => {
   await translate()
   rebuild(true)
 }
+$('rotateFlip').onclick = () => btn('edit').click()
+function placementPreview() {
+  const manual = input('manual').checked
+  const bed = job.bed
+  const left = manual ? select('from').selectedIndex : 0
+  const right = manual ? select('to').selectedIndex : bed - 1
+  const available = right - left + 1
+  const copies = input('placeCopies')
+  const offset = input('placeOffset')
+  const alignment = input('align').value as Settings['align']
+  const [min, max] = offsetLimits(available - pixels[0].length * copies.valueAsNumber, alignment)
+  offset.min = String(min)
+  offset.max = String(max)
+  btn('fitCopies').disabled = available < pixels[0].length
+  const invalid = available < 2 || !copies.validity.valid || !offset.validity.valid
+  btn('place').disabled = invalid
+  $('bedPreview').hidden = invalid
+  if (invalid) {
+    text('firstNeedle', '—')
+    text('lastNeedle', '—')
+    text('bedWidth', '')
+    text(
+      'designNeedles',
+      available < 2
+        ? msg('Choose at least two needles, from left to right.')
+        : msg('Check the pattern width, needle position and start row.'),
+    )
+    return
+  }
+  const proposed = plan(pattern, {
+    ...settings,
+    align: alignment,
+    range: manual ? [left, right] : undefined,
+    copies: copies.valueAsNumber,
+    offset: offset.valueAsNumber,
+    mirror: input('placeMirror').checked,
+  })
+  bedMap('bedPreview', proposed)
+  text('firstNeedle', needle(proposed.left, bed))
+  text('lastNeedle', needle(proposed.right, bed))
+  text('bedWidth', proposed.right - proposed.left + 1 + ' ' + msg('stitches'))
+  text('designNeedles', $('bedPreview').title)
+  if (!manual) {
+    select('from').selectedIndex = proposed.left
+    select('to').selectedIndex = proposed.right
+  }
+}
+$('fitCopies').onclick = () => {
+  const available = input('manual').checked
+    ? select('to').selectedIndex - select('from').selectedIndex + 1
+    : job.bed
+  input('placeCopies').value = String(Math.floor(available / pixels[0].length))
+  input('placeOffset').value = '0'
+  placementPreview()
+}
+for (const id of ['align', 'from', 'to', 'placeCopies', 'placeOffset', 'placeMirror'])
+  $(id).oninput = () => {
+    if (id !== 'placeOffset' && id !== 'placeMirror') input('placeOffset').value = '0'
+    placementPreview()
+  }
 $('rangeSetup').onclick = () => {
   const bed = job.bed
   for (const id of ['from', 'to']) {
@@ -1475,10 +1559,19 @@ $('rangeSetup').onclick = () => {
   input('endRow').min = String(settings.start)
   input('endRow').max = String(job.height)
   input('endRow').disabled = !!job.repeat
+  input('placeCopies').max = input('copies').max
+  input('placeCopies').value = String(settings.copies)
+  input('placeMirror').checked = settings.mirror
+  input('placeOffset').value = String(settings.offset)
+  text('bedLeft', needle(0, bed))
+  text('bedRight', needle(bed - 1, bed))
+  placementPreview()
   dialog('placement').showModal()
 }
 $('manual').onchange = () => {
   select('from').disabled = select('to').disabled = !input('manual').checked
+  input('placeOffset').value = '0'
+  placementPreview()
 }
 $('repeat').onchange = () => (input('endRow').disabled = input('repeat').checked)
 $('place').onclick = () => {
@@ -1494,7 +1587,9 @@ $('place').onclick = () => {
   endRow = input('repeat').checked ? undefined : input('endRow').valueAsNumber || undefined
   range = input('manual').checked ? [l, r] : undefined
   align = input('align').value as Settings['align']
-  input('offset').value = '0'
+  input('offset').value = input('placeOffset').value
+  input('copies').value = input('placeCopies').value
+  input('mirror').checked = input('placeMirror').checked
   dialog('placement').close()
   rebuild()
 }
@@ -1685,6 +1780,7 @@ $('scan').onclick = async () => {
   }
 }
 $('feedback').onclick = () => {
+  text('copyStatus', '')
   input('share').checked = false
   text(
     'reportData',
@@ -1703,23 +1799,29 @@ $('feedback').onclick = () => {
   )
   dialog('report').showModal()
 }
-$('submit').onclick = async () => {
+$('copyReport').onclick = () => sendFeedback('copy')
+$('submit').onclick = () => sendFeedback('github')
+dialog('report').oninput = () => text('copyStatus', '')
+async function sendFeedback(action: 'copy' | 'github') {
   const title = input('summary').value.trim(),
     body = input('details').value.trim()
-  if (!title || !body) return void ask(msg('Feedback'), msg('Add a summary and details first.'))
-  btn('submit').disabled = true
+  if (action === 'copy' ? !body && !title : !title || !body)
+    return void ask(msg('Feedback'), msg('Add a summary and details first.'))
+  btn('copyReport').disabled = btn('submit').disabled = true
   try {
     const result = await window.ayab.feedback(
       title,
       body + (input('share').checked ? '\n\n' + $('reportData').textContent : ''),
+      action,
     )
+    if (action === 'copy') return text('copyStatus', result.message)
     dialog('report').close()
     if (result.created) input('summary').value = input('details').value = ''
     void ask(msg('Feedback'), result.message)
   } catch (e) {
     void ask(msg('Could not submit'), String(e))
   } finally {
-    btn('submit').disabled = false
+    btn('copyReport').disabled = btn('submit').disabled = false
   }
 }
 let versionLabel: (() => string) | undefined

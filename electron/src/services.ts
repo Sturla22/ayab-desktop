@@ -1,5 +1,5 @@
 import { msg, setMessages } from './i18n'
-import { app, ipcMain, shell, dialog, BrowserWindow } from 'electron'
+import { app, ipcMain, shell, dialog, BrowserWindow, clipboard } from 'electron'
 import { join, basename, resolve } from 'node:path'
 import { Asset, Release, github, unoRelease, downloadUno } from './releases'
 import { readFile, mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -111,7 +111,7 @@ export function services(win: BrowserWindow, busy: () => boolean) {
   })
   ipcMain.handle('check', check)
   ipcMain.handle('download', () => download && shell.openExternal(download))
-  ipcMain.handle('feedback', async (_, title: string, body: string) => {
+  ipcMain.handle('feedback', async (_, title: string, body: string, action: 'copy' | 'github') => {
     const subject = '[Electron] ' + title.trim()
     const content =
       body.trim() +
@@ -121,6 +121,10 @@ export function services(win: BrowserWindow, busy: () => boolean) {
       process.platform +
       ' ' +
       process.arch
+    if (action !== 'github') {
+      clipboard.writeText([title.trim(), content.trim()].filter(Boolean).join('\n\n'))
+      return { created: false, message: msg('Copied. Paste it into a message or email.') }
+    }
     try {
       const { stdout } = await run(
         'gh',

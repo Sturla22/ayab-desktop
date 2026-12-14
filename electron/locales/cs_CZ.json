@@ -17,7 +17,6 @@
   "Large text and controls": "Velké písmo a ovládací prvky",
   "Large text": "Velké písmo",
   "Preferences": "Předvolby",
-  "Send feedback on GitHub": "Odeslat zpětnou vazbu na GitHub",
   "Feedback": "Zpětná vazba",
   "Help and guided tour · F1 opens the user guide": "Nápověda a prohlídka · F1 otevře uživatelskou příručku",
   "Help and releases": "Nápověda a vydání",
@@ -221,7 +220,6 @@
   "Last row": "Poslední řada",
   "For shaping, finish one section before changing the needle range.": "Při tvarování dokončete úsek, než změníte rozsah jehel.",
   "Apply": "Použít",
-  "This creates a public issue on Sturla22/ayab-desktop using GitHub CLI. If unavailable, review and submit the draft in your browser. Include only information you want to share.": "GitHub CLI vytvoří veřejné hlášení v repozitáři Sturla22/ayab-desktop. Pokud GitHub CLI není k dispozici, zkontrolujte a odešlete návrh v prohlížeči. Uveďte jen údaje, které chcete sdílet.",
   "Summary": "Shrnutí",
   "Details": "Podrobnosti",
   "Include machine details": "Připojit údaje o stroji",
@@ -825,7 +823,6 @@
   "Choose how to knit": "Vyberte způsob pletení",
   "Select your machine and mode. Two-color Fair Isle uses both yarns together. Multicolor slip uses one yarn at a time. Row 1 starts at the bottom.": "Zvolte stroj a režim. Dvoubarevný vzor Fair Isle používá obě příze současně. Při vícebarevném pletení se snímanými oky se používá vždy jedna příze. Řada 1 začíná dole.",
   "Place the pattern": "Umístěte vzor",
-  "Choose Advanced to see Repeats and Offset. Add copies side by side or move the design left or right. Check the needle range under the green bar.": "V části „Pokročilé“ najdete volby „Opakování“ a „Posun“. Přidejte kopie vedle sebe nebo posuňte návrh doleva či doprava. Zkontrolujte rozsah jehel pod zeleným pruhem.",
   "Plan your yarn changes": "Naplánujte výměny přízí",
   "Choose Plan yarns to name each color, assign feeders and add row notes. Apply plan shows those names in the prompts as you knit.": "Otevřete „Plán přízí“, pojmenujte barvy, přiřaďte vodiče a přidejte poznámky k řadám. Po kliknutí na „Použít plán“ se názvy objeví v pokynech při pletení.",
   "Check the stitches": "Zkontrolujte oka",
@@ -960,5 +957,12 @@
   "Times": "Počet opakování",
   "Unlink": "Zrušit propojení",
   "Update from {0}": "Aktualizovat podle {0}",
-  "Use machine, yarns and gauge": "Použít stroj, příze a hustotu pletení"
+  "Use machine, yarns and gauge": "Použít stroj, příze a hustotu pletení",
+  "Repeat & mirror": "Opakovat a zrcadlit",
+  "Rotate & flip": "Otočit a převrátit",
+  "Fit repeats": "Vyplnit vzorem",
+  "Copy feedback": "Kopírovat zpětnou vazbu",
+  "Copy your feedback and paste it into a message or email. Posting publicly on GitHub requires sign-in.": "Zkopírujte zpětnou vazbu a vložte ji do zprávy nebo e-mailu. Veřejné zveřejnění na GitHubu vyžaduje přihlášení.",
+  "Copied. Paste it into a message or email.": "Zkopírováno. Vložte text do zprávy nebo e-mailu.",
+  "Fit repeats places as many whole copies side by side as will fit. Check the first and last needles above the preview.": "Volba „Vyplnit vzorem“ umístí vedle sebe co nejvíce celých opakování. Nad náhledem zkontrolujte první a poslední jehlu."
 }

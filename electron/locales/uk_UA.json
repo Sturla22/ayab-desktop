@@ -17,7 +17,6 @@
   "Large text and controls": "Великий текст і елементи керування",
   "Large text": "Великий текст",
   "Preferences": "Налаштування",
-  "Send feedback on GitHub": "Залишити відгук на GitHub",
   "Feedback": "Відгук",
   "Help and guided tour · F1 opens the user guide": "Довідка й огляд · F1 відкриває посібник користувача",
   "Help and releases": "Довідка й випуски",
@@ -221,7 +220,6 @@
   "Last row": "Останній ряд",
   "For shaping, finish one section before changing the needle range.": "Щоб змінити форму деталі, завершіть ділянку, перш ніж змінювати діапазон голок.",
   "Apply": "Застосувати",
-  "This creates a public issue on Sturla22/ayab-desktop using GitHub CLI. If unavailable, review and submit the draft in your browser. Include only information you want to share.": "GitHub CLI створить публічне звернення в Sturla22/ayab-desktop. Якщо GitHub CLI недоступний, перевірте й надішліть чернетку в браузері. Укажіть лише ті відомості, якими хочете поділитися.",
   "Summary": "Короткий опис",
   "Details": "Подробиці",
   "Include machine details": "Додати відомості про машину",
@@ -825,7 +823,6 @@
   "Choose how to knit": "Виберіть спосіб в’язання",
   "Select your machine and mode. Two-color Fair Isle uses both yarns together. Multicolor slip uses one yarn at a time. Row 1 starts at the bottom.": "Виберіть машину й режим. У двоколірному жакарді Fair Isle використовуються обидві нитки разом, у багатоколірному в’язанні зі знятими петлями — по одній. Ряд 1 розташований унизу.",
   "Place the pattern": "Розмістіть візерунок",
-  "Choose Advanced to see Repeats and Offset. Add copies side by side or move the design left or right. Check the needle range under the green bar.": "У розділі «Додатково» є параметри «Повтори» та «Зміщення». Розмістіть копії поруч або посуньте візерунок ліворуч чи праворуч. Перевірте діапазон голок під зеленою смугою.",
   "Plan your yarn changes": "Сплануйте зміни ниток",
   "Choose Plan yarns to name each color, assign feeders and add row notes. Apply plan shows those names in the prompts as you knit.": "Відкрийте «План ниток», щоб дати назви кольорам, призначити нитководи й додати нотатки до рядів. Натисніть «Застосувати план», і назви з’являться в підказках під час в’язання.",
   "Check the stitches": "Перевірте петлі",
@@ -960,5 +957,12 @@
   "Times": "Кількість повторів",
   "Unlink": "Розірвати зв’язок",
   "Update from {0}": "Оновити з {0}",
-  "Use machine, yarns and gauge": "Застосувати машину, пряжу та щільність"
+  "Use machine, yarns and gauge": "Застосувати машину, пряжу та щільність",
+  "Repeat & mirror": "Повтор і відображення",
+  "Rotate & flip": "Поворот і перевертання",
+  "Fit repeats": "Вмістити рапорти",
+  "Copy feedback": "Копіювати відгук",
+  "Copy your feedback and paste it into a message or email. Posting publicly on GitHub requires sign-in.": "Скопіюйте відгук і вставте його в повідомлення або лист. Для публікації на GitHub потрібно ввійти в обліковий запис.",
+  "Copied. Paste it into a message or email.": "Скопійовано. Вставте текст у повідомлення або лист.",
+  "Fit repeats places as many whole copies side by side as will fit. Check the first and last needles above the preview.": "Кнопка «Вмістити рапорти» розміщує в ряд стільки цілих рапортів, скільки поміститься. Перевірте першу й останню голки над попереднім переглядом."
 }

@@ -26,8 +26,12 @@ const bridge = {
   download: () => ipcRenderer.invoke('download'),
   flash: (port: string, choice: string): Promise<boolean> =>
     ipcRenderer.invoke('flash', port, choice),
-  feedback: (title: string, body: string): Promise<{ created: boolean; message: string }> =>
-    ipcRenderer.invoke('feedback', title, body),
+  feedback: (
+    title: string,
+    body: string,
+    action: 'copy' | 'github',
+  ): Promise<{ created: boolean; message: string }> =>
+    ipcRenderer.invoke('feedback', title, body, action),
   stop: (): Promise<void> => ipcRenderer.invoke('stop'),
   userGuide: (topic: string, locale: string): Promise<void> =>
     ipcRenderer.invoke('user-guide', topic, locale),

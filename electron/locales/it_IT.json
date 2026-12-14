@@ -17,7 +17,6 @@
   "Large text and controls": "Testo e comandi grandi",
   "Large text": "Testo grande",
   "Preferences": "Preferenze",
-  "Send feedback on GitHub": "Invia una segnalazione su GitHub",
   "Feedback": "Segnalazioni",
   "Help and guided tour · F1 opens the user guide": "Aiuto e visita guidata · F1 apre la guida all’uso",
   "Help and releases": "Aiuto e versioni",
@@ -221,7 +220,6 @@
   "Last row": "Ultima riga",
   "For shaping, finish one section before changing the needle range.": "Per sagomare il tessuto, completa la sezione prima di cambiare l’intervallo di aghi.",
   "Apply": "Applica",
-  "This creates a public issue on Sturla22/ayab-desktop using GitHub CLI. If unavailable, review and submit the draft in your browser. Include only information you want to share.": "GitHub CLI creerà una segnalazione pubblica su Sturla22/ayab-desktop. Se lo strumento non è disponibile, controlla e invia la bozza nel browser. Includi solo le informazioni che vuoi condividere.",
   "Summary": "Riepilogo",
   "Details": "Dettagli",
   "Include machine details": "Includi dati della macchina",
@@ -825,7 +823,6 @@
   "Choose how to knit": "Scegliere la modalità di lavorazione",
   "Select your machine and mode. Two-color Fair Isle uses both yarns together. Multicolor slip uses one yarn at a time. Row 1 starts at the bottom.": "Seleziona la macchina e la modalità. Fair Isle a due colori usa entrambi i filati insieme. La modalità a maglie passate a più colori usa un filato alla volta. La riga 1 è in basso.",
   "Place the pattern": "Posizionare il motivo",
-  "Choose Advanced to see Repeats and Offset. Add copies side by side or move the design left or right. Check the needle range under the green bar.": "Scegli «Avanzate» per vedere «Ripetizioni» e «Spostamento». Affianca più copie o sposta il disegno a sinistra o a destra. Controlla l’intervallo di aghi sotto la barra verde.",
   "Plan your yarn changes": "Pianificare i cambi di filato",
   "Choose Plan yarns to name each color, assign feeders and add row notes. Apply plan shows those names in the prompts as you knit.": "Scegli «Pianifica i filati» per dare un nome a ogni colore, assegnare i guidafili e aggiungere note per riga. «Applica piano» mostra questi nomi nelle indicazioni durante la lavorazione.",
   "Check the stitches": "Controllare le maglie",
@@ -960,5 +957,12 @@
   "Times": "Volte",
   "Unlink": "Scollega",
   "Update from {0}": "Aggiorna da {0}",
-  "Use machine, yarns and gauge": "Usa macchina, filati e campione"
+  "Use machine, yarns and gauge": "Usa macchina, filati e campione",
+  "Repeat & mirror": "Ripeti e specchia",
+  "Rotate & flip": "Ruota e capovolgi",
+  "Fit repeats": "Adatta ripetizioni",
+  "Copy feedback": "Copia segnalazione",
+  "Copy your feedback and paste it into a message or email. Posting publicly on GitHub requires sign-in.": "Copia la segnalazione e incollala in un messaggio o in un’email. Per pubblicarla su GitHub devi accedere.",
+  "Copied. Paste it into a message or email.": "Testo copiato. Incollalo in un messaggio o in un’email.",
+  "Fit repeats places as many whole copies side by side as will fit. Check the first and last needles above the preview.": "«Adatta ripetizioni» affianca il maggior numero possibile di motivi interi. Controlla il primo e l’ultimo ago sopra l’anteprima."
 }

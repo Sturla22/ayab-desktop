@@ -232,15 +232,157 @@ input[type='number']::-webkit-inner-spin-button {
   background: var(--edge);
   margin: 22px 0;
 }
-#bed {
-  margin: 17px 0 6px;
-  height: 15px;
-  background: #d4dee1;
-  mask: repeating-linear-gradient(to right, black 0 2px, transparent 2px 5px);
+.bedMap {
+  --depth: 54px;
+  position: relative;
+  height: calc(var(--depth) + 14px);
+  margin: 10px 0 5px;
+  border-radius: 6px;
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(50% - 1px),
+      #748c99 0 calc(50% + 1px),
+      transparent 0
+    ),
+    #eff4f6;
 }
-#range {
-  height: 100%;
+.bedMap canvas {
+  position: absolute;
+  bottom: 15px;
+  min-height: 8px;
+  max-height: var(--depth);
+  image-rendering: pixelated;
+  outline: 1px solid #172d4060;
+}
+.bedMap::after,
+.bedMap .working {
+  position: absolute;
+  bottom: 0;
+  height: 11px;
+}
+.bedMap::after {
+  content: '';
+  left: 0;
+  right: 0;
+  background: repeating-linear-gradient(to right, #465d6855 0 1px, transparent 1px var(--pitch));
+}
+.bedMap .working {
   background: var(--green);
+  border-inline: 1px solid #00413b;
+}
+#rotateFlip,
+#rangeSetup {
+  background: var(--soft);
+  color: var(--green);
+  white-space: normal;
+  height: auto;
+  min-height: var(--target);
+  padding-block: 5px;
+}
+#rangeSetup {
+  flex: 1;
+}
+#rotateFlip {
+  width: 100%;
+  margin-top: 8px;
+}
+#placement {
+  width: min(900px, 96vw);
+  max-height: 96vh;
+  overflow: auto;
+}
+#bedPreview {
+  --depth: clamp(60px, 14vh, 164px);
+}
+.bedReadout,
+.bedScale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+}
+.bedReadout span {
+  display: flex;
+  gap: 0.4em;
+  align-items: baseline;
+}
+.bedReadout strong {
+  color: var(--green);
+  font-size: 1.16rem;
+}
+.bedScale strong {
+  text-align: center;
+}
+.bedOptions {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 28px;
+}
+.bedOptions .pair {
+  align-items: flex-end;
+}
+.bedOptions p {
+  font-size: 0.94rem;
+  line-height: 1.35;
+  margin: 14px 0 0;
+}
+#fitCopies {
+  height: auto;
+  min-height: var(--target);
+  white-space: normal;
+}
+#placement #place {
+  position: sticky;
+  bottom: 0;
+  box-shadow: 0 0 0 6px white;
+}
+#report {
+  width: min(660px, 94vw);
+}
+#report p,
+#report #translationProblem {
+  margin: 8px 0;
+  line-height: 1.35;
+}
+#report label {
+  margin-top: 8px;
+}
+#report #reportData {
+  margin: 6px 0;
+  font: inherit;
+  font-size: 0.875rem;
+  resize: none;
+}
+#report .actions {
+  margin-top: 10px;
+}
+@media (max-height: 780px) {
+  #report {
+    padding: 12px 20px;
+    max-height: 96vh;
+  }
+  #report #details {
+    height: 5rem;
+  }
+}
+#copyStatus:not(:empty) {
+  display: block;
+  color: var(--green);
+  margin-top: 12px;
+}
+@media (max-height: 780px) {
+  #placement {
+    padding: 12px 20px;
+  }
+  .bedOptions label,
+  #placement #place {
+    margin-top: 8px;
+  }
+  #bedPreview {
+    --depth: 78px;
+  }
 }
 #bedlabels {
   font-size: 0.875rem;
@@ -444,7 +586,7 @@ small,
   min-height: 0;
   overflow: auto;
   display: flex;
-  padding: 14px 20px 20px;
+  padding: 14px 20px 24px;
   scrollbar-width: auto;
 }
 #swatch {
@@ -457,6 +599,21 @@ canvas {
 }
 #knit {
   filter: drop-shadow(0 11px 10px #18344426) drop-shadow(0 2px 2px #12253629);
+}
+#chartEdges {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-width: max-content;
+  gap: 10px;
+  color: var(--green);
+  font-size: 0.875rem;
+  font-weight: 720;
+  line-height: 22px;
 }
 #cursor {
   position: absolute;
@@ -788,7 +945,7 @@ aside {
   }
   #bed {
     margin: 8px 0 4px;
-    height: 12px;
+    --depth: 36px;
   }
   .passes > .line {
     height: calc(var(--target) + 4px);
@@ -900,12 +1057,6 @@ header button {
     min-width: 0;
     padding-inline: 12px;
   }
-}
-#rangeSetup {
-  height: var(--target);
-  min-width: var(--target);
-  color: var(--green);
-  padding: 0 3px;
 }
 #rangeSetup[aria-pressed='true'],
 #utilities.update {

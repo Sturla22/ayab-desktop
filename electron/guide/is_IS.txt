@@ -116,7 +116,7 @@ Til að nota valið í öðru verkefni velurðu <b>Mín mynstur</b>, gefur því
 [placement]
 Nálar og staðsetning
 Veldu fyrst rétta Brother-vél. Lestu græna bilið undir <b>Nálabeð</b> frá vinstri til hægri. <b>L12 – R12</b> nær yfir 24 nálar. L1 og R1 mætast í miðjunni.
-Veldu <b>Ítarlegt</b> til að endurtaka mynstur á breiddina, hliðra því eða spegla. Endurtekningar raða eintökum hlið við hlið. Hliðrun færir myndina til. Skoðaðu forskoðunina eftir að þú speglar texta eða ósamhverft mynstur.
+Veldu <b>Endurtaka og spegla</b> til að endurtaka mynstur á breiddina, hliðra því eða spegla. Endurtekningar raða eintökum hlið við hlið. Hliðrun færir myndina til. Skoðaðu forskoðunina eftir að þú speglar texta eða ósamhverft mynstur. Veldu „Fjölga eins og hægt er“ til að raða eins mörgum heilum mynstrum hlið við hlið og komast fyrir. Athugaðu fyrstu og síðustu nálina fyrir ofan forskoðunina.
 Opnaðu stillingarnar við <b>Nálabeð</b>. Veldu hvernig á að stilla mynstrinu upp eða virkjaðu <b>Velja nálar í vinnu</b> og stilltu báða enda. Mjótt nálabil getur skorið af mynstrinu. Við prjón á tveimur beðum geta nálarnar til hliðanna prjónað bakgrunn.
 Stilltu <b>Byrjunarumferð</b> neðan frá. <b>Endurtaka stöðugt</b> endurtekur mynstrið upp á við eftir fyrstu yfirferð og slekkur á lokaumferð. Slökktu á þessu þegar þú mótar stykki í hlutum.
 Ef mynstrið er of breitt skaltu bera saman mjórri kosti í <a href="#fit-pattern">Laga mynstur að stykki</a>. Gakktu úr skugga um að breiddin á skjánum passi við nálarnar sem eru í notkun.
@@ -283,4 +283,4 @@ Forrit og fastbúnaður
 Veldu <b>Verkfæri → Leita að uppfærslum</b>. <b>Sækja Electron</b> opnar niðurhal á forritinu sem þú setur svo upp. Þú getur slökkt á <b>Leita á GitHub við ræsingu</b> í stillingum. Electron notar eigin stillingar og getur verið uppsett samhliða Qt Desktop. Aðeins eitt forrit í einu getur notað stýringuna.
 Uppsetning fastbúnaðar er sérstök aðgerð sem skiptir um forrit á völdu borði. Athugaðu borðgerð, USB-tengi og val á fastbúnaði áður en þú staðfestir <b>Setja upp fastbúnað</b>. Fastbúnaður fyrir Uno R3 passar ekki á Uno R4. Í Linux þarf avrdude fyrir uppsetningu á Uno.
 Tilkynna vandamál
-Opnaðu <b>Ábendingar</b>. Lýstu skrefunum, hverju þú bjóst við og hvað gerðist. Skoðaðu vélaupplýsingarnar sem hægt er að láta fylgja. <b>Birta opinbert mál</b> getur birt tilkynningu beint með GitHub CLI ef þú hefur skráð þig inn eða opnað uppkast í vafranum. Slepptu einkaupplýsingum.
+Opnaðu <b>Ábendingar</b>. Lýstu skrefunum, hverju þú bjóst við og hvað gerðist. Skoðaðu vélaupplýsingarnar sem hægt er að láta fylgja. Afritaðu ábendinguna og límdu hana inn í skilaboð eða tölvupóst. Til að birta hana opinberlega á GitHub þarftu að skrá þig inn. <b>Birta opinbert mál</b> getur birt tilkynningu beint með GitHub CLI ef þú hefur skráð þig inn eða opnað uppkast í vafranum. Slepptu einkaupplýsingum.

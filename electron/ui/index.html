@@ -49,7 +49,7 @@
         <b aria-hidden="true">Aa</b><span>Large text</span>
       </label>
       <button id="prefs" title="Preferences"><i data-lucide="settings"></i></button>
-      <button id="feedback" title="Send feedback on GitHub">
+      <button id="feedback" title="Feedback">
         <i data-lucide="message-square"></i><span>Feedback</span>
       </button>
       <button
@@ -92,17 +92,21 @@
           <div class="line">
             <h2>Needle bed</h2>
             <button id="rangeSetup" title="Placement and continuous repeat">
-              <i data-lucide="sliders-horizontal"></i>
+              <i data-lucide="sliders-horizontal"></i>Repeat &amp; mirror
             </button>
           </div>
           <div class="pair extraSetup">
             <label>Repeats<input type="number" id="copies" value="1" min="1" /></label>
             <label>Offset<input type="number" id="offset" value="0" /></label>
           </div>
-          <div id="bed"><div id="range"></div></div>
+          <div id="bed" class="bedMap">
+            <canvas></canvas>
+            <div class="working"></div>
+          </div>
           <div id="bedlabels">
             <span id="left"></span><strong id="needles"></strong><span id="right"></span>
           </div>
+          <button id="rotateFlip"><i data-lucide="rotate-cw"></i>Rotate &amp; flip</button>
           <label class="switch extraSetup"
             >Mirror horizontally<input id="mirror" type="checkbox"
           /></label>
@@ -144,6 +148,7 @@
             <div id="swatch">
               <canvas id="knit" aria-label="Pattern preview"></canvas>
               <div id="cursor"></div>
+              <div id="chartEdges"><span></span><span></span></div>
             </div>
           </div>
           <div id="drag">Drop a pattern image here</div>
@@ -645,27 +650,55 @@
         <h2>Needle bed</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
       </div>
-      <label
-        >Alignment<select id="align">
-          <option value="center">Center</option>
-          <option value="left">Left</option>
-          <option value="right">Right</option>
-        </select></label
-      >
-      <label class="switch">Set working needles<input id="manual" type="checkbox" /></label>
-      <div class="pair">
-        <label>Start needle<select id="from"></select></label
-        ><label>Stop needle<select id="to"></select></label>
+      <div class="bedReadout" aria-live="polite">
+        <span>Start needle <strong id="firstNeedle"></strong></span>
+        <strong id="bedWidth"></strong>
+        <span>Stop needle <strong id="lastNeedle"></strong></span>
       </div>
-      <p>
-        Ribber modes knit the background on flanking needles. Single-bed modes select only the
-        design.
-      </p>
-      <label class="switch">Repeat continuously<input id="repeat" type="checkbox" /></label>
-      <label
-        >Stop after design row<input id="endRow" type="number" step="1" placeholder="Last row"
-      /></label>
-      <small>For shaping, finish one section before changing the needle range.</small>
+      <div class="bedMap" id="bedPreview">
+        <canvas></canvas>
+        <div class="working"></div>
+      </div>
+      <div class="bedScale">
+        <span id="bedLeft"></span><strong id="designNeedles"></strong><span id="bedRight"></span>
+      </div>
+      <div class="bedOptions">
+        <div>
+          <div class="pair">
+            <label>Repeats<input type="number" id="placeCopies" min="1" required /></label>
+            <button id="fitCopies">Fit repeats</button>
+          </div>
+          <label class="switch"
+            >Mirror horizontally<input id="placeMirror" type="checkbox"
+          /></label>
+          <div class="pair">
+            <label
+              >Alignment<select id="align">
+                <option value="center">Center</option>
+                <option value="left">Left</option>
+                <option value="right">Right</option>
+              </select></label
+            >
+            <label>Offset<input id="placeOffset" type="number" required /></label>
+          </div>
+          <label class="switch">Set working needles<input id="manual" type="checkbox" /></label>
+          <div class="pair">
+            <label>Start needle<select id="from"></select></label>
+            <label>Stop needle<select id="to"></select></label>
+          </div>
+        </div>
+        <div>
+          <label class="switch">Repeat continuously<input id="repeat" type="checkbox" /></label>
+          <label
+            >Stop after design row<input id="endRow" type="number" step="1" placeholder="Last row"
+          /></label>
+          <p>For shaping, finish one section before changing the needle range.</p>
+          <p>
+            Ribber modes knit the background on flanking needles. Single-bed modes select only the
+            design.
+          </p>
+        </div>
+      </div>
       <button id="place" class="primary full">Apply</button>
     </dialog>
     <dialog id="report" data-topic="updates">
@@ -674,16 +707,20 @@
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
       </div>
       <p>
-        This creates a public issue on Sturla22/ayab-desktop using GitHub CLI. If unavailable,
-        review and submit the draft in your browser. Include only information you want to share.
+        Copy your feedback and paste it into a message or email. Posting publicly on GitHub requires
+        sign-in.
       </p>
       <button class="full" id="translationProblem">Report translation problem</button
       ><label>Summary<input id="summary" type="text" maxlength="180" /></label>
-      <label>Details<textarea id="details" rows="6" maxlength="4000"></textarea></label>
+      <label>Details<textarea id="details" rows="4" maxlength="4000"></textarea></label>
       <label class="switch">Include machine details<input id="share" type="checkbox" /></label>
       <pre id="reportData"></pre>
-      <small id="context"></small
-      ><button id="submit" class="primary full">Create public issue</button>
+      <small id="context"></small>
+      <div class="actions">
+        <button id="copyReport" class="primary">Copy feedback</button>
+        <button id="submit">Create public issue</button>
+      </div>
+      <strong id="copyStatus" role="status"></strong>
     </dialog>
     <dialog id="tools" data-topic="updates">
       <div class="line">

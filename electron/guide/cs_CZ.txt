@@ -116,7 +116,7 @@ Tlačítko <b>Použít úpravy</b> upraví základní obrázek před opakování
 [placement]
 Jehly a umístění vzoru
 Nejdřív zvolte model stroje Brother. Zeleně vyznačený rozsah pod <b>Jehelní lůžko</b> čtěte zleva doprava. Rozsah <b>L12 – R12</b> zahrnuje 24 jehel. Uprostřed vedle sebe leží L1 a R1.
-V nabídce <b>Pokročilé</b> nastavíte vodorovné opakování, posun a zrcadlení. Opakováním se kopie kladou vedle sebe. Posun mění polohu obrázku. Po zrcadlení textu nebo nesouměrného motivu zkontrolujte náhled.
+V nabídce <b>Opakovat a zrcadlit</b> nastavíte vodorovné opakování, posun a zrcadlení. Opakováním se kopie kladou vedle sebe. Posun mění polohu obrázku. Po zrcadlení textu nebo nesouměrného motivu zkontrolujte náhled. Volba „Vyplnit vzorem“ umístí vedle sebe co nejvíce celých opakování. Nad náhledem zkontrolujte první a poslední jehlu.
 Otevřete posuvníky vedle <b>Jehelní lůžko</b>. Vyberte zarovnání nebo zapněte <b>Nastavit pracovní jehly</b> a nastavte obě krajní jehly. Příliš úzký rozsah může vzor oříznout. V režimech se dvěma lůžky mohou jehly po stranách plést pozadí.
 Počáteční řadu <b>Počáteční řada</b> počítejte odspodu. Funkce <b>Opakovat nepřetržitě</b> po prvním upletení opakuje vzor na výšku a vypne zastavení na zadané řadě. U tvarovaného úseku ji vypněte.
 Pokud je vzor příliš široký, porovnejte užší varianty v části <a href="#fit-pattern">Přizpůsobení vzoru</a>. Ověřte, že zobrazená šířka odpovídá skutečnému počtu pracovních jehel.
@@ -283,4 +283,4 @@ Aplikace a firmware
 Zvolte <b>Nástroje → Zkontrolovat aktualizace</b>. Tlačítko <b>Stáhnout Electron</b> otevře stránku ke stažení aplikace pro ruční instalaci. V nabídce Předvolby můžete vypnout <b>Při spuštění zkontrolovat GitHub</b>. Electron má vlastní nastavení a může zůstat nainstalovaný vedle Qt Desktop. Řídicí jednotku může v danou chvíli používat jen jedna aplikace.
 Instalace firmwaru je samostatná operace, která nahradí program na vybrané desce. Před potvrzením <b>Nahrát firmware</b> ověřte model desky, port USB a zvolený firmware. Obraz pro Uno R3 není kompatibilní s Uno R4. V Linuxu je pro instalaci na Uno potřeba avrdude.
 Nahlášení problému
-Otevřete <b>Zpětná vazba</b>. Popište svůj postup, očekávaný výsledek a co se skutečně stalo. Prohlédněte si volitelné údaje o stroji. Tlačítkem <b>Vytvořit veřejné hlášení</b> můžete hlášení zveřejnit přímo přes GitHub CLI, pokud jste přihlášeni, nebo otevřít koncept v prohlížeči. Soukromé informace vynechte.
+Otevřete <b>Zpětná vazba</b>. Popište svůj postup, očekávaný výsledek a co se skutečně stalo. Prohlédněte si volitelné údaje o stroji. Tlačítkem Zkopírujte zpětnou vazbu a vložte ji do zprávy nebo e-mailu. Veřejné zveřejnění na GitHubu vyžaduje přihlášení. <b>Vytvořit veřejné hlášení</b> můžete hlášení zveřejnit přímo přes GitHub CLI, pokud jste přihlášeni, nebo otevřít koncept v prohlížeči. Soukromé informace vynechte.

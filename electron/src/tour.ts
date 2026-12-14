@@ -23,7 +23,8 @@ const steps = [
   {
     target: '.line:has(#rangeSetup), #bedlabels',
     title: 'Place the pattern',
-    tip: 'Choose Advanced to see Repeats and Offset. Add copies side by side or move the design left or right. Check the needle range under the green bar.',
+    prefix: 'Repeat & mirror',
+    tip: 'Fit repeats places as many whole copies side by side as will fit. Check the first and last needles above the preview.',
   },
   {
     target: '.line:has(#review)',

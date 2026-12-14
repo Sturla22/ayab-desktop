@@ -17,7 +17,6 @@
   "Large text and controls": "放大文字和控件",
   "Large text": "大号文字",
   "Preferences": "偏好设置",
-  "Send feedback on GitHub": "在 GitHub 上提交反馈",
   "Feedback": "反馈",
   "Help and guided tour · F1 opens the user guide": "帮助与操作导览 · 按 F1 打开用户指南",
   "Help and releases": "帮助与版本发布",
@@ -221,7 +220,6 @@
   "Last row": "最后一行",
   "For shaping, finish one section before changing the needle range.": "加减针塑形时，请先织完当前段，再更改针位范围。",
   "Apply": "应用",
-  "This creates a public issue on Sturla22/ayab-desktop using GitHub CLI. If unavailable, review and submit the draft in your browser. Include only information you want to share.": "将通过 GitHub CLI 在 Sturla22/ayab-desktop 创建公开议题。如果 GitHub CLI 不可用，请在浏览器中核对并提交草稿。请只填写愿意公开的信息。",
   "Summary": "摘要",
   "Details": "详细说明",
   "Include machine details": "附上编织机信息",
@@ -825,7 +823,6 @@
   "Choose how to knit": "选择织法",
   "Select your machine and mode. Two-color Fair Isle uses both yarns together. Multicolor slip uses one yarn at a time. Row 1 starts at the bottom.": "选择机型和编织模式。双色费尔岛提花同时使用两根纱线，多色滑针每次使用一根。第 1 行从底部开始。",
   "Place the pattern": "放置花样",
-  "Choose Advanced to see Repeats and Offset. Add copies side by side or move the design left or right. Check the needle range under the green bar.": "选择“高级”查看“重复单元”和“偏移量”。可横向重复排列花样或左右移动设计。请核对绿色横条下方的针位范围。",
   "Plan your yarn changes": "规划换纱",
   "Choose Plan yarns to name each color, assign feeders and add row notes. Apply plan shows those names in the prompts as you knit.": "选择“规划用纱”，给各色纱线命名，分配喂纱嘴并添加行备注。点击“应用计划”后，编织提示中会显示这些名称。",
   "Check the stitches": "检查针目",
@@ -960,5 +957,12 @@
   "Times": "次数",
   "Unlink": "取消关联",
   "Update from {0}": "从 {0} 更新",
-  "Use machine, yarns and gauge": "应用编织机、纱线和密度"
+  "Use machine, yarns and gauge": "应用编织机、纱线和密度",
+  "Repeat & mirror": "重复与镜像",
+  "Rotate & flip": "旋转与翻转",
+  "Fit repeats": "按宽度重复",
+  "Copy feedback": "复制反馈",
+  "Copy your feedback and paste it into a message or email. Posting publicly on GitHub requires sign-in.": "请复制反馈并粘贴到消息或电子邮件中。在 GitHub 上公开发布需要登录。",
+  "Copied. Paste it into a message or email.": "已复制。请粘贴到消息或电子邮件中。",
+  "Fit repeats places as many whole copies side by side as will fit. Check the first and last needles above the preview.": "“按宽度重复”会在可用宽度内并排放置尽可能多的完整图案。请在预览上方核对起始针和结束针。"
 }

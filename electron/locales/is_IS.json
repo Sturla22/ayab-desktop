@@ -17,7 +17,6 @@
   "Large text and controls": "Stórt letur og stjórntæki",
   "Large text": "Stórt letur",
   "Preferences": "Stillingar",
-  "Send feedback on GitHub": "Senda ábendingu á GitHub",
   "Feedback": "Ábendingar",
   "Help and guided tour · F1 opens the user guide": "Hjálp og leiðsögn · F1 opnar handbókina",
   "Help and releases": "Hjálp og útgáfur",
@@ -221,7 +220,6 @@
   "Last row": "Síðasta umferð",
   "For shaping, finish one section before changing the needle range.": "Ljúktu hverjum hluta við mótun áður en þú breytir nálabilinu.",
   "Apply": "Nota",
-  "This creates a public issue on Sturla22/ayab-desktop using GitHub CLI. If unavailable, review and submit the draft in your browser. Include only information you want to share.": "Þetta birtir opinbert mál á Sturla22/ayab-desktop með GitHub CLI. Ef það er ekki tiltækt skaltu yfirfara og senda uppkastið í vafranum. Láttu aðeins fylgja upplýsingar sem þú vilt deila.",
   "Summary": "Samantekt",
   "Details": "Nánar",
   "Include machine details": "Láta vélaupplýsingar fylgja",
@@ -825,7 +823,6 @@
   "Choose how to knit": "Veldu prjónaðferð",
   "Select your machine and mode. Two-color Fair Isle uses both yarns together. Multicolor slip uses one yarn at a time. Row 1 starts at the bottom.": "Veldu vél og prjónaðferð. Í tvílitu Fair Isle eru bæði garnin notuð saman. Í marglitu slip-prjóni er eitt garn notað í senn. Umferð 1 byrjar neðst.",
   "Place the pattern": "Staðsettu mynstrið",
-  "Choose Advanced to see Repeats and Offset. Add copies side by side or move the design left or right. Check the needle range under the green bar.": "Veldu Ítarlegt til að sjá Endurtekningar og Hliðrun. Bættu við eintökum hlið við hlið eða færðu mynstrið til vinstri eða hægri. Athugaðu nálabilið undir græna strikinu.",
   "Plan your yarn changes": "Skipuleggðu garnskipti",
   "Choose Plan yarns to name each color, assign feeders and add row notes. Apply plan shows those names in the prompts as you knit.": "Veldu Garnáætlun til að nefna liti, úthluta garnleiðurum og skrá athugasemdir. Nota áætlun birtir heitin í leiðbeiningum við prjón.",
   "Check the stitches": "Athugaðu lykkjurnar",
@@ -960,5 +957,12 @@
   "Times": "Fjöldi skipta",
   "Unlink": "Aftengja",
   "Update from {0}": "Uppfæra úr {0}",
-  "Use machine, yarns and gauge": "Nota vél, garn og prjónfestu"
+  "Use machine, yarns and gauge": "Nota vél, garn og prjónfestu",
+  "Repeat & mirror": "Endurtaka og spegla",
+  "Rotate & flip": "Snúa og spegla",
+  "Fit repeats": "Fjölga eins og hægt er",
+  "Copy feedback": "Afrita ábendingu",
+  "Copy your feedback and paste it into a message or email. Posting publicly on GitHub requires sign-in.": "Afritaðu ábendinguna og límdu hana inn í skilaboð eða tölvupóst. Til að birta hana opinberlega á GitHub þarftu að skrá þig inn.",
+  "Copied. Paste it into a message or email.": "Ábendingin hefur verið afrituð. Límdu hana inn í skilaboð eða tölvupóst.",
+  "Fit repeats places as many whole copies side by side as will fit. Check the first and last needles above the preview.": "Veldu „Fjölga eins og hægt er“ til að raða eins mörgum heilum mynstrum hlið við hlið og komast fyrir. Athugaðu fyrstu og síðustu nálina fyrir ofan forskoðunina."
 }

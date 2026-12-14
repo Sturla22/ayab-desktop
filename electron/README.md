@@ -61,7 +61,7 @@ Image reduction can give different palette choices from Qt, especially on photog
 
 The latest design and pass reopen locally in Simulation. Save a named file before replacing a design you want to keep. A separate checkpoint preserves the last unfinished machine session across other designs and practice runs. **Project → Recover last machine session** opens it for review. The first selection of a new hardware session replaces that checkpoint. AYAB never reconnects automatically.
 
-Choose **Advanced** to adjust repeats, offset and mirroring. Simple setup keeps custom values visible. **Full-screen knitting** beside the bottom playback controls enlarges the direction, yarn, pass and row notes. Use **Back to design** to return.
+In **Needle bed → Repeat & mirror**, choose the number of horizontal copies or use **Fit repeats** for as many whole copies as the chosen range allows. Check the preview before applying. The chart labels show the first and last artwork needles. The green bar shows all working needles, including any background on a ribber. **Rotate & flip** opens the image editor for vertical flips and quarter turns. **Advanced** also provides direct controls for repeats, offset and mirroring. **Full-screen knitting** beside the bottom playback controls enlarges the direction, yarn, pass and row notes. Use **Back to design** to return.
 
 ### Make a garment from several pieces
 
@@ -151,7 +151,7 @@ Open **Edit → Edit pixels** to paint an existing design, including a stitch-si
 - For several widths, open **Project → Plan garment sections**. Enter one end row and centered needle count per line. For example, `8 60` followed by `16 56` uses 60 needles through row 8 and 56 for rows 9–16. Use enough repeats to cover the widest single-bed section. Choose a section to load it. After the last pass, shape by hand, load the next section and reconnect.
 - **Go to pass** selects an absolute pass in the current job. After a disconnect, **Recover** shows the interrupted knitting pass and following selection separately. Confirm what was actually knitted. Reselect the next pass from the indicated side. The wire counter restarts at zero while the yarn, mask and repeat rotation continue from the chosen pass. A wrong-side calibration stops before requesting knitting.
 - If you undo stitches, use **Previous pass**, **Start of row** or **Next pass** to select the first pass to re-knit. Check the yarn and carriage side before choosing **Use this pass**. Changing the pattern or placement resets the current position. Image edits clear row notes, yarn assignments and garment sections.
-- The feedback window previews optional machine details. They are unchecked by default. The app does not attach artwork or the port address.
+- **Feedback → Copy feedback** puts a report on your clipboard without signing in or posting anything. Paste it into a message or email and send it yourself. The report includes the app version and platform. The feedback window previews optional machine details. They are unchecked by default. The app does not attach artwork or the port address.
 
 ## Using a controller
 

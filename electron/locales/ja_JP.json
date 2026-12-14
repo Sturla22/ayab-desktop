@@ -17,7 +17,6 @@
   "Large text and controls": "文字と操作ボタンを大きくする",
   "Large text": "大きな文字",
   "Preferences": "環境設定",
-  "Send feedback on GitHub": "GitHubでフィードバックを送信",
   "Feedback": "フィードバック",
   "Help and guided tour · F1 opens the user guide": "ヘルプと操作ガイド · F1でユーザーガイドを開く",
   "Help and releases": "ヘルプとリリース情報",
@@ -221,7 +220,6 @@
   "Last row": "最終段",
   "For shaping, finish one section before changing the needle range.": "増減目をするときは、区間を編み終えてから針の範囲を変更してください。",
   "Apply": "適用",
-  "This creates a public issue on Sturla22/ayab-desktop using GitHub CLI. If unavailable, review and submit the draft in your browser. Include only information you want to share.": "GitHub CLIを使ってSturla22/ayab-desktopに公開Issueを作成します。利用できない場合はブラウザーで下書きを確認して送信してください。公開してよい情報だけを記入してください。",
   "Summary": "概要",
   "Details": "詳細",
   "Include machine details": "編み機の情報を含める",
@@ -825,7 +823,6 @@
   "Choose how to knit": "編み方を選ぶ",
   "Select your machine and mode. Two-color Fair Isle uses both yarns together. Multicolor slip uses one yarn at a time. Row 1 starts at the bottom.": "機種と編み方を選びます。2色のフェアアイル編みでは両方の糸を一緒に、多色すべり編みでは一本ずつ使います。一番下が1段目です。",
   "Place the pattern": "模様を配置する",
-  "Choose Advanced to see Repeats and Offset. Add copies side by side or move the design left or right. Check the needle range under the green bar.": "「詳細設定」で「繰り返し」と「位置のずれ」が表示されます。模様を横に並べたり左右に移動したりできます。緑のバーの下で針の範囲を確認してください。",
   "Plan your yarn changes": "糸替えを計画する",
   "Choose Plan yarns to name each color, assign feeders and add row notes. Apply plan shows those names in the prompts as you knit.": "「糸の設定」で色ごとに名前を付け、給糸口を割り当て、段ごとのメモを追加します。「計画を適用」を押すと編み作業中の案内にその名前が表示されます。",
   "Check the stitches": "編み目を確認する",
@@ -960,5 +957,12 @@
   "Times": "回数",
   "Unlink": "リンクを解除",
   "Update from {0}": "{0}から更新",
-  "Use machine, yarns and gauge": "編み機・糸・ゲージを適用"
+  "Use machine, yarns and gauge": "編み機・糸・ゲージを適用",
+  "Repeat & mirror": "繰り返しと左右反転",
+  "Rotate & flip": "回転と反転",
+  "Fit repeats": "幅に合わせて繰り返す",
+  "Copy feedback": "フィードバックをコピー",
+  "Copy your feedback and paste it into a message or email. Posting publicly on GitHub requires sign-in.": "フィードバックをコピーして、メッセージやメールに貼り付けてください。GitHub で公開するにはログインが必要です。",
+  "Copied. Paste it into a message or email.": "コピーしました。メッセージやメールに貼り付けてください。",
+  "Fit repeats places as many whole copies side by side as will fit. Check the first and last needles above the preview.": "「幅に合わせて繰り返す」では、模様が途中で切れないように、入るだけ横に並べます。プレビューの上で最初と最後の針を確認してください。"
 }
