@@ -119,7 +119,7 @@ ipcMain.handle(
 ipcMain.handle('stop', stop)
 // Keep the guide independent of the knitting controls and close it with Desktop.
 let guideWindow: BrowserWindow | undefined
-ipcMain.handle('user-guide', async (_, topic: string) => {
+ipcMain.handle('user-guide', async (_, topic: string, locale: string) => {
   if (!guideWindow) {
     guideWindow = new BrowserWindow({
       width: 1040,
@@ -139,7 +139,8 @@ ipcMain.handle('user-guide', async (_, topic: string) => {
     })
   }
   const guide = guideWindow
-  await guide.loadFile(join(__dirname, '../ui/user-guide.html'), { hash: topic })
+  const language = require('./catalog.json').strings[0].includes(locale) ? locale : 'en_US'
+  await guide.loadFile(join(__dirname, language + '.user-guide.html'), { hash: topic })
   if (!guide.isDestroyed()) guide.show()
 })
 ipcMain.handle('visit', (_, section: string) => {

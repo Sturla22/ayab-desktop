@@ -984,7 +984,7 @@ function openGuide() {
   const topic = active?.dataset.topic ?? (hardware || !$('station').hidden ? 'knitting' : 'start')
   if (active === dialog('about')) active.close()
   void window.ayab
-    .userGuide(topic)
+    .userGuide(topic, input('language').value)
     .catch(
       () =>
         void ask(

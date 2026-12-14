@@ -1,0 +1,283 @@
+[guide]
+Benutzerhandbuch
+Große Schrift
+Handbuch drucken
+Themen
+Im Handbuch suchen
+Themen im Handbuch
+Keine Treffer. Versuche es mit „Garn“, „USB“ oder „Reihen“.
+Schachbrettmuster in Marineblau und Korallenrot mit 16 Maschen und 12 Reihen
+Erste Schritte
+Muster entwerfen
+Rechner
+An der Strickmaschine
+
+[start]
+Deine erste Maschenprobe
+Probiere ein kleines Muster am Bildschirm aus, bevor du die Maschine anschließt. So siehst du, wo Garn, Schlittenrichtung und aktuelle Reihe angezeigt werden.
+<strong>Erste Maschenprobe</strong>16 Maschen × 12 Reihen<br />Zweifarbiges Fair Isle<br />Reihe 1 beginnt unten.
+Sichere deine Arbeit mit <b>Project → Save project file</b>. Beim Öffnen ersetzt die Maschenprobe den aktuellen Entwurf.
+Prüfe, ob oben in der Werkzeugleiste <b>Simulation</b> steht. Falls dort ein Anschluss steht, öffne das Menü, lösche die WebSocket-Adresse und wähle <b>Simulation</b> und dann <b>Use connection</b>.
+Öffne <b>Library → Try a first swatch</b>. Mit <b>Chart</b> siehst du einzelne Maschen, mit <b>Fabric</b> bekommst du einen Eindruck vom Gestrick.
+Gehe mit der rechten Pfeiltaste eine Schlittenfahrt weiter. Achte unten auf den Richtungswechsel. Mit <b>Start simulation</b> oder <b>Resume</b> startest du die Wiedergabe, mit <b>Pause</b> hältst du sie an.
+Mit <b>F1</b> erhältst du in AYAB Hilfe zum aktuellen Werkzeug. Du kannst dieses Fenster neben dem Entwurf geöffnet lassen. Wiedergabe und Steuerung laufen beim Öffnen der Hilfe weiter.
+Als Nächstes kannst du <a href="#trace">eine gedruckte Strickschrift einlesen</a> oder <a href="#fit-pattern">ein Motiv an ein Strickteil anpassen</a>.
+
+[controls]
+Schrift, Zoom und Tastenkürzel
+Wähle <b>Aa</b> in der Hauptleiste für größere Beschriftungen und Bedienelemente. Dieses Handbuch hat eine eigene <b>Aa</b>-Taste. Wenn Maschine und Simulation ruhen, führt dich <b>Help (?) → Take the tour</b> durch die Bedienung.
+<b>100%</b> passt das Muster in den verfügbaren Platz ein. Mit <b>+</b> siehst du Details. Bei hohen Mustern kann die Fahrtenübersicht neben das Muster rücken.
+<b>Enlarge preview</b> neben den Zoomtasten blendet Seitenleiste und Fahrtenübersicht aus. Drücke erneut darauf, um sie wieder einzublenden.
+Mit <b>Full-screen knitting</b> unten am Bildschirm erkennst du Garn und Richtung auch aus der Ferne. Mit <b>Back to design</b> kommst du zurück.
+Beim Entwerfen
+Taste
+Aktion
+F1
+Passendes Hilfethema öffnen
+← oder →
+Ohne Verbindung eine Fahrt zurück oder vor
+Leertaste
+Simulation starten oder anhalten, wenn der Entwurf den Fokus hat
+Strg + O
+Datei öffnen
+Strg + S
+PNG exportieren
+Strg + Umschalt + S
+Bearbeitbares Projekt speichern
+Strg + Z / Strg + Y
+Bildänderung rückgängig machen oder wiederholen
+Im <a href="#editing">Mascheneditor</a> bewegen die Pfeiltasten den Cursor, die Leertaste färbt eine Masche. Im Handbuch sucht Strg + F nach Themen. Esc löscht die Suche oder schließt das Handbuch.
+
+[projects]
+Arbeit speichern und wieder öffnen
+Sichere vor dem Öffnen eines neuen Entwurfs eine bearbeitbare Kopie mit <b>Project → Save project file</b>. Wähle <b>Open project file</b> oder ziehe die gespeicherte Datei mit der Endung <code>.ayab.json</code> in AYAB.
+Welche Datei soll ich aufheben?
+Projektdatei
+Enthält Maschenbild, Palette, Einstellungen, Platzierung, Maschenprobe, Abschnitte, Garnbezeichnungen, Fadenführer, Reihennotizen und aktuelle Fahrt. Bewahre das Originalfoto separat auf.
+PNG-Export
+Speichert die Strickschrift mit einem Pixel pro Masche samt aktuellen Wiederholungen, Zuschnitt und Spiegelung. So kannst du das Muster weitergeben oder in einem anderen Editor öffnen. Speichere für die Anweisungen auch das Projekt.
+Automatischer Entwurf
+Der letzte Entwurf öffnet sich auf diesem Rechner bei der letzten Fahrt in der Simulation. Der Bearbeitungsverlauf und noch unbestätigte Änderungen in Dialogen sind vorübergehend. Motivsammlung und Konenbestand bleiben auf diesem Rechner.
+Für eine unterbrochene Arbeit an der Maschine wähle <b>Project → Recover last machine session</b>. Lies vor dem erneuten Verbinden <a href="#recovery">Nach einem Fehler fortsetzen</a>.
+
+[images]
+Bild oder Beispiel öffnen
+Wähle <b>Muster öffnen</b>, ziehe eine Datei auf den Entwurf oder füge eine Bitmap ein. In <b>Library</b> findest du mitgelieferte Muster und zuletzt geöffnete Dateien.
+Für ein Bild in Maschengröße eignet sich ein PNG mit einheitlichen Farbflächen. Jedes Pixel ist eine Masche. Die unterste Bildzeile wird zu Reihe 1.
+Verwende <a href="#trace">Trace</a> für Fotos, JPEGs, zu große Grafiken oder Seiten mit mehreren Motiven. Bei JPEGs und übergroßen Bildern öffnen sich die Werkzeuge zum Einlesen automatisch.
+AYAB öffnet auch WebP, GIF, BMP, TIFF, PAT, STP und CUT. Lege die passende PAL-Datei neben die CUT-Datei.
+Plane mit 2–200 Maschen Breite, bei der KH-270 höchstens 112, und bis zu 2.000 Musterreihen. Entnimm bei breiten Mustern zuerst einen Rapport. Beachte die Garnanzahl für die gewählte Technik und prüfe das Ergebnis in <b>Chart</b>.
+Fehlen feine Details, prüfe Garnanzahl und Ausgangsbild. Weiche Kanten und Komprimierung können zusätzliche Farben erzeugen. Mit <a href="#editing">Edit pixels</a> korrigierst du einzelne Maschen.
+
+[trace]
+Foto oder Strickschrift einlesen
+Mit <b>Trace</b> wandelst du ein Bild auf deinem Rechner in ein Maschenraster um. Gehe die vier Schritte der Reihe nach durch. Bewahre das Originalfoto für spätere Anpassungen auf.
+<b>Choose.</b> Wähle einen nummerierten Bereich oder <b>Crop by hand</b>. Ziehe die vier Ecken an die Ränder der Maschen. Lasse Seitenränder, Reihennummern und Legenden weg. Manche Bilder öffnen sich direkt in Adjust.
+<b>Adjust.</b> Wähle die passende Vorlage aus der Liste unten. Prüfe das Raster in der Mitte und an allen vier Ecken. Bei Versatz prüfe zuerst die Maschen- und Reihenzahl, dann die Ecken. Probiere <b>Even lighting</b> bei Schatten oder <b>Page curve</b> bei einer gewölbten Seite.
+<b>Correct.</b> Prüfe unsichere Maschen mit <b>Review</b>. Übernimm einen Vorschlag, behalte die Masche bei oder <a href="#editing">male die Korrektur ein</a>. Für <a href="#symbols">Symbole und Rapporte</a> kehre zu Adjust zurück.
+<b>Knit.</b> Prüfe Vorschau und Ausrichtung. Wähle <b>Use pattern</b> oder <b>Use tile</b>. Der Entwurf öffnet sich zum Einrichten, ohne die Maschine zu starten.
+Schließe Zuschnitt und Rastereinstellung ab, bevor du Symbole zuordnest oder malst. Erneutes Einlesen kann diese Korrekturen überschreiben.
+Vorlage wählen
+Gedruckte Farbkästchen
+Probiere <b>Find grid</b>. Bei blassen oder sehr hohen Vorlagen gib die Zahlen selbst ein. Probiere bei kleinem Versatz <b>Snap to grid</b> und prüfe das eingeblendete Raster.
+Stricksymbole
+Wähle die Garnanzahl und <a href="#symbols">ordne die Symbole zu</a> anhand von Beispielen in der Strickschrift.
+Lochkarte
+Schneide die seitlichen Transportlöcher ab. Prüfe die Vorgabe 24 × 60 und probiere <b>Count rows</b>. Prüfe alle von <b>Trim joins</b> entfernten Reihen, bevor du die erste Reihe von unten festlegst.
+Gestrick
+Wähle eine ebene, gleichmäßig beleuchtete Stelle. Gib die gemessene Maschenprobe ein und probiere <b>Find stitches</b> oder gib die bekannte Breite ein und wähle <b>Fit rows</b>. <b>Follow stitches</b> ist experimentell. Prüfe Falten und gekrümmte Reihen mit eigenen Augen.
+Grafik
+Passe Breite und Reihenzahl an deine Maschenprobe an. Vergleiche die Umrisse in der endgültigen Größe.
+
+[symbols]
+Symbole und Rapporte
+Farbschlüssel anlernen
+Richte das Raster aus, wähle die Garnanzahl und dann <b>Learn key</b>. Mit <b>Suggest key</b> erhältst du erste Beispiele.
+Wähle ein Garn und klicke in der Strickschrift auf ein typisches Kästchen. Berücksichtige auch den Hintergrund. Punkt, Kreuz und gefülltes Kästchen können jeweils ein anderes Garn bedeuten.
+Wähle <b>Apply key</b>. Vergleiche die markierten Kästchen mit dem Original und wähle <b>Accept</b> oder <b>Keep</b>.
+Einen Rapport herauslösen
+Nimm mindestens drei Wiederholungen auf, um Abweichungen zu prüfen. Wähle in <b>Repeats</b> die Funktion <b>Find repeat</b> oder gib die Rapportgröße ein. <b>Check stitches</b> vergleicht entsprechende Kästchen. Prüfe die Unterschiede vor dem Übernehmen. Eine beabsichtigte Abweichung kann wie ein Fehler aussehen.
+Mit <b>Extract tile</b> siehst du den Rapport unten links in der Vorschau. Mit <b>Restore chart</b> kehrst du zurück. Prüfe die Ränder, bevor du <a href="#fit-pattern">den Rapport über die Breite verteilst</a>.
+Eine gedruckte Fahrtenübersicht kann für eine Musterreihe mehrere Nadelvorwahlen zeigen. Trace kann die Garnfolge nicht aus den Randnummern ableiten. Für <a href="#modes">mehrfarbige Hebemaschen</a> brauchst du das fertige Farbmuster mit einem Pixel pro Mustermasche.
+
+[editing]
+Maschen und Motive bearbeiten
+Wähle <b>Edit → Edit pixels</b> für das Grundmuster oder <b>Correct</b> in Trace. Wähle ein Garn und male durch Klicken oder Ziehen. Mit Rechtsklick oder Alt-Klick auf eine Masche übernimmst du deren Garn. Das quadratische Farbfeld ändert alle Maschen dieses Garns.
+Aktiviere für genaue Korrekturen die Zeichenfläche mit Tab. Die Pfeile bewegen dich um eine Masche. Mit <b>1–6</b> wählst du ein verfügbares Garn, mit der <b>Leertaste</b> malst du. <b>Strg + Z</b> macht einen Strich rückgängig.
+Einen Ausschnitt wiederverwenden
+Wähle <b>Select</b>. Markiere zwei gegenüberliegende Ecken mit zwei Klicks oder mit Pfeiltasten und je einmal Leertaste.
+Wähle <b>Copy</b> oder <b>Move</b> und markiere die linke obere Ecke des Ziels. Move füllt den ursprünglichen Bereich mit Garn 1. <b>Tile design</b> wiederholt die Auswahl bis zu den Rändern.
+Für ein anderes Projekt wähle <b>My motifs</b>, benenne die Auswahl und wähle <b>Save selection</b>. Ordne im anderen Entwurf jeder gespeicherten Farbe ein Garn zu, wähle <b>Place motif</b> und markiere die linke obere Ecke.
+<b>Apply edits</b> ändert das Grundbild vor Wiederholung und Spiegelung. Bildänderungen löschen Garnzuordnungen, Reihennotizen und Abschnitte des Strickteils. <a href="#projects">Speichere zuerst eine Projektkopie</a>.
+
+[placement]
+Nadeln und Platzierung
+Wähle zuerst dein Brother-Modell. Lies den grünen Bereich unter <b>Needle bed</b> von links nach rechts. <b>L12 – R12</b> umfasst 24 Nadeln. L1 und R1 treffen sich in der Mitte.
+Wähle <b>Advanced</b> zum waagerechten Wiederholen, Verschieben und Spiegeln. Wiederholungen setzen Kopien nebeneinander. Der Versatz verschiebt das Bild. Prüfe die Vorschau nach dem Spiegeln von Text oder asymmetrischen Motiven.
+Öffne die Regler neben <b>Needle bed</b>. Wähle eine Ausrichtung oder aktiviere <b>Set working needles</b> und lege beide Enden fest. Ein enger Bereich kann das Muster abschneiden. Bei Doppelbetttechniken können seitliche Nadeln den Hintergrund stricken.
+Lege mit <b>Startzeile</b> die erste Reihe von unten fest. <b>Repeat continuously</b> wiederholt das Muster nach dem ersten Durchlauf senkrecht und deaktiviert die Endreihe. Schalte die Funktion für Abschnitte mit Formgebung aus.
+Ist das Muster zu breit, vergleiche in <a href="#fit-pattern">Fit pattern</a> schmalere Varianten. Prüfe, ob die angezeigte Breite zu den tatsächlich arbeitenden Nadeln passt.
+
+[swatch-gauge]
+Maschenprobe
+Die Maschenprobe gibt an, wie viele Maschen und Musterreihen auf eine gemessene Strecke kommen. Klicke auf den Rechner neben <b>Edit</b> oder wähle <b>Project → Calculators</b>. Wähle Zentimeter oder Zoll. Ersetze vor der Größenberechnung alle Beispielwerte.
+Stricke eine Probe mit demselben Garn, derselben Maschenweite und derselben Technik wie das Kleidungsstück. Wasche und spanne sie wie das fertige Teil.
+Zähle die Maschen und <b>Musterreihen</b> zwischen Markierungen innerhalb der Ränder. Miss Breite und Höhe zwischen denselben Markierungen. Bei mehrfarbigen Hebemaschen können mehrere Fahrten eine Musterreihe ergeben.
+Gib die vier Messwerte in <b>Swatch gauge</b> ein. Prüfe die erwartete Größe und wähle <b>Apply gauge</b>. Projekt und Stoffvorschau verwenden jetzt deine Maße.
+<b>Beispiel.</b> Ein markiertes Feld von 20 cm Breite und 20 cm Höhe mit 56 Maschen und 72 Musterreihen ergibt 28 Maschen und 36 Musterreihen auf 10 cm. Die Zollansicht bezieht sich auf 4 Zoll, etwas mehr als 10 cm.
+Verwende für die Schätzung des Garngewichts die <a href="#yarn-cones">gesamte Probe</a>. Das innere Rechteck dient zum Bestimmen der Maschendichte.
+
+[fit-pattern]
+Muster einpassen
+Bestimme, wie das Motiv am Rand abschließt. Gehe von der fertigen Breite des Strickteils einschließlich Nahtzugaben und deiner <a href="#swatch-gauge">gemessenen Maschenprobe</a> aus.
+Gib die Breite unter <b>Panel width</b> ein. Prüfe die Maschenzahl unter <b>Repeat stitches</b>. Der Rapport beginnt links im Grundbild. Liegt das Motiv mitten auf einer Seite, <a href="#symbols">löse zuerst den Rapport heraus</a>.
+Wähle ein Ergebnis für die Vorschau von tatsächlicher Größe, Nadelbereich und Rändern. Für einfarbige Ränder wähle das Randgarn. Die maximale Breite hängt von der Maschine ab.
+Beispiel für ein 42 cm breites Teil
+Bei einem Motiv über acht Maschen und 28 Maschen auf 10 cm ergibt sich ein Ziel von 117,6 Maschen. Vergleiche die Möglichkeiten.
+Aufteilung
+Maschen
+Breite
+14 ganze Rapporte
+112
+40 cm
+Bei 15 Rapporten beidseitig eine Masche abschneiden
+118
+42,14 cm
+Bei 14 Rapporten beidseitig drei einfarbige Maschen ergänzen
+118
+42,14 cm
+15 ganze Rapporte
+120
+42,86 cm
+Ergebnis behalten
+<b>Save panel</b> erzeugt ein eigenes bearbeitbares Projekt. <b>Open panel</b> ersetzt nach Bestätigung den aktuellen Entwurf und öffnet die Simulation. Prüfe Beschriftungen, Position der Notizen und Garnnummern erneut. Mit <b>Project → Restore project before calculator</b> kannst du den letzten Austausch rückgängig machen, bevor du AYAB schließt oder ein weiteres Teil erstellst.
+<b>Save worksheet</b> speichert eine HTML-Seite zum Öffnen und Drucken. Hebe das Arbeitsblatt auf, wenn du die Eingaben nach dem Schließen der Rechner noch brauchst.
+
+[convert-pattern]
+Anleitung umrechnen
+Rechne ein flach gestricktes Teil aus einer Handstrickanleitung auf deine Maschinenmaschenprobe um. Bei einem ursprünglich in Runden gestrickten Kleidungsstück bestimme zuerst die Breiten der einzelnen Teile und die Nahtzugaben.
+Gib die Maschenprobe der Maschine für das geplante Gestrick ein. Verwende für die Originalanleitung dieselbe Bezugsstrecke.
+Wähle <b>Hand pattern counts</b> und gib die alte Maschenprobe sowie Maschen- und Reihenzahl ein. Kennst du Breite und Höhe schon, wähle <b>Finished dimensions</b>. Mit <b>Machine counts</b> prüfst du die Größe eines vorhandenen Teils.
+Vergleiche Zielmaße und gerundete Maße. Prüfe die Vorschau vor dem Speichern. AYAB wiederholt dein aktuelles Muster und schneidet es für das neue Teil zu.
+Bei 24 Maschen und 30 Reihen auf 10 cm messen 96 Maschen × 60 Reihen 40 × 20 cm. Bei 28 Maschen und 36 Musterreihen auf 10 cm brauchst du 112 Maschen × 72 Musterreihen.
+Rechne bei Formgebung jeden Abschnitt einzeln um. Die Strickanweisungen der Vorlage musst du weiterhin selbst umsetzen. Siehe <a href="#shape-a-piece">Ein Teil formen</a>.
+
+[shape-a-piece]
+Ein Teil formen
+Wähle für einen mittig angeordneten Ärmel <b>Paired edge changes</b>. Gib die Maschenzahlen am Anfang und Ende und die verfügbaren Musterreihen ohne Bündchen und gerade Abschnitte ein. Die Differenz der Maschenzahlen muss gerade sein.
+Beispielärmel
+Für 48 bis 56 Maschen über 40 Musterreihen nimm nach den Reihen 8, 16, 24 und 32 beidseitig je eine Masche zu. Die fünf Breiten sind 48, 50, 52, 54 und 56 Maschen. Die Zahl der Fahrten kann je Abschnitt unterschiedlich sein.
+Prüfe das Arbeitsblatt und speichere das Teil. Öffne es und übe den ersten Abschnitt in der Simulation.
+Beende an der Maschine die letzte Strickfahrt des Abschnitts. Bestätige den Abschluss und forme das Teil von Hand. Bei jedem Wechsel des Nadelbereichs musst du die Verbindung zur Steuerung neu aufbauen.
+Wähle <b>Next section</b>, prüfe die neue Reihe und den Nadelbereich, verbinde dich erneut und folge der Anweisung zur neuen Vorwahl.
+Für einen eigenen Plan wähle <b>Project → Plan garment sections</b>. In jeder Zeile steht die letzte Musterreihe, gefolgt von der mittig angeordneten Breite. Gib für die ersten beiden Abschnitte oben <code>8 48</code> und in der nächsten Zeile <code>16 50</code> ein. Das Bild muss den breitesten Abschnitt abdecken.
+Arbeitsblätter für Handgriffe
+<b>Across one row</b> nummeriert die ursprünglichen Maschen vor dem Umhängen von links. <b>Short-row wedge</b> zeigt für je zwei glatt rechte Reihen die Gesamtzahl der stillgelegten und arbeitenden Maschen. Beachte zum Umhängen, Stilllegen und Wenden die Anleitung deiner Maschine.
+
+[garments]
+Kleidungsstücke
+Beginne mit einer <a href="#swatch-gauge">gewaschenen und gespannten Maschenprobe</a>. Gib fertige Längen ein. Die Mehrweite ist die Differenz zwischen Fertigmaß und Körpermaß. Positive Mehrweite schafft Platz, negative setzt ein dehnbares Gestrick voraus.
+Pullover mit überschnittenen Schultern
+Gib Brustumfang, gesamte Mehrweite und Nahtzugabe je Kante ein. Bei 96 cm Umfang und 8 cm Mehrweite müssen zwei gleich große Teile vor den Nahtzugaben je 52 cm breit sein.
+Gib Rumpflänge, Halsausschnitt, Bündchen- und Ärmelmaße ein. Rechne die Mehrweite am Oberarm mit ein. Prüfe, ob der Ausschnitt über den Kopf passt und ob du das Bündchen für beidseitige Zunahmen anpassen musst.
+Wähle <b>Body × 2</b> und <b>Save panel</b>. Wähle <b>Sleeve × 2</b> und speichere den Ärmel separat. Sichere das Arbeitsblatt für Schulternähte und Armlochtiefen. Stricke jedes Teil zweimal.
+Schließe die Schulternähte, lasse seitlich die angegebenen Öffnungen für die Ärmel frei, setze die Ärmel an und schließe Seiten- und Ärmelnähte.
+Mütze oder Schal
+Die oben geraffte Mütze wird flach gestrickt. Gib Kopfumfang, Mehrweite, Nahtzugabe und Höhe ein. Schließe die Seitennaht und ziehe die Oberkante zusammen. Gib für einen Schal die fertige Breite und Länge ein. Prüfe Passform, Randabschluss und tatsächliche Maschendichte anhand einer Probe.
+
+[yarn-cones]
+Garn und Konen
+Schätze den Garnbedarf anhand einer typischen Probe desselben Gestricks. Miss und wiege die ganze Probe einschließlich Spannfäden und Rückseite. Lass das Abfallgarn weg.
+Wähle den aktuellen Abschnitt, alle gespeicherten Abschnitte, falls vorhanden, oder ein eigenes Rechteck. Gib die Anzahl der Teile und die Reserve in Prozent ein.
+Gib Breite und Höhe der Probe ein. Wähle <b>Whole sample</b> für ein Gesamtgewicht. Wähle für mehrfarbige Muster <b>Each yarn separately</b> und gib an, wie viel Gewicht jede Kone beim Stricken der Probe verloren hat. Garne mit Gewicht null bleiben unberücksichtigt.
+Gib die Lauflänge in Metern pro 100 g, das Gewicht der Kone mit Garn und das Leergewicht des Kerns ein. Vergleiche den Bedarf mit deinem nutzbaren Vorrat.
+Bei einer 20 × 20 cm großen Probe von 16 g brauchst du für 40 × 50 cm etwa 80 g. Mit 10 % Reserve sind es 88 g. Eine Kone von 150 g mit einem Kern von 50 g enthält 100 g Garn. Es bleiben etwa 12 g.
+Eine Kone speichern
+Öffne <b>My cones</b>, benenne die Kone und wähle <b>Save cone</b>. Lade sie erneut, bevor du das Gewicht aktualisierst. Der Bestand wird lokal gespeichert. Wiege nach dem Stricken erneut, da AYAB den Verbrauch nicht automatisch abzieht.
+Bei zwei zusammen verstrickten Fäden gib ihr gemeinsames Probengewicht und beide Lauflängen pro 100 g ein. Du brauchst die angezeigte Länge von jedem Faden. Prüfe jede Kone einzeln.
+
+[knitting-time]
+Strickzeit
+Wähle den gesamten Auftrag ab Beginn, den Rest ab der angezeigten Fahrt oder alle gespeicherten Einbettabschnitte. Die angezeigte Fahrt zählt mit. Bei fortlaufendem Stricken gib eine feste Anzahl von Fahrten ein.
+Stoppe einige Fahrten bei ähnlicher Breite und gib die typische Dauer einer Fahrt in Sekunden ein.
+Plane Zeit für jeden manuellen Garnwechsel und jeden Halt zur Formgebung ein. Zur Rüstzeit gehören Kalibrierung, erste Vorwahlfahrt und Einfädeln des ersten Garns.
+Prüfe die Aufschlüsselung. Ein neuer Nadelbereich bedeutet erneutes Einrichten. Die Schätzung geht von einem neuen Start aus und lässt Pausen und Korrekturen aus.
+Eine Musterreihe kann mehrere Schlittenfahrten erfordern. Bei <a href="#modes">mehrfarbigen Hebemaschen</a> ergeben drei Farben in einer Reihe sechs Strickfahrten. Allein anhand der Bildhöhe würdest du die Dauer unterschätzen.
+
+[bands-buttons]
+Blenden und Knöpfe
+Miss die gespannte Kante und zähle von einem Ende aus die möglichen Aufnahmestellen. Gib die gewünschte Blendenlänge und die Maschendichte der Blende ein. Diese kann vom Rumpf abweichen.
+Für 40 cm Blende bei 24 Maschen auf 10 cm nimm 96 Maschen auf. Nutze bei 120 möglichen Stellen jeweils vier von fünf. Zähle ab Position 1 und überspringe die aufgelisteten Stellen.
+Knopflöcher verteilen
+Gib Knopfanzahl, erprobte Lochbreite und Randabstände ein. Wähle <b>Needles</b> für die Verteilung über das Nadelbett oder <b>Rows</b> entlang der Länge. Lies die Bereiche von links bzw. von unten. Prüfe die Lage zum Rippenmuster und probiere das Loch mit dem vorgesehenen Knopf aus.
+
+[neck-arms]
+Hals- und Armausschnitte
+Dieses Arbeitsblatt hilft beim manuellen Formen eines symmetrischen Oberteils. Wähle Rund- oder V-Ausschnitt. Gib Teilbreite, Abnahme je Seite und mittlere Öffnung in Maschen an, die Tiefe von Armloch und Halsausschnitt in Musterreihen.
+Lies von der Achsel aufwärts. Die Abnahme zählt ab der jeweiligen ursprünglichen Außenkante. Der mittlere Abstand ist die gesamte Öffnung. Beide Spalten zeigen fortlaufende Summen. Ändere nur die Differenz zur vorherigen Zeile.
+Steigt die Abnahme von 2 auf 3, nimm an jeder Kante eine weitere Masche ab. Das Blatt schlägt eine Verjüngung im ersten Drittel des Armlochs vor. Vergleiche die Form mit deiner Anleitung.
+Notiere beim Teilen am Halsausschnitt die Reihe und die Musterposition. Arbeite beide Schultern getrennt nach den Hinweisen zum Stilllegen in deiner Maschinenanleitung. Der mittig ausgerichtete Abschnittsplan von AYAB kann die Hälften nicht unabhängig steuern.
+
+[modes]
+Fair Isle, Hebemaschen und Doppelbett
+Eine <b>Musterreihe</b> entspricht einer waagerechten Bildzeile. Eine <b>Fahrt</b> führt einmal über das Nadelbett. Die Übersicht zeigt jede Fahrt mit der Garnnummer links und einem Richtungspfeil.
+Zweifarbiges Fair Isle
+Verwende bei jeder Fahrt beide Garne. Garn 1 kennzeichnet die vorgewählten Nadeln. Eine Fahrt strickt eine Musterreihe. So arbeitet die <a href="#start">erste Maschenprobe</a>.
+Mehrfarbige Hebemaschen am Einbett
+Beginne mit deinem eigenen Farbbild. Stelle den Schlitten nach Maschinenanleitung in beiden Richtungen auf Slip. Fädle jeweils ein Garn ein und stricke damit auf denselben Nadeln hin und zurück. Wechsle das Garn nur bei einem Halt mit entsprechender Aufforderung.
+Garn in dieser Reihe
+Strickfahrten
+1 · Creme
+1 und 2
+2 · Grün
+3 und 4
+3 · Rosa
+5 und 6
+In diesem Beispiel strickt jede Nadel in der Musterreihe zweimal mit ihrem eigenen Garn. Eine Reihe ohne Rosa braucht vier Fahrten. Prüfe Probenhöhe und Spannfäden, bevor du ein ganzes Teil strickst.
+Doppelbetttechniken
+Classic, Middle-Colors-Twice, Heart of Pluto und Circular nutzen unterschiedliche Fahrtenfolgen. Prüfe Zubehör, Schlitteneinstellungen und Fadenführung in der Maschinenanleitung. Folge allen Rückfahrten in AYAB, auch den als leer markierten. Prüfe den <a href="#placement">Arbeitsbereich</a> und die Nadeln für den Hintergrund.
+
+[yarns]
+Garne, Spannfäden und Notizen
+Prüfe mit <b>Plan yarns</b> die Anzahl der Fahrten, Garnwechsel und eine mögliche Farbreduktion. Im Slip-Modus werden die Farben in der Reihenfolge ihres ersten Auftretens ab der linken unteren Ecke des Grundmusters nummeriert.
+Gib den Garnen an der Maschine gut erkennbare Namen und beschrifte bei Bedarf die Fadenführer. Prüfe die Reihenfolge nach Änderungen oder nach dem Erstellen eines neuen Teils erneut.
+Prüfe lange Spannfäden in der entsprechenden Ansicht. Rote Balken markieren beim Einbett Lücken von mindestens sechs Maschen zwischen zwei Einsätzen desselben Garns. Prüfe die Fadenführung am Rand gesondert.
+Gib pro Musterreihe eine Notiz ein, beginnend mit Reihennummer und Leerzeichen. Probiere <code>8 Beide Ränder prüfen</code>. Für Ansagen wähle <b>Speak changes and row notes</b>. Schließe mit <b>Apply plan</b> ab.
+Übe die Wechsel in der Simulation. Die Sprachausgabe nutzt eine lokal verfügbare englische Stimme oder ersatzweise einen Ton. Hörst du nichts, prüfe <b>Einstellungen → Lautlos</b> und die Lautstärke des Rechners.
+
+[connect]
+USB anschließen und testen
+Halte zuerst den Schlitten an. Schließe Qt Desktop, serielle Monitore und andere Programme, die die Steuerung verwenden. AYAB Electron erwartet API 6.
+Öffne das Verbindungsmenü oben in der Werkzeugleiste. Im Simulationsbetrieb heißt es <b>Simulation</b>. Stecke das USB-Kabel ein und beobachte, welcher Anschluss erscheint.
+Lösche für USB die WebSocket-Adresse. Wähle den richtigen Anschluss und <b>Check selected controller</b>. Die Bezeichnung Uno ist ein Anhaltspunkt. Prüfe die gemeldete API- und Firmwareversion. Bei einer Platine ohne angeschlossene Sensoren können Messwerte schwanken.
+Beende den Test. Öffne bei Bedarf das Verbindungsmenü erneut, wähle den Anschluss und <b>Use connection</b>. Die Anschlusswahl startet den Strickvorgang nicht.
+Für eine kompatible WLAN-Steuerung wähle <b>Find Wi-Fi controllers</b> oder gib die WebSocket-Adresse ein. Zum Üben lösche die Adresse, wähle <b>Simulation</b> und dann <b>Use connection</b>.
+Kein Anschluss oder keine Antwort?
+Probiere ein USB-Datenkabel und prüfe, welcher Eintrag beim Abziehen der inaktiven Platine verschwindet. Erscheint ein Anschluss, aber der Test scheitert, prüfe Zugriffsrechte und installierte Firmware. Spiele keine Firmware auf, nur um die Platine zu identifizieren.
+
+[knitting]
+Strickvorgang verfolgen
+Das Stricken an der Maschine muss noch erprobt werden. Beginne mit einem kleinen Probestück. Beachte beim Einrichten, Einfädeln und mechanischen Einstellen die Maschinenanleitung. Das Öffnen der Hilfe hält den Vorgang nicht an.
+Übe in <b>Simulation</b>. Prüfe Modell, <a href="#modes">Stricktechnik</a>, Nadelbereich, Startreihe, Schlittenseite und Garne. Richte die Maschine ein und <a href="#connect">wähle die Steuerung</a>.
+Wähle <b>Start knitting</b>. Prüfe die Bestätigung und folge der Kalibrierungsanweisung. Die erste Fahrt wählt die Nadeln für die erste Strickfahrt vor.
+Beachte unten die Anweisung zu Garn und Richtung für die aktuelle Fahrt. Während jeder Strickfahrt bereitet die Maschine die nächste Vorwahl vor. Die neu vorgewählten Nadeln gehören zur nächsten Fahrt.
+Schließe die letzte Fahrt an der Maschine ab, bevor du <b>Finish last pass</b> wählst und bestätigst. Steht ein Breitenwechsel an, wähle nach der Formgebung <a href="#shape-a-piece">Next section</a>.
+Für die Großansicht wähle <b>Full-screen knitting</b>. Bei Problemen halte vor dem Trennen der Verbindung den Schlitten an. Folge den Hinweisen unter <a href="#recovery">Nach einem Fehler fortsetzen</a>.
+
+[recovery]
+Nach einem Fehler fortsetzen
+<b>Halte zuerst den Schlitten an.</b> Prüfe Gestrick, Nadeln, Schlittenseite und Garn. AYAB speichert die zuletzt gemeldete Position, kann aber nicht erkennen, ob eine Masche gebildet wurde.
+Wähle nach einem Verbindungsabbruch <b>Recover</b>. Hast du einen anderen Entwurf geöffnet, wähle <b>Project → Recover last machine session</b>. Das Projekt öffnet sich in der Simulation. Eine neue Maschinensitzung überschreibt bei der ersten Vorwahl den gespeicherten Stand.
+Bestimme die letzte vollständig gestrickte Fahrt. Hast du aufgetrennt, wähle die erste erneut zu strickende Fahrt. Die nächste Vorwahl kann bereits an den Nadeln sichtbar sein.
+Wähle <b>Previous pass</b>, <b>Start of row</b> oder <b>Next pass</b> oder gib eine Fahrtnummer ein. Vergleiche die Vorschau mit der letzten abgeschlossenen Fahrt sowie Garn und Schlittenseite für den Neustart.
+Wähle <b>Use this pass</b>. Wähle bei Bedarf die Steuerung, bestätige den Neustart und folge der Anweisung zur Vorwahl. Stimmt die angezeigte Seite nicht mit der Maschine überein, halte an und prüfe erneut.
+Hast du Strickfahrt 12 beendet und nichts aufgetrennt, wähle 13. Hast du die Maschen von Fahrt 12 aufgetrennt, wähle 12. Die Nummern zählen Fahrten seit Auftragsbeginn. Musterreihen werden gesondert gezählt.
+
+[updates]
+Updates und Rückmeldungen
+Handbuch und Rechner funktionieren offline. Die Suche nach neuen Versionen und das Veröffentlichen auf GitHub benötigen eine Internetverbindung.
+Desktop und Firmware
+Wähle <b>Tools → Check for updates</b>. <b>Get Electron</b> öffnet den Download zur manuellen Installation. In den Einstellungen kannst du <b>Check GitHub at startup</b> ausschalten. Electron nutzt eigene Einstellungen und kann neben Qt Desktop installiert bleiben. Nur ein Programm kann gleichzeitig auf die Steuerung zugreifen.
+Die separate Firmwareinstallation ersetzt das Programm auf der ausgewählten Platine. Prüfe Platinenmodell, USB-Anschluss und Firmware, bevor du <b>Flash firmware</b> bestätigst. Die Firmware für den Uno R3 ist nicht mit dem Uno R4 kompatibel. Unter Linux benötigt die Installation auf einem Uno avrdude.
+Ein Problem melden
+Öffne <b>Feedback</b>. Beschreibe die Schritte, das erwartete Ergebnis und den tatsächlichen Ablauf. Prüfe die optionalen Maschinendaten in der Vorschau. <b>Create public issue</b> kann bei angemeldeter GitHub CLI direkt veröffentlichen oder einen Entwurf im Browser öffnen. Lasse private Informationen weg.

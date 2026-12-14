@@ -1,0 +1,283 @@
+[guide]
+Uživatelská příručka
+Velké písmo
+Vytisknout příručku
+Témata
+Hledat v příručce
+Témata příručky
+Nic nenalezeno. Zkuste „příze“, „USB“ nebo „řady“.
+Šachovnice z tmavomodrých a korálových čtverců, 16 ok na šířku a 12 řad na výšku
+Začínáme
+Návrh vzoru
+Kalkulačky
+U pletacího stroje
+
+[start]
+Váš první vzorek
+Než připojíte stroj, vyzkoušejte si malý vzor na obrazovce. Zjistíte, kde najdete číslo příze, směr pohybu saní a aktuální řadu.
+<strong>První vzorek</strong>16 ok × 12 řad<br />Dvoubarevný vzor Fair Isle<br />První řada je dole.
+Uložte si rozpracovaný návrh pomocí <b>Project → Save project file</b>. Otevřením vzorku současný návrh nahradíte.
+Na horní liště vyhledejte <b>Simulation</b>. Pokud se místo toho zobrazuje port, otevřete jeho nabídku, vymažte adresu WebSocket, vyberte <b>Simulation</b> a potvrďte tlačítkem <b>Use connection</b>.
+Otevřete <b>Library → Try a first swatch</b>. V zobrazení <b>Chart</b> uvidíte jednotlivá oka, v zobrazení <b>Fabric</b> získáte představu o vzhledu pleteniny.
+Šipkou vpravo přejděte o jeden přejezd dál. Sledujte, jak se dole mění směr. Přehrávání spustíte tlačítkem <b>Start simulation</b> nebo <b>Resume</b> a pozastavíte tlačítkem <b>Pause</b>.
+Klávesou <b>F1</b> v AYAB otevřete nápovědu k právě používanému nástroji. Nechte si toto okno vedle návrhu. Po otevření nápovědy běží přehrávání i řídicí jednotka dál.
+Pak zkuste <a href="#trace">převést tištěné schéma</a> nebo <a href="#fit-pattern">přizpůsobit motiv šířce dílu</a>.
+
+[controls]
+Písmo, měřítko a klávesové zkratky
+Tlačítkem <b>Aa</b> na hlavní liště zvětšíte popisky a ovládací prvky. Tato příručka má vlastní tlačítko <b>Aa</b>. Když neprobíhá pletení ani simulace, zvolte <b>Help (?) → Take the tour</b> a projděte si ovládání.
+Tlačítko <b>100%</b> přizpůsobí návrh dostupnému prostoru. Tlačítkem <b>+</b> si přibližte detaily. U vysokého vzoru lze schéma přejezdů přesunout vedle něj.
+Tlačítko <b>Enlarge preview</b> vedle ovládání měřítka skryje postranní panel a panel přejezdů. Dalším stisknutím je znovu zobrazíte.
+Tlačítko <b>Full-screen knitting</b> ve spodní části okna zvětší údaje o přízi a směru, abyste je viděli i zdálky. Zpět se vrátíte tlačítkem <b>Back to design</b>.
+Na obrazovce návrhu
+Klávesa
+Akce
+F1
+Otevřít aktuální téma nápovědy
+← nebo →
+Při odpojeném stroji přejít o jeden přejezd zpět nebo vpřed
+Mezerník
+Spustit nebo pozastavit simulaci, když je aktivní plocha návrhu
+Ctrl + O
+Otevřít soubor
+Ctrl + S
+Exportovat do PNG
+Ctrl + Shift + S
+Uložit projekt pro další úpravy
+Ctrl + Z / Ctrl + Y
+Vrátit zpět nebo zopakovat úpravu obrázku
+V <a href="#editing">editoru ok</a> posouváte kurzor šipkami a vybarvujete mezerníkem. V příručce otevřete vyhledávání v tématech pomocí Ctrl + F. Klávesou Esc vymažete hledaný text nebo zavřete příručku.
+
+[projects]
+Uložení a opětovné otevření práce
+Než otevřete nový návrh, uložte si kopii pro další úpravy pomocí <b>Project → Save project file</b>. K otevření zvolte <b>Open project file</b> nebo přetáhněte uložený soubor <code>.ayab.json</code> do AYAB.
+Který soubor si mám nechat?
+Soubor projektu
+Obsahuje obrázek ok, paletu, nastavení, umístění, hustotu pletení, úseky, názvy přízí, vodiče příze, poznámky k řadám a aktuální přejezd. Původní fotografii si uložte zvlášť.
+Export do PNG
+Uloží schéma v rozlišení jeden pixel na oko včetně aktuálního opakování, ořezu a zrcadlení. Soubor se hodí ke sdílení návrhu nebo k otevření v jiném editoru. Pokud potřebujete i pokyny, uložte také projekt.
+Automaticky uložený návrh
+Poslední návrh a přejezd se uloží v počítači a znovu se otevřou v režimu simulace. Historie úprav a změny čekající na potvrzení v dialogovém okně jsou dočasné. Knihovna motivů a přehled zásob příze zůstávají v tomto počítači.
+Chcete-li pokračovat v nedokončené práci na stroji, zvolte <b>Project → Recover last machine session</b>. Před opětovným připojením si přečtěte část <a href="#recovery">Jak pokračovat po chybě</a>.
+
+[images]
+Otevření obrázku nebo vzorku
+Použijte <b>Otevřít obrázek</b>, přetáhněte soubor na návrh nebo vložte rastrový obrázek ze schránky. V nabídce <b>Library</b> najdete přiložené vzory a nedávné soubory.
+Pro hotové schéma použijte PNG s jednolitými barevnými plochami. Každý pixel představuje jedno oko. Spodní řádek obrázku se stane první řadou.
+U fotografií, souborů JPEG, příliš velkých obrázků nebo stránek s více motivy použijte <a href="#trace">převod na schéma</a>. U souborů JPEG a příliš velkých obrázků se nástroje pro převod otevřou automaticky.
+AYAB otevře také soubory WebP, GIF, BMP, TIFF, PAT, STP a CUT. Příslušný soubor PAL uložte vedle souboru CUT.
+Šířka může být 2 až 200 ok, u KH-270 nejvýše 112 ok. Vzor může mít až 2 000 řad. U širokého vzoru s opakováním nejprve vyjměte jednu střídu. Dodržte povolený počet přízí pro zvolený režim a výsledek zkontrolujte v zobrazení <b>Chart</b>.
+Pokud se ztrácejí jemné detaily, zkontrolujte počet přízí a původní obrázek. Rozostřené okraje a komprese mohou přidat další barvy. Jednotlivá oka opravte v <a href="#editing">editoru pixelů</a>.
+
+[trace]
+Převod fotografie nebo schématu
+Nástrojem <b>Trace</b> převedete obrázek na mřížku ok přímo v tomto počítači. Projděte postupně všechny čtyři kroky. Původní fotografii si ponechte pro pozdější úpravy.
+<b>Choose.</b> Vyberte očíslovanou oblast nebo zvolte <b>Crop by hand</b>. Přetáhněte všechny čtyři rohy k okrajům ok. Okraje stránky, čísla řad a vysvětlivky nechte mimo výřez. U některých obrázků se začíná krokem Adjust.
+<b>Adjust.</b> Níže vyberte typ předlohy. Zkontrolujte mřížku uprostřed a ve všech čtyřech rozích. Pokud se rozchází s předlohou, zkontrolujte nejdřív počet ok a řad, pak polohu rohů. Na stíny zkuste <b>Even lighting</b>, na prohnutou stránku <b>Page curve</b>.
+<b>Correct.</b> Pomocí <b>Review</b> projděte nejasná oka. Přijměte návrh, ponechte oko beze změny nebo ho <a href="#editing">ručně přebarvěte</a>. Pro práci se <a href="#symbols">značkami a střídami</a> se vraťte ke kroku Adjust.
+<b>Knit.</b> Zkontrolujte náhled a orientaci vzoru. Zvolte <b>Use pattern</b> nebo <b>Use tile</b>. Návrh se otevře pro nastavení a stroj zůstane stát.
+Než začnete přiřazovat značky nebo vybarvovat oka, dokončete ořez a nastavení mřížky. Opakovaný převod může tyto úpravy přepsat.
+Výběr předlohy
+Tištěné schéma s barevnými políčky
+Zkuste <b>Find grid</b>. U nevýrazného nebo velmi vysokého schématu zadejte počty ok a řad ručně. Při malém posunu zkuste <b>Snap to grid</b> a zkontrolujte, jak mřížka sedí na předloze.
+Schéma se značkami
+Zvolte počet přízí a na příkladech ze schématu <a href="#symbols">přiřaďte značkám barvy</a>.
+Děrný štítek
+Ořízněte postranní otvory. Zkontrolujte výchozí rozměr 24 × 60 a zkuste <b>Count rows</b>. Než určíte první řadu odspodu, zkontrolujte, které řady odstranila funkce <b>Trim joins</b>.
+Pletenina
+Vyberte rovnou, rovnoměrně osvětlenou plochu. Zadejte naměřenou hustotu a zkuste <b>Find stitches</b> nebo nastavte známou šířku a zvolte <b>Fit rows</b>. Funkce <b>Follow stitches</b> je zatím experimentální. Záhyby a zakřivené řady zkontrolujte pohledem.
+Kresba
+Nastavte šířku a počet řad podle hustoty pletení. Porovnejte obrys v konečné velikosti s předlohou.
+
+[symbols]
+Značky a střídy
+Přiřazení barev ke značkám
+Zarovnejte mřížku, zvolte počet přízí a klikněte na <b>Learn key</b>. První příklady si můžete nechat navrhnout pomocí <b>Suggest key</b>.
+Vyberte přízi a klikněte na její typické políčko ve schématu. Nezapomeňte na pozadí. Tečka, křížek a plné políčko mohou označovat různé příze.
+Klikněte na <b>Apply key</b>. Porovnejte zvýrazněná políčka s předlohou a zvolte <b>Accept</b> nebo <b>Keep</b>.
+Vyjmutí jedné střídy vzoru
+Zahrňte alespoň tři opakování, abyste mohli zkontrolovat odchylky. V části <b>Repeats</b> zvolte <b>Find repeat</b> nebo zadejte rozměry střídy. Funkce <b>Check stitches</b> porovná odpovídající políčka. Před přijetím změn si rozdíly prohlédněte. Záměrná odchylka může vypadat jako chyba.
+Tlačítkem <b>Extract tile</b> zobrazíte náhled střídy vlevo dole. Zpět se vrátíte pomocí <b>Restore chart</b>. Než začnete <a href="#fit-pattern">opakovat střídu po šířce dílu</a>, zkontrolujte okraje.
+V tištěném schématu přejezdů může jedné řadě vzoru odpovídat několik výběrů jehel. Funkce Trace nedokáže z čísel na okraji určit pořadí přízí. Pro <a href="#modes">vícebarevné pletení se snímanými oky</a> použijte hotové barevné schéma s jedním pixelem na každé oko vzoru.
+
+[editing]
+Úprava ok a motivů
+Pro základní vzor vyberte <b>Edit → Edit pixels</b> nebo při převodu v nástroji Trace použijte <b>Correct</b>. Zvolte přízi a vybarvujte klikáním nebo tažením. Přízi konkrétního oka vyberete kliknutím pravým tlačítkem nebo kliknutím s podrženou klávesou Alt. Čtvercovým voličem barvy změníte barvu všech ok této příze.
+Pro přesné úpravy přejděte klávesou Tab na kreslicí plochu. Šipkami se posouváte o jedno oko, klávesami <b>1–6</b> vyberete dostupnou přízi a <b>mezerníkem</b> oko vybarvíte. Poslední tah vrátíte pomocí <b>Ctrl + Z</b>.
+Opětovné použití části návrhu
+Zvolte <b>Select</b>. Dvěma kliknutími označte protilehlé rohy nebo na každý roh přejděte šipkami a stiskněte mezerník.
+Zvolte <b>Copy</b> nebo <b>Move</b> a označte levý horní roh cílové oblasti. Při přesunu se původní oblast vyplní přízí 1. Funkce <b>Tile design</b> opakuje výběr až k okrajům.
+Pro použití v jiném projektu otevřete <b>My motifs</b>, pojmenujte výběr a zvolte <b>Save selection</b>. V druhém návrhu přiřaďte každé uložené barvě přízi, zvolte <b>Place motif</b> a označte levý horní roh motivu.
+Tlačítko <b>Apply edits</b> upraví základní obrázek před opakováním a zrcadlením. Úpravy obrázku vymažou přiřazení přízí, poznámky k řadám a rozdělení dílu na úseky. Nejdřív si <a href="#projects">uložte kopii projektu</a>.
+
+[placement]
+Jehly a umístění vzoru
+Nejdřív zvolte model stroje Brother. Zeleně vyznačený rozsah pod <b>Needle bed</b> čtěte zleva doprava. Rozsah <b>L12 – R12</b> zahrnuje 24 jehel. Uprostřed vedle sebe leží L1 a R1.
+V nabídce <b>Advanced</b> nastavíte vodorovné opakování, posun a zrcadlení. Opakováním se kopie kladou vedle sebe. Posun mění polohu obrázku. Po zrcadlení textu nebo nesouměrného motivu zkontrolujte náhled.
+Otevřete posuvníky vedle <b>Needle bed</b>. Vyberte zarovnání nebo zapněte <b>Set working needles</b> a nastavte obě krajní jehly. Příliš úzký rozsah může vzor oříznout. V režimech se dvěma lůžky mohou jehly po stranách plést pozadí.
+Počáteční řadu <b>Počáteční řada</b> počítejte odspodu. Funkce <b>Repeat continuously</b> po prvním upletení opakuje vzor na výšku a vypne zastavení na zadané řadě. U tvarovaného úseku ji vypněte.
+Pokud je vzor příliš široký, porovnejte užší varianty v části <a href="#fit-pattern">Přizpůsobení vzoru</a>. Ověřte, že zobrazená šířka odpovídá skutečnému počtu pracovních jehel.
+
+[swatch-gauge]
+Hustota pletení podle vzorku
+Podle hustoty pletení AYAB pozná, kolik ok a řad vzoru se vejde na naměřenou délku. Klikněte na ikonu kalkulačky vedle <b>Edit</b> nebo zvolte <b>Project → Calculators</b>. Vyberte centimetry nebo palce. Před výpočtem velikosti oděvu nahraďte ukázkové údaje vlastními.
+Upleťte vzorek ze stejné příze, se stejným napětím a ve stejném režimu jako oděv. Vyperte a vypněte ho stejně jako hotový výrobek.
+Umístěte značky dál od okrajů a spočítejte mezi nimi oka a <b>řady vzoru</b>. Mezi stejnými značkami změřte šířku a výšku. Při vícebarevném pletení se snímanými oky může na jednu řadu vzoru připadat několik přejezdů.
+V části <b>Swatch gauge</b> zadejte všechny čtyři hodnoty. Zkontrolujte vypočtenou velikost a zvolte <b>Apply gauge</b>. Projekt i náhled pleteniny Fabric teď používají vaše údaje.
+<b>Příklad.</b> Pokud je v označené ploše široké 20 cm a vysoké 20 cm celkem 56 ok a 72 řad vzoru, na 10 cm připadá 28 ok a 36 řad vzoru. Při zobrazení v palcích se počítá se 4 palci, což je o něco víc než 10 cm.
+K odhadu spotřeby příze podle hmotnosti použijte <a href="#yarn-cones">celý vzorek</a>. Vnitřní obdélník slouží k určení hustoty.
+
+[fit-pattern]
+Přizpůsobení vzoru
+Rozhodněte, jak má motiv navazovat na okraje dílu. Začněte šířkou hotového dílu včetně přídavků na švy a <a href="#swatch-gauge">naměřenou hustotou pletení</a>.
+Zadejte šířku do <b>Panel width</b>. Zkontrolujte počet ok v <b>Repeat stitches</b>. Střída začíná na levém okraji základního obrázku. Je-li motiv uprostřed stránky, nejprve <a href="#symbols">vyjměte jeho střídu</a>.
+Výběrem varianty zobrazíte skutečnou velikost, rozsah jehel a okraje. Pro jednobarevné okraje zvolte přízi lemu. Maximální šířka lůžka závisí na vybraném stroji.
+Příklad pro díl široký 42 cm
+U motivu na osm ok a hustoty 28 ok na 10 cm vychází cílová šířka 117,6 oka. Porovnejte různé možnosti.
+Rozvržení
+Počet ok
+Šířka
+14 celých stříd
+112
+40 cm
+Z 15 stříd ubrat na každé straně jedno oko
+118
+42,14 cm
+Ke 14 střídám přidat na každé straně tři jednobarevná oka
+118
+42,14 cm
+15 celých stříd
+120
+42,86 cm
+Uložení výsledku
+Tlačítko <b>Save panel</b> vytvoří samostatný projekt pro další úpravy. Tlačítko <b>Open panel</b> po potvrzení nahradí rozpracovaný návrh a otevře díl v režimu simulace. Znovu zkontrolujte popisky, umístění poznámek a čísla přízí. Poslední nahrazení můžete vrátit pomocí <b>Project → Restore project before calculator</b>, dokud nezavřete AYAB nebo nevytvoříte další díl.
+Tlačítko <b>Save worksheet</b> stáhne stránku HTML, kterou lze otevřít a vytisknout. Pokud chcete mít zadané hodnoty po ruce i po zavření kalkulaček, pracovní list si uložte.
+
+[convert-pattern]
+Přepočet návodu
+Přepočítejte rozměry jednoho plochého dílu z návodu na ruční pletení podle hustoty pletení na vašem stroji. Pokud se oděv původně pletl dokola, nejdřív určete šířky dílů a přídavky na švy.
+Zadejte hustotu strojového pletení pro zvolenou pleteninu. U původního návodu použijte stejnou měrnou jednotku a délku.
+Zvolte <b>Hand pattern counts</b> a zadejte původní hustotu, počet ok a řad. Pokud už znáte šířku a výšku, vyberte <b>Finished dimensions</b>. Volba <b>Machine counts</b> umožňuje zkontrolovat velikost stávajícího dílu.
+Porovnejte cílové rozměry s rozměry po zaokrouhlení. Před uložením dílu zkontrolujte náhled. AYAB opakuje a ořezává aktuální obrázek tak, aby vyplnil nový díl.
+Při hustotě 24 ok a 30 řad na 10 cm má díl s 96 oky a 60 řadami rozměry 40 × 20 cm. Při nové hustotě 28 ok a 36 řad vzoru na 10 cm použijte 112 ok × 72 řad vzoru.
+Každý tvarovaný úsek přepočítejte zvlášť. Pokyny k pletení jednotlivých ok v původním návodu si musíte vyložit sami. Viz <a href="#shape-a-piece">Tvarování dílu</a>.
+
+[shape-a-piece]
+Tvarování dílu
+Pro souměrný rukáv zvolte <b>Paired edge changes</b>. Zadejte počáteční a konečný počet ok a počet řad vzoru po odečtení manžety a rovných úseků. Rozdíl v počtu ok musí být sudý.
+Příklad rukávu
+Pro rozšíření ze 48 na 56 ok během 40 řad vzoru přidejte na každém okraji jedno oko po 8., 16., 24. a 32. řadě. Šířky pěti úseků budou 48, 50, 52, 54 a 56 ok. Každý úsek může vyžadovat jiný počet přejezdů.
+Zkontrolujte pracovní list a uložte díl. Otevřete ho a vyzkoušejte si první úsek v režimu simulace.
+Na stroji dokončete poslední pletací přejezd úseku. Potvrďte dokončení a ručně přidejte nebo uberte oka. Při každé změně rozsahu jehel je třeba řídicí jednotku znovu připojit.
+Zvolte <b>Next section</b>, zkontrolujte novou řadu a rozsah jehel, znovu se připojte a postupujte podle nové výzvy k výběru jehel.
+Vlastní plán vytvoříte pomocí <b>Project → Plan garment sections</b>. Na každý řádek zadejte poslední řadu vzoru a za ní šířku úseku zarovnaného na střed. Pro první dva úseky z příkladu zadejte <code>8 48</code> a na další řádek <code>16 50</code>. Ověřte, že obrázek pokrývá i nejširší úsek.
+Pracovní listy pro ruční úkony
+V části <b>Across one row</b> jsou původní oka očíslována zleva před přenášením. V části <b>Short-row wedge</b> najdete pro každou dvojici řad lícového žerzeje celkový počet odložených a pracovních jehel. Při přenášení ok, odkládání jehel a obracení postupujte podle návodu ke stroji.
+
+[garments]
+Oděvy
+Začněte s <a href="#swatch-gauge">vypraným a vypnutým vzorkem</a>. Zadávejte rozměry hotového oděvu. Přídavek na volnost je rozdíl mezi rozměry hotového oděvu a tělesnými mírami. Kladný přídavek poskytuje více místa, záporný počítá s pružností pleteniny.
+Svetr se spadlými rameny
+Zadejte obvod hrudníku, celkový přídavek na volnost a přídavek na šev na každém okraji. Při obvodu 96 cm a přídavku na volnost 8 cm potřebujete dva stejné díly široké 52 cm bez přídavků na švy.
+Zadejte délku trupu a rozměry průkrčníku, manžety a rukávu. Do obvodu paže započítejte přídavek na volnost. Ověřte, že se průkrčník natáhne přes hlavu, a poznamenejte si případnou úpravu manžety pro přidávání ok po obou stranách.
+Zvolte <b>Body × 2</b> a <b>Save panel</b>. Vyberte <b>Sleeve × 2</b> a tento díl uložte zvlášť. Uložte si pracovní list s údaji o ramenních švech a hloubce průramků. Každý díl upleťte dvakrát.
+Sešijte ramena, na bocích ponechte předepsané otvory pro rukávy, vsaďte rukávy a sešijte boky i spodní strany rukávů.
+Čepice nebo šála
+Čepice se staženým vrškem se plete jako plochý díl. Zadejte obvod hlavy, přídavek na volnost, přídavek na šev a výšku. Sešijte boční okraje a stáhněte vršek. U šály zadejte výslednou šířku a délku. Na vzorku ověřte, jak pletenina sedí, jak vypadají okraje a jaká je skutečná hustota.
+
+[yarn-cones]
+Příze a cívky
+Spotřebu příze odhadněte podle vzorku stejné pleteniny. Změřte a zvažte celý vzorek včetně volně vedených nití a rubové vrstvy, bez pomocné příze.
+Vyberte aktuální úsek, všechny uložené úseky, pokud existují, nebo obdélník vlastních rozměrů. Zadejte počet dílů a procento navíc jako rezervu.
+Zadejte šířku a výšku vzorku. Pro jednu celkovou hmotnost vyberte <b>Whole sample</b>. U vícebarevného vzoru zvolte <b>Each yarn separately</b> a zadejte, o kolik se při pletení vzorku snížila hmotnost každé cívky. Příze s nulovou hodnotou se do odhadu nezapočítají.
+Zadejte návin v metrech na 100 g, hmotnost cívky s přízí a hmotnost prázdné dutinky. Porovnejte potřebné množství s použitelnou zásobou.
+Podle vzorku 20 × 20 cm o hmotnosti 16 g vychází na díl 40 × 50 cm spotřeba 80 g. S rezervou 10 % počítejte s 88 g. Na cívce o hmotnosti 150 g s dutinkou o hmotnosti 50 g je 100 g příze, takže zbude asi 12 g.
+Uložení cívky
+Rozbalte <b>My cones</b>, pojmenujte cívku a zvolte <b>Save cone</b>. Před aktualizací hmotnosti ji znovu načtěte. Údaje o zásobách se ukládají v tomto počítači. Po pletení cívku znovu zvažte, protože AYAB spotřebu automaticky neodečítá.
+Při pletení ze dvou vláken současně zadejte jejich společnou hmotnost ve vzorku a návin každého vlákna na 100 g. Uvedenou délku potřebujete od každého vlákna. Každou cívku zkontrolujte zvlášť.
+
+[knitting-time]
+Doba pletení
+Počítejte od začátku aktuální úlohy, od zobrazeného přejezdu včetně nebo vyberte všechny uložené úseky pletené na jednom lůžku. Pro nepřetržité pletení zadejte konečný počet přejezdů.
+Změřte čas několika přejezdů při podobné šířce a zadejte obvyklou dobu jednoho přejezdu v sekundách.
+Připočtěte čas na každou ruční výměnu příze a zastávku kvůli tvarování. Do přípravy zahrňte kalibraci, první přejezd pro výběr jehel a navlečení první příze.
+Zkontrolujte rozpis. Každý nový rozsah jehel vyžaduje další přípravu. Odhad počítá s prací od začátku a nezahrnuje přestávky ani opravy.
+Jedna řada vzoru může vyžadovat několik přejezdů saní. Při <a href="#modes">vícebarevném pletení se snímanými oky</a> znamenají tři barvy v jedné řadě šest pletacích přejezdů. Výpočet pouze podle výšky obrázku by dobu pletení podhodnotil.
+
+[bands-buttons]
+Lemy a knoflíky
+Změřte okraj po vypnutí a od jednoho konce spočítejte místa, kde lze nabrat oka. Zadejte požadovanou délku lemu a jeho hustotu ok. Ta se může lišit od hustoty hlavního dílu.
+Pro lem dlouhý 40 cm při hustotě 24 ok na 10 cm naberte 96 ok. Pokud máte na okraji 120 míst, využijte vždy čtyři z pěti. Vynechávejte místa podle zobrazeného seznamu a počítejte od pozice 1.
+Umístění knoflíkových dírek
+Zadejte počet knoflíků, vyzkoušenou šířku dírky a odstupy od okrajů. Pro dírky rozmístěné po šířce lůžka zvolte <b>Needles</b>, pro dírky po délce pleteniny <b>Rows</b>. V prvním případě čtěte rozsahy zleva, ve druhém odspodu. Zkontrolujte návaznost na žebrování a vyzkoušejte dírku se skutečným knoflíkem.
+
+[neck-arms]
+Průkrčník a průramky
+Tento pracovní list slouží k ručnímu tvarování souměrné horní části dílu. Vyberte kulatý výstřih nebo výstřih do V. V okách zadejte šířku dílu, odsazení průramku na každé straně a šířku středového otvoru. Hloubku průramku a průkrčníku zadejte v řadách vzoru.
+Čtěte od podpaží směrem nahoru. Odsazení se měří od každého původního vnějšího okraje. Středová mezera udává celou šířku otvoru. V obou sloupcích jsou průběžné součty. Upravujte vždy jen o rozdíl oproti předchozímu řádku.
+Zvýší-li se odsazení ze 2 na 3, uberte na každém okraji ještě jedno oko. Pracovní list navrhuje postupné zúžení v první třetině výšky průramku. Porovnejte tvar se svým střihem.
+Při rozdělení práce u průkrčníku si poznamenejte řadu rozdělení a polohu ve vzoru. Každé rameno upleťte zvlášť podle pokynů k odkládání jehel v návodu ke stroji. Plán úseků zarovnaných na střed v AYAB nedokáže řídit obě poloviny nezávisle.
+
+[modes]
+Fair Isle, snímaná oka a druhé lůžko
+<b>Řada vzoru</b> je jeden vodorovný řádek obrázku. <b>Přejezd</b> je jeden pohyb saní přes lůžko. Schéma přejezdů uvádí každý pohyb, vlevo číslo příze a šipkou směr.
+Dvoubarevný vzor Fair Isle
+Při každém přejezdu používejte obě příze. Příze 1 odpovídá vybraným jehlám. Jedním přejezdem upletete jednu řadu vzoru. V tomto režimu se plete <a href="#start">první vzorek</a>.
+Vícebarevné pletení se snímanými oky na jednom lůžku
+Začněte vlastním barevným obrázkem. Podle návodu ke stroji nastavte saně na snímání ok v obou směrech. Navlékněte vždy jednu přízi a pleťte s ní tam i zpět na stejných jehlách. Přízi měňte pouze při zastavení na výzvu programu.
+Příze v této řadě
+Pletací přejezdy
+1 · Krémová
+1 a 2
+2 · Zelená
+3 a 4
+3 · Růžová
+5 a 6
+V tomto příkladu každá jehla v jedné řadě vzoru plete dvakrát svou přízí. Řada bez růžové vyžaduje čtyři přejezdy. Než se pustíte do celého dílu, zkontrolujte výšku vzorku a délku volných nití na rubu.
+Režimy se dvěma lůžky
+Režimy Classic, Middle-Colors-Twice, Heart of Pluto a Circular používají různé posloupnosti přejezdů. V návodu ke stroji ověřte potřebné vybavení, nastavení saní a navlečení přízí. Dodržujte pokyny AYAB pro zpáteční přejezdy včetně těch označených jako prázdné. Zkontrolujte <a href="#placement">pracovní rozsah</a> a jehly pro pozadí.
+
+[yarns]
+Příze, volné nitě a poznámky
+V části <b>Plan yarns</b> zkontrolujte počet přejezdů, výměny přízí a případné snížení počtu barev. V režimu snímaných ok se čísla přidělují podle prvního výskytu jednotlivých barev od levého dolního rohu základního vzoru.
+Příze pojmenujte tak, abyste je u stroje snadno poznali. Podle potřeby doplňte označení vodičů příze. Po úpravách nebo vytvoření nového dílu pořadí znovu zkontrolujte.
+Zapněte zobrazení volných nití a zkontrolujte dlouhé úseky. Při pletení na jednom lůžku označují červené pruhy mezery nejméně šesti ok mezi použitími stejné příze. Vedení příze u okrajů zkontrolujte zvlášť.
+Ke každé řadě vzoru zadejte jednu poznámku. Začněte číslem řady a mezerou, například <code>8 Zkontrolovat oba okraje</code>. Pro zvukové pokyny zvolte <b>Speak changes and row notes</b>. Nakonec klikněte na <b>Apply plan</b>.
+Výměny si vyzkoušejte v režimu simulace. K předčítání se používá anglický hlas dostupný v počítači. Pokud chybí, zazní tón. Jestliže nic neslyšíte, zkontrolujte <b>Předvolby → Tichý režim</b> a hlasitost počítače.
+
+[connect]
+Připojení a kontrola USB
+Nejprve zastavte saně. Zavřete Qt Desktop, monitory sériového portu a další programy používající řídicí jednotku. AYAB Electron vyžaduje API 6.
+Otevřete nabídku připojení na horní liště. V režimu simulace je označena <b>Simulation</b>. Připojte kabel USB a počkejte, až se objeví port.
+Pro připojení přes USB vymažte adresu WebSocket. Vyberte správný port a zvolte <b>Check selected controller</b>. Označení Uno je jen vodítko. Ověřte nahlášenou verzi API a firmwaru. Na samotné desce bez připojených snímačů mohou hodnoty kolísat.
+Ukončete kontrolu. Podle potřeby znovu otevřete nabídku připojení, vyberte port a klikněte na <b>Use connection</b>. Po výběru portu zůstane pletení zastavené.
+U kompatibilní řídicí jednotky s Wi-Fi zvolte <b>Find Wi-Fi controllers</b> nebo zadejte její adresu WebSocket. Pro návrat k nácviku vymažte adresu, vyberte <b>Simulation</b> a potvrďte pomocí <b>Use connection</b>.
+Chybí port nebo jednotka neodpovídá?
+Zkuste kabel USB s podporou přenosu dat a sledujte, která položka zmizí, když odpojíte desku v klidu. Pokud se port objeví, ale kontrola selže, ověřte oprávnění k portu a nainstalovaný firmware. Nenahrávejte na desku firmware jen kvůli jejímu rozpoznání.
+
+[knitting]
+Průběh pletení na stroji
+Pletení na skutečném stroji je ještě třeba ověřit. Začněte malým zkušebním vzorkem. Při přípravě stroje, navlékání příze a mechanickém seřizování se řiďte návodem ke stroji. Otevření nápovědy pletení nepozastaví.
+Vyzkoušejte si postup v režimu <b>Simulation</b>. Zkontrolujte model, <a href="#modes">režim</a>, rozsah jehel, počáteční řadu, stranu, na které stojí saně, a příze. Připravte stroj a poté <a href="#connect">vyberte řídicí jednotku</a>.
+Zvolte <b>Start knitting</b>. Zkontrolujte údaje v potvrzovacím okně a postupujte podle výzvy ke kalibraci. Při prvním pohybu saní se vybírají jehly pro první pletací přejezd.
+Řiďte se pokynem dole na obrazovce, který uvádí aktuální přízi a směr. Během každého pletacího přejezdu stroj připravuje další výběr. Právě vybrané jehly patří k následujícímu přejezdu.
+Dokončete poslední přejezd saní na stroji, teprve pak zvolte <b>Finish last pass</b> a potvrďte dokončení. Pokud pletení končí změnou šířky, po úpravě počtu ok <a href="#shape-a-piece">přejděte k dalšímu úseku</a>.
+Pro větší zobrazení zvolte <b>Full-screen knitting</b>. Pokud se něco pokazí, před odpojením zastavte saně. Postupujte podle části <a href="#recovery">Jak pokračovat po chybě</a>.
+
+[recovery]
+Jak pokračovat po chybě
+<b>Nejdřív zastavte saně.</b> Prohlédněte si pleteninu, jehly, polohu saní a přízi. AYAB zaznamenává poslední nahlášenou polohu, ale nepozná, zda se oko skutečně upletlo.
+Po ztrátě spojení použijte <b>Recover</b>. Pokud jste otevřeli jiný návrh, zvolte <b>Project → Recover last machine session</b>. Projekt se otevře v režimu simulace. Při prvním výběru jehel po novém zahájení práce na stroji se uložený bod obnovení přepíše.
+Určete poslední úplně upletený přejezd. Pokud jste párali, zvolte první přejezd, který musíte uplést znovu. Na jehlách už může být vidět následující výběr.
+Použijte <b>Previous pass</b>, <b>Start of row</b>, <b>Next pass</b> nebo zadejte číslo přejezdu. Porovnejte náhled s posledním dokončeným přejezdem a ověřte přízi a polohu saní pro pokračování.
+Zvolte <b>Use this pass</b>. V případě potřeby vyberte řídicí jednotku, potvrďte pokračování a postupujte podle výzvy k výběru jehel. Pokud saně stojí na jiné straně, než uvádí program, zastavte a vše znovu zkontrolujte.
+Pokud jste dokončili pletací přejezd 12 a nic jste nepárali, zvolte 13. Pokud jste oka z přejezdu 12 vypárali, zvolte 12. Čísla označují přejezdy od začátku této úlohy. Řady vzoru se počítají zvlášť.
+
+[updates]
+Aktualizace a zpětná vazba
+Příručka a kalkulačky fungují bez internetu. Kontrola nových verzí a zveřejňování na GitHubu vyžadují připojení.
+Aplikace a firmware
+Zvolte <b>Tools → Check for updates</b>. Tlačítko <b>Get Electron</b> otevře stránku ke stažení aplikace pro ruční instalaci. V nabídce Preferences můžete vypnout <b>Check GitHub at startup</b>. Electron má vlastní nastavení a může zůstat nainstalovaný vedle Qt Desktop. Řídicí jednotku může v danou chvíli používat jen jedna aplikace.
+Instalace firmwaru je samostatná operace, která nahradí program na vybrané desce. Před potvrzením <b>Flash firmware</b> ověřte model desky, port USB a zvolený firmware. Obraz pro Uno R3 není kompatibilní s Uno R4. V Linuxu je pro instalaci na Uno potřeba avrdude.
+Nahlášení problému
+Otevřete <b>Feedback</b>. Popište svůj postup, očekávaný výsledek a co se skutečně stalo. Prohlédněte si volitelné údaje o stroji. Tlačítkem <b>Create public issue</b> můžete hlášení zveřejnit přímo přes GitHub CLI, pokud jste přihlášeni, nebo otevřít koncept v prohlížeči. Soukromé informace vynechte.

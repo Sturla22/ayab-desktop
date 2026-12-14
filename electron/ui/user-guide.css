@@ -128,6 +128,7 @@ nav h3 {
 }
 nav {
   overflow: auto;
+  overflow-wrap: anywhere;
   padding: 0 0.3rem 0.5rem;
 }
 #search {
@@ -245,6 +246,14 @@ th {
   }
   #contents:not(.expanded) nav {
     display: none;
+  }
+  #topics {
+    max-width: 38vw;
+    overflow-wrap: anywhere;
+  }
+  h1,
+  #bigger {
+    white-space: nowrap;
   }
   header span {
     display: none;

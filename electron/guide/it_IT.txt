@@ -1,0 +1,283 @@
+[guide]
+Guida per l’utente
+Testo grande
+Stampa la guida
+Argomenti
+Cerca nella guida
+Argomenti della guida
+Nessun risultato. Prova con “filato”, “USB” o “righe”.
+Una scacchiera blu marino e corallo di 16 maglie per 12 righe
+Primi passi
+Crea un motivo
+Calcolatori
+Alla macchina
+
+[start]
+Il tuo primo campione
+Prova un piccolo motivo sullo schermo prima di collegare la macchina. Imparerai dove trovare il filato da usare, la direzione del carrello e la riga in corso.
+<strong>Primo campione</strong>16 maglie × 12 righe<br />Fair Isle a due colori<br />La riga 1 è in basso.
+Salva il lavoro in corso con <b>Project → Save project file</b>. Quando apri un campione, questo sostituisce la bozza attuale.
+Controlla che nella barra degli strumenti in alto compaia <b>Simulation</b>. Se vedi una porta, fai clic sulla porta, cancella l’indirizzo WebSocket, seleziona <b>Simulation</b> e scegli <b>Use connection</b>.
+Apri <b>Library → Try a first swatch</b>. Scegli <b>Chart</b> per vedere le singole maglie o <b>Fabric</b> per farti un’idea del tessuto.
+Usa la freccia destra per avanzare di un passaggio. Osserva il cambio di direzione in basso. Scegli <b>Start simulation</b> o <b>Resume</b> per avviare la riproduzione, poi <b>Pause</b> per fermarla.
+In AYAB premi <b>F1</b> per consultare la guida dello strumento in uso. Tieni questa finestra accanto al disegno. La riproduzione e il controller rimangono attivi quando apri la guida.
+Ora prova a <a href="#trace">ricalcare uno schema stampato</a> o ad <a href="#fit-pattern">adattare un motivo a un pannello</a>.
+
+[controls]
+Testo, zoom e scorciatoie
+Scegli <b>Aa</b> nella barra degli strumenti principale per ingrandire le etichette e i comandi. La guida ha un pulsante <b>Aa</b> dedicato. A macchina ferma, seleziona <b>Help (?) → Take the tour</b> per scoprire i comandi passo dopo passo.
+<b>100%</b> adatta il disegno allo spazio disponibile. Usa <b>+</b> per vedere i dettagli. Se il motivo è molto alto, la tabella dei passaggi può spostarsi accanto al disegno.
+<b>Enlarge preview</b>, accanto ai pulsanti dello zoom, nasconde il pannello laterale e quello dei passaggi. Premilo di nuovo per ripristinarli.
+<b>Full-screen knitting</b>, vicino ai comandi in basso, rende più leggibili da lontano il filato e la direzione. Scegli <b>Back to design</b> per tornare al disegno.
+Nella schermata di disegno
+Tasto
+Azione
+F1
+Apri l’argomento pertinente della guida
+← o →
+Indietro o avanti di un passaggio a macchina scollegata
+Barra spaziatrice
+Avvia o metti in pausa la simulazione quando l’area di disegno è attiva
+Ctrl + O
+Apri un file
+Ctrl + S
+Esporta in PNG
+Ctrl + Maiusc + S
+Salva un progetto modificabile
+Ctrl + Z / Ctrl + Y
+Annulla o ripeti una modifica all’immagine
+Nell’<a href="#editing">editor delle maglie</a>, le frecce spostano il cursore e la barra spaziatrice colora le maglie. In questa guida, Ctrl + F cerca tra gli argomenti ed Esc cancella la ricerca o chiude la guida.
+
+[projects]
+Salvare e riaprire il lavoro
+Usa <b>Project → Save project file</b> per conservare una copia modificabile prima di aprire un nuovo disegno. Scegli <b>Open project file</b> o trascina in AYAB il file <code>.ayab.json</code> salvato.
+Quale file conviene conservare?
+File di progetto
+Contiene l’immagine delle maglie, la tavolozza, le impostazioni, il posizionamento, la densità del campione, le sezioni, i nomi dei filati, i guidafili, le note per riga e il passaggio corrente. Conserva a parte la fotografia originale.
+Esportazione in PNG
+Salva lo schema con un pixel per maglia, comprese le ripetizioni, il ritaglio e le riflessioni impostate. Usalo per condividere il disegno o aprirlo in un altro editor. Se ti servono le istruzioni, salva anche il progetto.
+Bozza automatica
+L’ultimo disegno si riapre sul computer in modalità Simulation, all’ultimo passaggio. La cronologia delle modifiche annullabili e le modifiche in attesa di conferma in una finestra di dialogo sono temporanee. La raccolta dei motivi e l’inventario delle rocche rimangono su questo computer.
+Per riprendere un lavoro lasciato a metà sulla macchina, usa <b>Project → Recover last machine session</b>. Prima di ricollegarti, consulta <a href="#recovery">Riprendere dopo un errore</a>.
+
+[images]
+Aprire un’immagine o un esempio
+Usa <b>Carica l'immagine</b>, trascina un file sul disegno o incolla un’immagine bitmap. In <b>Library</b> trovi i motivi in dotazione e i file recenti.
+Per un’immagine già in scala di maglie, usa un PNG a tinte piatte. Ogni pixel corrisponde a una maglia. La linea in basso nell’immagine diventa la riga 1.
+Per fotografie, JPEG, disegni troppo grandi o pagine con più motivi, usa il <a href="#trace">ricalco</a>. Gli strumenti di ricalco si aprono automaticamente per i JPEG e le immagini troppo grandi.
+AYAB apre anche file WebP, GIF, BMP, TIFF, PAT, STP e CUT. Metti il file PAL corrispondente nella stessa cartella del file CUT.
+Prevedi da 2 a 200 maglie in larghezza, fino a 112 sulla KH-270, e al massimo 2.000 righe di disegno. Per un motivo ripetuto molto largo, estrai prima un singolo modulo. Rispetta il numero di filati previsto dalla modalità selezionata e verifica il risultato in <b>Chart</b>.
+Se spariscono i dettagli più fini, controlla il numero di filati e l’immagine originale. I contorni sfumati e la compressione possono aggiungere colori. Usa l’<a href="#editing">editor dei pixel</a> per correggere le singole maglie.
+
+[trace]
+Ricalcare una foto o uno schema
+Usa <b>Trace</b> per trasformare un’immagine in una griglia di maglie su questo computer. Segui le quattro fasi in ordine. Conserva la foto originale per eventuali ritocchi.
+<b>Choose.</b> Scegli una zona numerata o <b>Crop by hand</b>. Trascina i quattro angoli fino ai bordi delle maglie. Escludi i margini della pagina, i numeri delle righe e le legende. Alcune immagini si aprono direttamente in Adjust.
+<b>Adjust.</b> Scegli il tipo di originale tra quelli descritti sotto. Controlla la griglia al centro e ai quattro angoli. Se si disallinea, verifica prima il numero di maglie e righe, poi gli angoli. Prova <b>Even lighting</b> in presenza di ombre o <b>Page curve</b> se la pagina è incurvata.
+<b>Correct.</b> Esamina le maglie dubbie con <b>Review</b>. Accetta un suggerimento, mantieni la maglia o <a href="#editing">correggila con il pennello</a>. Torna ad Adjust per i <a href="#symbols">simboli e le ripetizioni</a>.
+<b>Knit.</b> Controlla l’anteprima e l’orientamento. Scegli <b>Use pattern</b> o <b>Use tile</b>. Il disegno si apre per le regolazioni senza avviare la macchina.
+Completa il ritaglio e l’allineamento della griglia prima di associare i simboli ai filati o di colorare le maglie. Un nuovo ricalco può cancellare le correzioni.
+Scegliere il tipo di originale
+Quadretti stampati
+Prova <b>Find grid</b>. Per uno schema sbiadito o molto alto, inserisci a mano il numero di maglie e righe. Per un piccolo scostamento, prova <b>Snap to grid</b> e controlla la sovrapposizione.
+Simboli dello schema
+Scegli il numero di filati e <a href="#symbols">definisci la legenda</a> con esempi presi dallo schema.
+Scheda perforata
+Escludi i fori laterali dal ritaglio. Controlla le dimensioni predefinite di 24 × 60, poi prova <b>Count rows</b>. Verifica le righe eliminate da <b>Trim joins</b> prima di impostare la prima riga contando dal basso.
+Tessuto a maglia
+Usa una zona piana e illuminata in modo uniforme. Inserisci la densità misurata, poi prova <b>Find stitches</b> oppure imposta una larghezza nota e scegli <b>Fit rows</b>. <b>Follow stitches</b> è una funzione sperimentale. Controlla a occhio le pieghe e le righe curve.
+Illustrazione
+Regola la larghezza e il numero di righe in base alla densità del campione. Confronta il profilo alle dimensioni finali.
+
+[symbols]
+Simboli e ripetizioni
+Definire la legenda dei colori
+Allinea la griglia, seleziona il numero di filati e scegli <b>Learn key</b>. Prova <b>Suggest key</b> per ottenere qualche esempio iniziale.
+Seleziona un filato e fai clic su una casella rappresentativa dello schema. Includi anche lo sfondo. Un punto, una croce e un quadrato pieno possono indicare tre filati diversi.
+Scegli <b>Apply key</b>. Confronta le caselle evidenziate con l’originale e usa <b>Accept</b> o <b>Keep</b>.
+Estrarre il modulo di un motivo ripetuto
+Includi almeno tre copie per verificare le variazioni. In <b>Repeats</b>, usa <b>Find repeat</b> o inserisci le dimensioni del modulo. <b>Check stitches</b> confronta le caselle corrispondenti. Esamina le differenze prima di accettare le modifiche. Una variazione intenzionale può sembrare un errore.
+Scegli <b>Extract tile</b> per vedere l’anteprima della copia in basso a sinistra. Usa <b>Restore chart</b> per tornare indietro. Controlla i bordi prima di <a href="#fit-pattern">ripetere il modulo lungo la larghezza del pannello</a>.
+Una tabella dei passaggi stampata può riportare più selezioni per una sola riga di disegno. Trace non può dedurre la sequenza dei filati dai numeri a margine. Per le <a href="#modes">maglie passate a più colori</a>, usa uno schema a colori del risultato finale con un pixel per maglia del disegno.
+
+[editing]
+Modificare maglie e motivi
+Scegli <b>Edit → Edit pixels</b> per il motivo di base oppure usa <b>Correct</b> in Trace. Seleziona un filato e fai clic o trascina per colorare. Fai clic con il tasto destro o Alt + clic su una maglia per selezionarne il filato. Il selettore quadrato del colore cambia tutte le maglie di quel filato.
+Per correzioni precise, attiva l’area di disegno con Tab. Usa le frecce per spostarti di una maglia, i tasti <b>1–6</b> per selezionare un filato disponibile e la <b>barra spaziatrice</b> per colorare. Annulla una pennellata con <b>Ctrl + Z</b>.
+Riutilizzare parte di un disegno
+Scegli <b>Select</b>. Indica due angoli opposti con due clic oppure usa le frecce e premi la barra spaziatrice a ogni angolo.
+Scegli <b>Copy</b> o <b>Move</b> e indica l’angolo in alto a sinistra della destinazione. Move riempie l’area originale con il filato 1. <b>Tile design</b> ripete la selezione fino ai bordi.
+Per usare la selezione in un altro progetto, scegli <b>My motifs</b>, assegna un nome alla selezione e scegli <b>Save selection</b>. Nell’altro disegno, associa ogni colore salvato a un filato, scegli <b>Place motif</b> e indica l’angolo in alto a sinistra del motivo.
+<b>Apply edits</b> modifica l’immagine di base prima delle ripetizioni e delle riflessioni. Le modifiche all’immagine cancellano le assegnazioni dei filati, le note per riga e le sezioni del capo. Prima <a href="#projects">salva una copia del progetto</a>.
+
+[placement]
+Aghi e posizionamento
+Seleziona innanzitutto il modello Brother. Leggi da sinistra a destra l’intervallo verde sotto <b>Needle bed</b>. L’intervallo <b>L12 – R12</b> comprende 24 aghi, con L1 e R1 affiancati al centro.
+Scegli <b>Advanced</b> per le ripetizioni orizzontali, lo spostamento e la riflessione. Le ripetizioni affiancano più copie del motivo. Puoi spostare il disegno lateralmente. Controlla l’anteprima dopo aver specchiato un testo o un motivo asimmetrico.
+Apri i cursori accanto a <b>Needle bed</b>. Scegli l’allineamento oppure attiva <b>Set working needles</b> e imposta i due estremi. Un intervallo stretto può tagliare il motivo. In doppia frontura gli aghi laterali possono lavorare lo sfondo.
+Imposta <b>Inizio giro</b> contando dal basso. <b>Repeat continuously</b> ripete il motivo in verticale dopo la prima esecuzione e disattiva la riga di arresto. Disattiva questa opzione per una sezione con aumenti o diminuzioni.
+Se il motivo è troppo largo, usa lo strumento per <a href="#fit-pattern">adattare il motivo</a> e confronta le opzioni più strette. Verifica che la larghezza visualizzata corrisponda agli aghi effettivamente in lavoro.
+
+[swatch-gauge]
+Densità del campione
+La densità indica ad AYAB quante maglie e righe di disegno corrispondono a una data lunghezza. Fai clic sull’icona della calcolatrice accanto a <b>Edit</b> o scegli <b>Project → Calculators</b>. Seleziona centimetri o pollici. Sostituisci i valori di esempio prima di calcolare le dimensioni di un capo.
+Lavora un campione con lo stesso filato, la stessa tensione e la stessa modalità di lavorazione del capo. Lavalo e mettilo in forma come farai con il capo finito.
+Posiziona dei segni a distanza dai bordi e conta le maglie e le <b>righe di disegno</b> tra i segni. Misura la larghezza e l’altezza tra gli stessi segni. Con le maglie passate a più colori possono servire più passaggi per una sola riga di disegno.
+Inserisci i quattro valori in <b>Swatch gauge</b>. Verifica le dimensioni previste e scegli <b>Apply gauge</b>. Ora il progetto e l’anteprima Fabric usano le tue misure.
+<b>Esempio.</b> Se in un’area delimitata di 20 cm di larghezza e 20 cm di altezza conti 56 maglie e 72 righe di disegno, la densità è di 28 maglie e 36 righe di disegno per 10 cm. La vista in pollici usa come riferimento 4 pollici, poco più di 10 cm.
+Per stimare il peso del filato usa l’<a href="#yarn-cones">intero campione</a>. Il rettangolo interno serve a misurare la densità.
+
+[fit-pattern]
+Adattare un motivo
+Scegli come far terminare il motivo ai bordi del pannello. Parti dalla larghezza finita del pannello, inclusi i margini di cucitura, e dalla <a href="#swatch-gauge">densità misurata</a>.
+Inserisci la larghezza in <b>Panel width</b>. Controlla il numero di maglie in <b>Repeat stitches</b>. La ripetizione inizia sul lato sinistro dell’immagine di base. Per un motivo al centro di una pagina, <a href="#symbols">estrai prima il modulo</a>.
+Scegli un risultato per vedere in anteprima le dimensioni effettive, l’intervallo di aghi e i bordi. Per bordi in tinta unita, seleziona il filato del bordo. Il limite della frontura dipende dalla macchina selezionata.
+Esempio per un pannello di 42 cm
+Con un motivo di otto maglie e 28 maglie per 10 cm, la larghezza desiderata corrisponde a 117,6 maglie. Confronta le alternative.
+Disposizione
+Maglie
+Larghezza
+14 ripetizioni intere
+112
+40 cm
+15 ripetizioni meno una maglia per lato
+118
+42,14 cm
+14 ripetizioni più tre maglie in tinta unita per lato
+118
+42,14 cm
+15 ripetizioni intere
+120
+42,86 cm
+Conservare il risultato
+<b>Save panel</b> crea un progetto modificabile a parte. Dopo la conferma, <b>Open panel</b> sostituisce la bozza in corso e apre il pannello in modalità Simulation. Ricontrolla le etichette, la posizione delle note e i numeri dei filati. Per annullare l’ultima sostituzione, usa <b>Project → Restore project before calculator</b> prima di chiudere AYAB o creare un altro pannello.
+<b>Save worksheet</b> scarica una pagina HTML da aprire e stampare. Conserva la scheda per ritrovare i dati inseriti dopo aver chiuso i calcolatori.
+
+[convert-pattern]
+Convertire un modello
+Adatta le dimensioni di un singolo pezzo lavorato in piano ai ferri alla densità della tua macchina. Per un capo originariamente lavorato in tondo, calcola prima le larghezze dei pannelli e i margini di cucitura.
+Inserisci la densità del campione lavorato a macchina per il tessuto previsto. Usa la stessa lunghezza di riferimento per il modello originale.
+Scegli <b>Hand pattern counts</b> e inserisci la densità, le maglie e le righe originali. Scegli <b>Finished dimensions</b> se conosci già la larghezza e l’altezza. Con <b>Machine counts</b> puoi controllare le dimensioni di un pezzo esistente.
+Confronta le dimensioni desiderate con quelle arrotondate. Controlla l’anteprima prima di salvare il pannello. AYAB ripete e ritaglia il disegno attuale per coprire il nuovo pezzo.
+Con 24 maglie e 30 righe per 10 cm, 96 maglie × 60 righe misurano 40 × 20 cm. Con una nuova densità di 28 maglie e 36 righe di disegno per 10 cm, usa 112 maglie × 72 righe di disegno.
+Converti separatamente ogni sezione sagomata. Dovrai comunque interpretare le istruzioni originali per i punti. Vedi <a href="#shape-a-piece">Sagomare un pezzo</a>.
+
+[shape-a-piece]
+Sagomare un pezzo
+Per una manica centrata, scegli <b>Paired edge changes</b>. Inserisci il numero iniziale e finale di maglie e le righe di disegno disponibili una volta esclusi il polsino e i tratti diritti. La differenza tra i numeri di maglie deve essere pari.
+Esempio di manica
+Per passare da 48 a 56 maglie in 40 righe di disegno, aumenta una maglia per lato dopo le righe 8, 16, 24 e 32. Le cinque larghezze sono di 48, 50, 52, 54 e 56 maglie. Ogni sezione può richiedere un numero diverso di passaggi.
+Controlla la scheda e salva il pannello. Apri il pannello ed esercitati sulla prima sezione in modalità Simulation.
+Alla macchina, completa l’ultimo passaggio di lavorazione della sezione. Conferma il completamento ed esegui a mano gli aumenti o le diminuzioni. Ricollega il controller ogni volta che cambia l’intervallo di aghi.
+Scegli <b>Next section</b>, controlla la nuova riga e l’intervallo di aghi, poi ricollegati e segui la nuova indicazione di selezione.
+Per una sequenza personalizzata usa <b>Project → Plan garment sections</b>. Ogni riga di testo indica l’ultima riga di disegno seguita dalla larghezza centrata. Per le prime due sezioni dell’esempio inserisci <code>8 48</code> e poi <code>16 50</code> nella riga successiva. Assicurati che il disegno copra la sezione più larga.
+Schede per le operazioni manuali
+<b>Across one row</b> numera le maglie originali da sinistra, prima dei trasferimenti. <b>Short-row wedge</b> indica i totali progressivi degli aghi in sospeso e in lavoro per coppie di righe a maglia rasata in tinta unita. Consulta il manuale della macchina per eseguire i trasferimenti, le sospensioni e le inversioni di direzione.
+
+[garments]
+Capi
+Parti da un <a href="#swatch-gauge">campione messo in forma</a>. Inserisci le lunghezze finite. L’agio è la differenza tra le misure del capo finito e quelle del corpo. Un agio positivo lascia più spazio. Un agio negativo sfrutta l’elasticità del tessuto.
+Maglione a spalla scesa
+Inserisci la circonferenza del torace, l’agio totale e il margine di cucitura per ogni bordo. Con una circonferenza di 96 cm e 8 cm di agio, servono due pannelli uguali di 52 cm ciascuno, a cui aggiungere i margini di cucitura.
+Inserisci la lunghezza del busto, l’apertura dello scollo e le misure di polsini e maniche. Includi l’agio nella circonferenza del braccio all’altezza del bicipite. Verifica che lo scollo si allarghi abbastanza per far passare la testa e annota eventuali modifiche al polsino per gli aumenti simmetrici.
+Scegli <b>Body × 2</b> e <b>Save panel</b>. Scegli <b>Sleeve × 2</b> e salva il pannello della manica a parte. Salva la scheda per le cuciture delle spalle e le profondità dei giromanica. Lavora due copie di ogni pezzo.
+Unisci le spalle, lascia ai lati le aperture indicate per le maniche, monta le maniche e cuci i fianchi e il sottomanica.
+Berretto o sciarpa
+Il berretto arricciato si lavora in piano in un unico pannello. Inserisci la circonferenza della testa, l’agio, il margine di cucitura e l’altezza. Cuci insieme i lati e arriccia la sommità. Per una sciarpa inserisci la larghezza e la lunghezza finite. Verifica la vestibilità, la finitura dei bordi e la densità effettiva con un campione.
+
+[yarn-cones]
+Filati e rocche
+Stima il filato necessario usando un campione rappresentativo dello stesso tessuto. Misura e pesa l’intero campione. Includi i fili flottanti e la lavorazione sul rovescio ed escludi il filato di scarto.
+Scegli la sezione attuale, tutte le sezioni salvate se disponibili oppure un rettangolo personalizzato. Inserisci il numero di pezzi e una percentuale extra di riserva.
+Inserisci la larghezza e l’altezza del campione. Scegli <b>Whole sample</b> per un peso unico. Per i lavori a più colori usa <b>Each yarn separately</b> e indica quanto peso ha perso ogni rocca durante la lavorazione del campione. Un valore pari a zero esclude il filato dalla stima.
+Inserisci i metri per 100 g, il peso della rocca con il filato e il peso del cono vuoto. Confronta la quantità necessaria con le scorte utilizzabili.
+Con un campione di 20 × 20 cm che pesa 16 g, occorrono circa 80 g per un pezzo di 40 × 50 cm. Con il 10% in più, prevedi 88 g. Una rocca da 150 g con un cono da 50 g contiene 100 g di filato. Ne avanzeranno circa 12 g.
+Memorizzare una rocca
+Espandi <b>My cones</b>, assegna un nome alla rocca e scegli <b>Save cone</b>. Ricaricala prima di aggiornarne il peso. Le scorte sono registrate su questo computer. Pesa di nuovo la rocca dopo la lavorazione perché AYAB non sottrae automaticamente il filato usato.
+Se lavori con due capi insieme, inserisci il loro peso complessivo nel campione e i metri per 100 g di ciascuno. Serve la lunghezza indicata per ciascun capo. Controlla ogni rocca separatamente.
+
+[knitting-time]
+Tempo di lavorazione
+Calcola il tempo dall’inizio del lavoro corrente, dal passaggio visualizzato in poi o per tutte le sezioni salvate a una frontura. Il passaggio visualizzato è incluso. Per la lavorazione continua inserisci un numero finito di passaggi.
+Cronometra alcuni passaggi su una larghezza simile e inserisci la durata abituale di un passaggio in secondi.
+Prevedi il tempo per ogni cambio manuale di filato e ogni sosta per sagomare il pezzo. Includi nel tempo di preparazione la calibrazione, il primo passaggio di selezione e l’inserimento del primo filato.
+Controlla il dettaglio dei tempi. Ogni nuovo intervallo di aghi richiede un’altra preparazione. La stima presume che si parta da zero ed esclude pause e correzioni.
+Una riga di disegno può richiedere più passaggi del carrello. Con le <a href="#modes">maglie passate a più colori</a>, una riga con tre colori richiede sei passaggi di lavorazione. Considerando solo l’altezza dell’immagine si sottostimerebbe il tempo.
+
+[bands-buttons]
+Bordi e bottoni
+Misura il bordo dopo la messa in forma e conta da un’estremità i punti in cui puoi riprendere le maglie. Inserisci la lunghezza desiderata della fascia e la sua densità in maglie, che può essere diversa da quella del busto.
+Per una fascia di 40 cm a 24 maglie per 10 cm, riprendi 96 maglie. Se hai 120 posizioni sul bordo, usane quattro su cinque. Segui l’elenco delle posizioni da saltare contando dalla posizione 1.
+Distribuire le asole
+Inserisci il numero di bottoni, la larghezza dell’asola già provata e i margini. Seleziona <b>Needles</b> per le asole distribuite sulla larghezza della frontura o <b>Rows</b> per quelle disposte in senso longitudinale. Leggi gli intervalli rispettivamente da sinistra o dal basso. Verifica l’allineamento delle coste e prova l’asola con il bottone che userai.
+
+[neck-arms]
+Scollo e giromanica
+Questa scheda serve per sagomare a mano la parte superiore di un pannello simmetrico. Scegli uno scollo tondo o a V. Inserisci in maglie la larghezza del pannello, la rientranza del giromanica per lato e l’apertura centrale. Inserisci in righe di disegno la profondità del giromanica e dello scollo.
+Leggi dal sottomanica verso l’alto. La rientranza si misura da ciascun bordo esterno originale. Lo spazio centrale indica l’apertura totale. Entrambe le colonne riportano valori cumulativi. Applica solo la differenza rispetto alla riga precedente.
+Se la rientranza passa da 2 a 3, diminuisci un’altra maglia per lato. La scheda suggerisce di distribuire le diminuzioni nel primo terzo del giromanica. Confronta la forma con il tuo modello.
+Quando separi i due lati dello scollo, annota la riga di divisione e la posizione nel motivo. Lavora le spalle separatamente seguendo le istruzioni della macchina per mettere gli aghi in sospeso. Il piano delle sezioni centrate di AYAB non può gestire le due metà in modo indipendente.
+
+[modes]
+Fair Isle, maglie passate e doppia frontura
+Una <b>riga di disegno</b> è una linea orizzontale dell’immagine. Un <b>passaggio</b> è un tragitto del carrello da un lato all’altro della frontura. La tabella dei passaggi riporta ogni tragitto con il numero del filato a sinistra e una freccia per la direzione.
+Fair Isle a due colori
+Usa entrambi i filati a ogni passaggio. Il filato 1 corrisponde agli aghi selezionati. Un passaggio lavora una riga di disegno. È la modalità usata per il <a href="#start">primo campione</a>.
+Maglie passate a più colori su una frontura
+Parti da una tua immagine a colori. Imposta il carrello per le maglie passate in entrambe le direzioni seguendo il manuale della macchina. Inserisci un filato alla volta e lavora andata e ritorno sugli stessi aghi. Cambia filato solo a carrello fermo quando richiesto.
+Filato nella riga
+Passaggi di lavorazione
+1 · Crema
+1 e 2
+2 · Verde
+3 e 4
+3 · Rosa
+5 e 6
+In questo esempio ogni ago lavora due volte nella riga di disegno con il proprio filato. Una riga senza rosa richiede quattro passaggi. Controlla l’altezza del campione e i fili flottanti prima di lavorare un pezzo intero.
+Modalità a doppia frontura
+Classic, Middle-Colors-Twice, Heart of Pluto e Circular usano sequenze di passaggi diverse. Controlla nel manuale della macchina l’attrezzatura necessaria, le impostazioni del carrello e l’infilatura. Segui i passaggi di ritorno indicati da AYAB, compresi quelli segnati a vuoto. Verifica l’<a href="#placement">intervallo di lavoro</a> e gli aghi dello sfondo.
+
+[yarns]
+Filati, fili flottanti e note
+Scegli <b>Plan yarns</b> per controllare il numero di passaggi, i cambi di filato e l’eventuale riduzione dei colori. Nella modalità a maglie passate, la numerazione segue l’ordine di prima comparsa dei colori partendo dal basso a sinistra del motivo di base.
+Assegna ai filati nomi facili da riconoscere alla macchina e, se utile, aggiungi etichette per i guidafili. Ricontrolla l’ordine dopo aver modificato il disegno o generato un nuovo pannello.
+Visualizza i fili flottanti per individuare i tratti lunghi. Su una frontura le barre rosse segnalano intervalli di almeno sei maglie tra due utilizzi dello stesso filato. Controlla separatamente i fili riportati lungo i bordi.
+Inserisci una nota per riga di disegno, iniziando con il numero della riga seguito da uno spazio. Prova <code>8 Controlla entrambi i bordi</code>. Scegli <b>Speak changes and row notes</b> per ricevere indicazioni vocali. Termina con <b>Apply plan</b>.
+Prova i cambi in modalità Simulation. Le indicazioni usano una voce inglese disponibile sul computer o, in mancanza di questa, un segnale acustico. Se non senti nulla, controlla <b>Preferenze → Modalità silenziosa</b> e il volume del computer.
+
+[connect]
+Collegamento e prova USB
+Inizia con il carrello fermo. Chiudi Qt Desktop, i monitor seriali e gli altri programmi che usano il controller. AYAB Electron richiede la versione 6 dell’API.
+Apri il menu di connessione nella barra degli strumenti in alto. In simulazione è contrassegnato da <b>Simulation</b>. Collega il cavo USB e attendi che compaia la porta.
+Per l’USB, cancella l’indirizzo WebSocket. Scegli la porta corretta e <b>Check selected controller</b>. La dicitura Uno è un indizio. Verifica le versioni dell’API e del firmware restituite. Sulla sola scheda i valori dei sensori possono oscillare.
+Termina la prova. Se necessario, riapri il menu di connessione, scegli la porta e poi <b>Use connection</b>. Dopo la selezione della porta la lavorazione rimane ferma.
+Per un controller Wi-Fi compatibile usa <b>Find Wi-Fi controllers</b> o inserisci il suo indirizzo WebSocket. Per tornare a esercitarti, cancella l’indirizzo, seleziona <b>Simulation</b> e scegli <b>Use connection</b>.
+Nessuna porta o nessuna risposta?
+Prova un cavo USB adatto al trasferimento di dati e controlla quale voce scompare quando scolleghi la scheda a riposo. Se compare una porta ma la prova fallisce, verifica l’accesso alla porta e il firmware installato. Evita di riprogrammare una scheda solo per identificarla.
+
+[knitting]
+Seguire la lavorazione
+La lavorazione sulla macchina deve ancora essere verificata. Inizia con un piccolo pezzo di prova. Consulta il manuale della macchina per la preparazione, l’infilatura e le regolazioni meccaniche. La lavorazione prosegue quando apri la guida.
+Esercitati in modalità <b>Simulation</b>. Controlla il modello, la <a href="#modes">modalità</a>, l’intervallo di aghi, la riga iniziale, il lato del carrello e i filati. Prepara la macchina, poi <a href="#connect">scegli il controller</a>.
+Seleziona <b>Start knitting</b>. Controlla la richiesta di conferma e segui le indicazioni per la calibrazione. La prima corsa del carrello seleziona gli aghi per il primo passaggio di lavorazione.
+Segui l’indicazione in basso per il filato e la direzione da usare ora. A ogni passaggio di lavorazione la macchina prepara la selezione successiva. Gli aghi appena selezionati serviranno per il prossimo passaggio.
+Completa l’ultimo passaggio sulla macchina prima di scegliere <b>Finish last pass</b> e confermare. Se la lavorazione termina a un cambio di larghezza, passa alla <a href="#shape-a-piece">sezione successiva</a> dopo aver sagomato il pezzo.
+Per ingrandire la visualizzazione scegli <b>Full-screen knitting</b>. Se qualcosa va storto, ferma il carrello prima di scollegarti. Segui le istruzioni in <a href="#recovery">Riprendere dopo un errore</a>.
+
+[recovery]
+Riprendere dopo un errore
+<b>Per prima cosa ferma il carrello.</b> Osserva il tessuto, gli aghi, il lato del carrello e il filato. AYAB registra l’ultima posizione segnalata ma non può sapere se una maglia si è formata.
+Usa <b>Recover</b> dopo una disconnessione. Se hai aperto un altro disegno, scegli <b>Project → Recover last machine session</b>. Il progetto si apre in modalità Simulation. La prima selezione di una nuova sessione sulla macchina sostituisce il punto di ripresa salvato.
+Individua l’ultimo passaggio lavorato per intero. Se hai disfatto delle maglie, scegli il primo passaggio da rifare. La selezione successiva potrebbe già essere visibile sugli aghi.
+Usa <b>Previous pass</b>, <b>Start of row</b>, <b>Next pass</b> oppure inserisci il numero di un passaggio. Confronta l’anteprima con l’ultimo passaggio completato e controlla il filato e il lato del carrello per la ripresa.
+Scegli <b>Use this pass</b>. Se necessario seleziona il controller, conferma la ripresa e segui l’indicazione di selezione. Se il lato indicato non corrisponde alla posizione del carrello, fermati e ricontrolla.
+Se hai completato il passaggio di lavorazione 12 senza disfare nulla, scegli 13. Se hai disfatto le maglie del passaggio 12, scegli 12. Questi numeri contano i passaggi dall’inizio del lavoro, non le righe di disegno.
+
+[updates]
+Aggiornamenti e segnalazioni
+La guida e i calcolatori funzionano offline. Per cercare aggiornamenti e pubblicare su GitHub serve una connessione.
+Applicazione desktop e firmware
+Scegli <b>Tools → Check for updates</b>. <b>Get Electron</b> apre la pagina di download dell’applicazione desktop per l’installazione manuale. Puoi disattivare <b>Check GitHub at startup</b> in Preferences. Electron usa le proprie impostazioni e può rimanere installato insieme a Qt Desktop. Solo un’applicazione alla volta può usare il controller.
+L’installazione del firmware è un’operazione separata che sostituisce il programma sulla scheda selezionata. Verifica il modello della scheda, la porta USB e il firmware scelto prima di confermare <b>Flash firmware</b>. L’immagine per Uno R3 è incompatibile con Uno R4. Su Linux serve avrdude per l’installazione su Uno.
+Segnalare un problema
+Apri <b>Feedback</b>. Descrivi i passaggi, il risultato previsto e ciò che è accaduto. Controlla nell’anteprima i dati facoltativi sulla macchina. <b>Create public issue</b> può pubblicare direttamente tramite GitHub CLI se hai effettuato l’accesso oppure aprire una bozza nel browser. Ometti le informazioni private.

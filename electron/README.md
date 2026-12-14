@@ -8,7 +8,9 @@ An alternative desktop app for single-bed and ribber work on Brother machines us
 
 ## Open the offline user guide
 
-Choose **Help (?) → User guide** or press **F1**. The English guide opens in a separate window so you can read alongside your pattern. Opening it leaves the simulation and controller running. In **Trace** and **Calculators**, choose **Guide** for the current tool.
+Choose **Help (?) → User guide** or press **F1**. The guide opens in a separate window so you can read alongside your pattern. Opening it leaves the simulation and controller running. In **Trace** and **Calculators**, choose **Guide** for the current tool.
+
+Choose **Preferences → Language**, then **Done** and reopen the guide with **F1**. The guide supports the same 13 locales as Qt Desktop, including US and UK English. It keeps the English names of controls that still appear in English in the app.
 
 Press **Ctrl+F** to search all topics and **Enter** to open the first match. Choose **Aa** for larger text or **Print guide** for the complete manual. The separate **AYAB manual** link opens the project website.
 

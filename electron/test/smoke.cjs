@@ -904,6 +904,13 @@ async function calculatorChecks(win, shot, app, profile) {
   await win.fill('#calc-core0', '50')
   await check(/12 g left/)
   await win.locator('#calculators summary').first().click()
+  // The asynchronous details toggle populates the list and clears the name.
+  await win
+    .getByLabel('Saved cones')
+    .first()
+    .locator('option')
+    .first()
+    .waitFor({ state: 'attached' })
   await win.getByLabel('Cone name').first().fill('Test stock')
   await win.getByText('Save cone', { exact: true }).first().click()
   await win.fill('#calc-stock0', '110')
@@ -1042,6 +1049,57 @@ async function guideChecks(app, win) {
     })
     fs.writeFileSync(path.join(process.env.SHOT_DIR, 'user-guide.pdf'), Buffer.from(pdf, 'base64'))
   }
+  // Switch in the real preferences dialog. The open guide should reuse its window.
+  const languages = await win
+    .locator('#language option')
+    .evaluateAll((options) => options.map((o) => o.value))
+  const headings = new Set()
+  await guide.setViewportSize({ width: 420, height: 620 })
+  await guide.click('#bigger')
+  for (const locale of [...languages.slice(1), languages[0]]) {
+    await win.bringToFront()
+    await win.click('#prefs')
+    await win.selectOption('#language', locale)
+    await win.click('#prefsDone')
+    await win.waitForSelector('html[lang="' + locale.replace('_', '-') + '"]')
+    await win.keyboard.press('F1')
+    await guide.waitForSelector('html[lang="' + locale.replace('_', '-') + '"] #start.current')
+    assert.equal(await guide.locator('nav a').count(), ids.length)
+    if (locale.startsWith('en_')) {
+      const caption = await guide.textContent('figcaption')
+      assert.match(caption, locale === 'en_GB' ? /Two-colour/ : /Two-color/)
+    }
+    const heading = await guide.textContent('#fit-pattern h2')
+    headings.add(heading)
+    const guideName = await guide.textContent('h1 span')
+    assert.equal(
+      await win.textContent('#openGuide'),
+      guideName.replace('Electron · ', '') + ' · F1',
+    )
+    await guide.fill('#search', heading)
+    await guide.click('nav a[href="#fit-pattern"]')
+    await guide.waitForSelector('#fit-pattern.current')
+    await capture(locale)
+    assert.ok(
+      await guide.evaluate(
+        () =>
+          document.querySelector('h1').clientHeight < 45 &&
+          document.getElementById('bigger').clientHeight < 65,
+      ),
+      locale,
+    )
+    assert.ok(
+      await guide.evaluate(
+        () =>
+          document.documentElement.scrollWidth <= innerWidth &&
+          document.querySelector('main').scrollWidth <= document.querySelector('main').clientWidth,
+      ),
+      locale,
+    )
+  }
+  assert.equal(headings.size, languages.length - 1) // Two English locales
+  await guide.click('#bigger')
+  await guide.setViewportSize({ width: 1040, height: 820 })
   await win.bringToFront()
   await win.click('#calculate')
   await win.fill('#calc-target', '42')

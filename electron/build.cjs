@@ -28,4 +28,7 @@ const strings = fs
   .split(/\r?\n/)
   .map((line) => line.split('\t').slice(1))
   .filter((row) => row[0])
+const buildGuides = require('./build-guides.cjs')
+const guideLabels = buildGuides(strings[0])
+strings.push(guideLabels)
 fs.writeFileSync('dist/catalog.json', JSON.stringify({ names, strings }))

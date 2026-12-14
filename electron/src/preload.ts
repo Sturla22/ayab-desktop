@@ -27,7 +27,8 @@ const bridge = {
   feedback: (title: string, body: string): Promise<string> =>
     ipcRenderer.invoke('feedback', title, body),
   stop: (): Promise<void> => ipcRenderer.invoke('stop'),
-  userGuide: (topic: string): Promise<void> => ipcRenderer.invoke('user-guide', topic),
+  userGuide: (topic: string, locale: string): Promise<void> =>
+    ipcRenderer.invoke('user-guide', topic, locale),
   visit: (section: string) => ipcRenderer.invoke('visit', section),
   progress: (fn: (p: Progress) => void) => {
     ipcRenderer.on('progress', (_, p) => fn(p))
