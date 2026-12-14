@@ -19,7 +19,7 @@ Prófaðu lítið mynstur á skjánum áður en þú tengir prjónavélina. Þan
 Vistaðu verkið með <b>Verkefni → Vista verkefnisskrá</b>. Prufan kemur í stað uppkastsins þegar þú opnar hana.
 Athugaðu hvort <b>Hermun</b> sé valið á efstu tækjastikunni. Ef þar sést tengi skaltu opna valmyndina, hreinsa WebSocket-slóðina, velja <b>Hermun</b> og svo <b>Nota tengingu</b>.
 Opnaðu <b>Safn → Prófa fyrstu prjónaprufu</b>. Veldu <b>Mynstur</b> til að sjá hverja lykkju eða <b>Prjónles</b> til að sjá hvernig prjónið gæti litið út.
-Ýttu á hægri örina til að færa vagninn eina ferð áfram. Taktu eftir stefnubreytingunni neðst. Veldu <b>Hefja hermun</b> eða <b>Halda áfram</b> til að keyra hermunina og <b>Hlé</b> til að gera hlé.
+Ýttu á hægri örina til að fara áfram um eina umferð í hermuninni. Taktu eftir stefnubreytingunni neðst. Veldu <b>Hefja hermun</b> eða <b>Halda áfram</b> til að keyra hermunina og <b>Hlé</b> til að gera hlé.
 Ýttu á <b>F1</b> í AYAB til að fá hjálp við verkfærið sem þú notar. Hafðu gluggann við hlið mynstursins. Hermun og stýring halda áfram þótt þú opnir hjálpina.
 Prófaðu næst að <a href="#trace">lesa inn prentað mynstur</a> eða <a href="#fit-pattern">laga mynstur að breidd stykkis</a>.
 Veldu <b>Prjónum saman</b> (K) og opnaðu mynd af mynsturteikningu. Athugaðu rúðunet og garn og skoðaðu merktar lykkjur. Þú mátt sleppa tillögum. Í <b>Æfðu án vélar</b> velurðu upphafshlið, fylgir örinni og þræðir garnið sem sýnt er. Vistuð staða breytist ekki.
@@ -28,8 +28,8 @@ Veldu <b>Prjónum saman</b> (K) og opnaðu mynd af mynsturteikningu. Athugaðu r
 [controls]
 Letur, stækkun og flýtilyklar
 Veldu <b>Aa</b> á aðaltækjastikunni til að stækka letur og stjórntæki. Handbókin er með eigin <b>Aa</b>-hnapp. Þegar vélin og hermunin eru í hvíld geturðu valið <b>Hjálp (?) → Hefja leiðsögn</b> til að fá leiðsögn um forritið.
-<b>100%</b> lagar mynstrið að glugganum. Ýttu á <b>+</b> til að sjá smáatriði. Ferðataflan getur færst til hliðar við hátt mynstur.
-<b>Stækka forskoðun</b> við hlið stækkunarhnappanna felur hliðargluggann og ferðatöfluna. Ýttu aftur til að birta þau.
+<b>100%</b> lagar mynstrið að glugganum. Ýttu á <b>+</b> til að sjá smáatriði. Umferðataflan getur færst til hliðar við hátt mynstur.
+<b>Stækka forskoðun</b> við hlið stækkunarhnappanna felur hliðargluggann og umferðatöfluna. Ýttu aftur til að birta þau.
 Með <b>Prjóna á öllum skjánum</b> neðst á skjánum sérðu betur úr fjarlægð hvaða garn á að nota og í hvaða átt á að prjóna. Veldu <b>Aftur í hönnun</b> til að fara til baka.
 Á hönnunarskjánum
 Lykill
@@ -37,7 +37,7 @@ Aðgerð
 F1
 Opna hjálp fyrir virkt verkfæri
 ← eða →
-Fara eina vagnferð aftur eða áfram þegar vélin er ótengd
+Fara eina umferð aftur eða áfram þegar vélin er ótengd
 Bilslá
 Hefja hermun eða gera hlé þegar mynstrið er virkt
 Ctrl + O
@@ -56,11 +56,11 @@ Veldu <b>Verkefni → Vista verkefnisskrá</b> til að vista afrit sem þú getu
 <b>Verkefni → Flík</b> Bættu við stykki eða afritaðu núverandi stykki. Veldu stykki og ýttu á <b>Nota</b> til að halda áfram. Vistaðu verkefnisskrána til að geyma öll stykki, leiðbeiningar og myndir saman. Áminningar um handvirkar aðgerðir fyrir umferð. Nálaval breytist ekki.
 Hvaða skrá á ég að geyma?
 Verkefnisskrá
-Geymir lykkjumynd, liti, stillingar, staðsetningu, prjónfestu, hluta stykkis, garnheiti, garnleiðara, athugasemdir við umferðir og stöðu í ferðatöflu. Geymdu upprunalegu ljósmyndina sér.
+Geymir lykkjumynd, liti, stillingar, staðsetningu, prjónfestu, hluta stykkis, garnheiti, garnleiðara, athugasemdir við umferðir og stöðu í umferðatöflu. Geymdu upprunalegu ljósmyndina sér.
 Flytja út PNG
 Vistar mynstrið með einum mynddíl á lykkju, með endurtekningum, skurði og speglun eins og þau eru stillt. Þannig geturðu deilt mynstrinu eða opnað það í öðrum ritli. Vistaðu líka verkefnið ef þú þarft leiðbeiningarnar.
 Sjálfvirk vistun uppkasts
-Síðasta mynstur og vagnferð opnast aftur í hermun á þessari tölvu. Breytingasaga og óstaðfestar breytingar í gluggum eru tímabundnar. Mynstursafn og birgðir af garnkeilum eru geymd á tölvunni.
+Mynstrið opnast aftur í hermun á þessari tölvu við sömu umferð og síðast. Breytingasaga og óstaðfestar breytingar í gluggum eru tímabundnar. Mynstursafn og birgðir af garnkeilum eru geymd á tölvunni.
 Ef verki á vélinni er ólokið skaltu velja <b>Verkefni → Endurheimta síðustu vinnulotu á vél</b>. Lestu <a href="#recovery">Byrja aftur eftir mistök</a> áður en þú tengist á ný.
 
 [images]
@@ -101,7 +101,7 @@ Veldu <b>Nota tákn</b>. Berðu auðkenndu rúðurnar saman við frummyndina og 
 Taka út eina mynstureiningu
 Taktu að minnsta kosti þrjár endurtekningar með til að bera saman. Í <b>Endurtekningar</b> velurðu <b>Finna endurtekningu</b> eða slærð inn stærð einingarinnar. <b>Athuga lykkjur</b> ber saman samsvarandi rúður. Skoðaðu frávik áður en þú samþykkir breytingar. Viljandi tilbrigði geta litið út eins og villa.
 Veldu <b>Taka út einingu</b> til að forskoða eininguna neðst til vinstri. Veldu <b>Endurheimta mynstur</b> til að fara til baka. Skoðaðu brúnirnar áður en þú <a href="#fit-pattern">endurtekur mynstrið yfir stykkið</a>.
-Prentuð ferðatafla getur sýnt mörg nálavöl fyrir eina mynsturumferð. Lesa inn getur ekki ráðið garnröðina af tölum á spássíu. Fyrir <a href="#modes">marglitt prjón með óprjónuðum lykkjum</a> þarftu litamynd af fullbúnu mynstri með einum mynddíl á lykkju.
+Prentuð umferðatafla getur sýnt mörg nálavöl fyrir eina mynsturlínu. Lesa inn getur ekki ráðið garnröðina af tölum á spássíu. Fyrir <a href="#modes">marglitt prjón með óprjónuðum lykkjum</a> þarftu litamynd af fullbúnu mynstri með einum mynddíl á lykkju.
 
 [editing]
 Breyta lykkjum og mynstureiningum
@@ -125,7 +125,7 @@ Ef mynstrið er of breitt skaltu bera saman mjórri kosti í <a href="#fit-patte
 Prjónfesta
 Prjónfestan segir AYAB hve margar lykkjur og mynsturumferðir rúmast á tilteknu máli. Smelltu á reiknivélarmerkið við <b>Breyta</b> eða veldu <b>Verkefni → Reiknivélar</b>. Veldu sentímetra eða tommur. Settu inn þína prjónfestu í stað sýnidæmisins áður en þú reiknar út stærð flíkur.
 Prjónaðu prufu með sama garni, stillingu á þéttleika og prjónaðferð og þú ætlar að nota í flíkina. Þvoðu og leggðu prufuna til þerris í réttu formi eins og fullbúna flík.
-Teldu lykkjur og <b>mynsturumferðir</b> milli merkja innan við jaðrana. Mældu breidd og hæð milli sömu merkja. Í marglitu prjóni með óprjónuðum lykkjum getur ein mynsturumferð tekið margar vagnferðir.
+Teldu lykkjur og <b>mynsturumferðir</b> milli merkja innan við jaðrana. Mældu breidd og hæð milli sömu merkja. Í marglitu prjóni með óprjónuðum lykkjum getur ein mynsturlína tekið margar umferðir.
 Sláðu inn mælingarnar fjórar í <b>Prjónfesta</b>. Athugaðu áætlaða stærð og veldu <b>Nota prjónfestu</b>. Verkefnið og forskoðunin í Prjónles nota nú þínar mælingar.
 <b>Dæmi.</b> Á merktu svæði sem er 20 cm á breidd og 20 cm á hæð eru 56 lykkjur og 72 mynsturumferðir. Það gefur 28 lykkjur og 36 mynsturumferðir á 10 cm. Í tommustillingu er miðað við 4 tommur sem eru aðeins meira en 10 cm.
 Notaðu <a href="#yarn-cones">alla prufuna</a> til að áætla garnþyngd. Mælda svæðið innan merkjanna gefur prjónfestuna.
@@ -169,9 +169,9 @@ Reiknaðu hvern hluta sérstaklega við mótun. Þú þarft áfram að túlka le
 Móta stykki
 Veldu <b>Breyta báðum jöðrum</b> fyrir ermi á miðju nálabeði. Sláðu inn lykkjufjölda í upphafi og lok og fjölda mynsturumferða þegar stroff og beinir kaflar hafa verið dregin frá. Mismunur á lykkjufjölda þarf að vera slétt tala.
 Dæmi um ermi
-Til að fara úr 48 í 56 lykkjur á 40 mynsturumferðum skaltu auka út um eina lykkju hvorum megin eftir umferðir 8, 16, 24 og 32. Breiddirnar fimm eru 48, 50, 52, 54 og 56 lykkjur. Fjöldi vagnferða getur verið ólíkur milli hluta.
+Til að fara úr 48 í 56 lykkjur á 40 mynsturumferðum skaltu auka út um eina lykkju hvorum megin eftir umferðir 8, 16, 24 og 32. Breiddirnar fimm eru 48, 50, 52, 54 og 56 lykkjur. Fjöldi umferða getur verið ólíkur milli hluta.
 Farðu yfir vinnublaðið og vistaðu stykkið. Opnaðu það og æfðu fyrsta hlutann í hermun.
-Ljúktu síðustu prjónferð hlutans á vélinni. Staðfestu að henni sé lokið og mótaðu stykkið í höndunum. Tengjast þarf stýringunni aftur í hvert sinn sem nálabilið breytist.
+Ljúktu síðustu umferð hlutans á vélinni. Staðfestu að henni sé lokið og mótaðu stykkið í höndunum. Tengjast þarf stýringunni aftur í hvert sinn sem nálabilið breytist.
 Veldu <b>Næsti hluti</b>, athugaðu nýja umferð og nálabil, tengstu aftur og fylgdu fyrirmælum um nýtt nálaval.
 Veldu <b>Verkefni → Skipuleggja hluta flíkur</b> til að skipuleggja hlutana handvirkt. Í hverri línu kemur síðasta mynsturumferð og svo breiddin miðað við miðju beðsins. Fyrir fyrstu tvo hlutana hér að ofan slærðu inn <code>8 48</code> og svo <code>16 50</code> í næstu línu. Gættu þess að myndin nái yfir breiðasta hlutann.
 Vinnublöð fyrir handvirka mótun
@@ -201,11 +201,11 @@ Ef þú prjónar með tvo þræði saman skaltu slá inn samanlagða þyngd þei
 
 [knitting-time]
 Prjónatími
-Veldu allt verkið frá byrjun, frá sýndri vagnferð að henni meðtalinni eða alla vistaða hluta á einu beði. Við samfellda endurtekningu þarftu að tilgreina ákveðinn fjölda ferða.
-Taktu tímann á nokkrum ferðum við svipaða breidd og sláðu inn dæmigerðan sekúndufjölda á ferð.
-Gerðu ráð fyrir tíma fyrir hver handvirk garnskipti og hvert stopp við mótun. Teldu kvörðun, fyrstu nálavalsferð og íþræðingu fyrsta garnsins með í undirbúningstíma.
+Veldu allt verkið frá byrjun, frá og með umferðinni sem sést á skjánum eða alla vistaða hluta á einu beði. Við samfellda endurtekningu þarftu að tilgreina ákveðinn fjölda umferða.
+Taktu tímann á nokkrum umferðum við svipaða breidd og sláðu inn dæmigerðan sekúndufjölda á umferð.
+Gerðu ráð fyrir tíma fyrir hver handvirk garnskipti og hvert stopp við mótun. Teldu kvörðun, fyrstu nálavalsumferð og íþræðingu fyrsta garnsins með í undirbúningstíma.
 Skoðaðu sundurliðunina. Nýtt nálabil krefst nýs undirbúnings. Áætlunin miðast við að byrjað sé frá grunni og tekur hvorki tillit til hléa né leiðréttinga.
-Ein mynsturumferð getur tekið margar vagnferðir. Í <a href="#modes">marglitu prjóni með óprjónuðum lykkjum</a> þurfa þrír litir í umferð sex prjónferðir. Ef aðeins er miðað við hæð myndarinnar verður tíminn vanmetinn.
+Ein mynsturlína getur tekið margar umferðir. Í <a href="#modes">marglitu prjóni með óprjónuðum lykkjum</a> þarf sex umferðir til að prjóna eina mynsturlínu með þremur litum. Ef aðeins er miðað við hæð myndarinnar verður tíminn vanmetinn.
 
 [bands-buttons]
 Kantar og hnappar
@@ -223,26 +223,26 @@ Skráðu umferðina og stöðu í mynstrinu þegar skipt er við hálsmál. Prj�
 
 [modes]
 Fair Isle, óprjónaðar lykkjur og tvö beð
-Ein <b>mynsturumferð</b> er ein lárétt lína á myndinni. Ein <b>vagnferð</b> er ferð yfir nálabeðið í aðra áttina. Ferðataflan sýnir hverja ferð með garnnúmeri til vinstri og ör sem sýnir stefnuna.
+Ein <b>mynsturlína</b> er ein lárétt röð á myndinni. Í hverri <b>umferð</b> fer vagninn einu sinni yfir nálabeðið. Það getur þurft margar umferðir til að prjóna eina mynsturlínu. Umferðataflan sýnir hverja umferð með garnnúmeri til vinstri og ör sem sýnir stefnuna.
 Tvílitt Fair Isle-prjón
-Notaðu bæði garnin í hverri ferð. Garn 1 merkir valdar nálar. Hver ferð prjónar eina mynsturumferð. Þessi aðferð er notuð í <a href="#start">fyrstu prjónaprufunni</a>.
+Notaðu bæði garnin í hverri umferð. Garn 1 merkir valdar nálar. Í hverri umferð prjónarðu eina mynsturlínu. Þessi aðferð er notuð í <a href="#start">fyrstu prjónaprufunni</a>.
 Marglitt prjón með óprjónuðum lykkjum á einu beði
 Byrjaðu með þína eigin litmynd. Stilltu vagninn á slip í báðar áttir samkvæmt handbók vélarinnar svo óvaldar nálar prjóni ekki. Þræddu eitt garn í senn og prjónaðu fram og til baka á sömu nálum. Skiptu aðeins um garn þegar þess er óskað í stoppi.
-Garn í umferðinni
-Prjónferðir
+Garn í mynsturlínunni
+Umferðir
 1 · Rjómahvítt
 1 og 2
 2 · Grænt
 3 og 4
 3 · Bleikt
 5 og 6
-Í þessu dæmi prjónar hver nál tvisvar í mynsturumferðinni með sínu garni. Umferð án bleiks tekur fjórar ferðir. Athugaðu hæð prufunnar og lausa þræði á röngunni áður en þú prjónar heilt stykki.
+Í þessu dæmi prjónar hver nál tvisvar í mynsturumferðinni með sínu garni. Mynsturlína án bleika garnsins tekur fjórar umferðir. Athugaðu hæð prufunnar og lausa þræði á röngunni áður en þú prjónar heilt stykki.
 Prjón á tveimur beðum
-Classic, Middle-Colors-Twice, Heart of Pluto og Circular nota ólíka röð vagnferða. Athugaðu búnað, vagnstillingar og íþræðingu í handbók vélarinnar. Fylgdu fyrirmælum AYAB um bakaleiðina, líka þegar ferð er merkt auð. Athugaðu <a href="#placement">virka nálabilið</a> og nálar fyrir bakgrunninn.
+Classic, Middle-Colors-Twice, Heart of Pluto og Circular nota ólíka röð umferða. Athugaðu búnað, vagnstillingar og íþræðingu í handbók vélarinnar. Fylgdu fyrirmælum AYAB um bakaleiðina, líka þegar umferð er merkt auð. Athugaðu <a href="#placement">virka nálabilið</a> og nálar fyrir bakgrunninn.
 
 [yarns]
 Garn, lausir þræðir og athugasemdir
-Veldu <b>Garnáætlun</b> til að skoða fjölda vagnferða, garnskipti og hvort litum hafi verið fækkað. Í slip-prjóni eru litir númeraðir í þeirri röð sem þeir birtast fyrst, talið frá neðra vinstra horni grunnmynstursins.
+Veldu <b>Garnáætlun</b> til að skoða fjölda umferða, garnskipti og hvort litum hafi verið fækkað. Í slip-prjóni eru litir númeraðir í þeirri röð sem þeir birtast fyrst, talið frá neðra vinstra horni grunnmynstursins.
 Gefðu garninu heiti sem þú þekkir við vélina og merktu garnleiðara ef það hjálpar. Athugaðu röðina aftur eftir breytingar eða þegar þú býrð til nýtt stykki.
 Skoðaðu lausa þræði á röngunni í forskoðuninni. Rauð strik sýna bil sem eru að minnsta kosti sex lykkjur milli þess sem sama garn er notað á einu beði. Athugaðu þræði við jaðrana sérstaklega.
 Skrifaðu eina athugasemd fyrir hverja mynsturumferð. Byrjaðu á númeri hennar og bili. Prófaðu <code>8 Athuga báða jaðra</code>. Veldu <b>Lesa upp garnskipti og athugasemdir við umferðir</b> ef þú vilt fá upplesnar ábendingar. Ljúktu með <b>Nota áætlun</b>.
@@ -262,19 +262,19 @@ Prófaðu USB-snúru sem flytur gögn og athugaðu hvaða tengi hverfur þegar �
 Fylgjast með prjóninu
 Enn á eftir að sannreyna prjón á vél. Byrjaðu á lítilli prufu. Fylgdu handbók vélarinnar við uppsetningu, íþræðingu og stillingar á vélbúnaði. Prjónið heldur áfram þótt þú opnir hjálpina.
 Æfðu í <b>Hermun</b>. Athugaðu vélargerð, <a href="#modes">prjónaðferð</a>, nálabil, byrjunarumferð, hvorum megin vagninn er og garn. Gerðu vélina tilbúna og <a href="#connect">veldu stýringuna</a>.
-Veldu <b>Hefja prjón</b>. Farðu yfir staðfestinguna og fylgdu fyrirmælum um kvörðun. Í fyrstu ferð yfir beðið eru nálar valdar fyrir fyrstu prjónferðina.
-Fylgdu leiðbeiningum neðst á skjánum um garn og stefnu fyrir þessa ferð. Í hverri prjónferð undirbýr vélin næsta nálaval. Nývöldu nálarnar eru fyrir næstu ferð.
-Ljúktu síðustu ferðinni á vélinni áður en þú velur <b>Ljúka síðustu ferð</b> og staðfestir. Ef breyta á breiddinni núna skaltu móta stykkið og velja <a href="#shape-a-piece">Næsti hluti</a>.
+Veldu <b>Hefja prjón</b>. Farðu yfir staðfestinguna og fylgdu fyrirmælum um kvörðun. Þegar vagninn fer fyrst yfir beðið velur hann nálar fyrir fyrstu umferðina.
+Fylgdu leiðbeiningum neðst á skjánum um garn og stefnu fyrir þessa umferð. Í hverri umferð undirbýr vélin næsta nálaval. Nývöldu nálarnar eru fyrir næstu umferð.
+Ljúktu síðustu umferðinni á vélinni áður en þú velur <b>Ljúka síðustu umferð</b> og staðfestir. Ef breyta á breiddinni núna skaltu móta stykkið og velja <a href="#shape-a-piece">Næsti hluti</a>.
 Veldu <b>Prjóna á öllum skjánum</b> til að fá stærri skjámynd. Ef eitthvað fer úrskeiðis skaltu stöðva vagninn áður en þú rýfur tenginguna. Fylgdu kaflanum <a href="#recovery">Byrja aftur eftir mistök</a>.
 
 [recovery]
 Byrja aftur eftir mistök
 <b>Stöðvaðu vagninn fyrst.</b> Skoðaðu prjónið, nálarnar og garnið og athugaðu hvorum megin vagninn er. AYAB skráir síðustu tilkynntu stöðu en getur ekki greint hvort lykkja hafi myndast.
 Veldu <b>Endurheimta</b> eftir tengirof. Ef þú opnaðir annað mynstur skaltu velja <b>Verkefni → Endurheimta síðustu vinnulotu á vél</b>. Verkefnið opnast í hermun. Við fyrsta nálaval í nýrri vinnulotu á vélinni er fyrri endurheimtarstaða yfirskrifuð.
-Finndu síðustu prjónferð sem var að fullu lokið. Ef þú raktir upp skaltu velja fyrstu ferðina sem þarf að prjóna aftur. Næsta nálaval getur þegar sést á beðinu.
-Veldu <b>Fyrri ferð</b>, <b>Upphaf umferðar</b> eða <b>Næsta ferð</b> eða sláðu inn ferðanúmer. Berðu forskoðunina saman við síðustu loknu ferð og athugaðu garn og stöðu vagnsins fyrir endurræsingu.
-Veldu <b>Nota þessa ferð</b>. Veldu stýringu ef þarf, staðfestu endurræsingu og fylgdu fyrirmælum um nálaval. Ef vagninn er hinum megin við það sem skjárinn segir skaltu stoppa og athuga aftur.
-Ef þú laukst prjónferð 12 og hefur ekkert rakið upp velurðu 13. Ef þú raktir upp lykkjurnar úr ferð 12 velurðu 12. Númerin telja ferðir frá upphafi verksins. Mynsturumferðir eru taldar sérstaklega.
+Finndu síðustu umferð sem var að fullu lokið. Ef þú raktir upp skaltu velja fyrstu umferðina sem þarf að prjóna aftur. Næsta nálaval getur þegar sést á beðinu.
+Veldu <b>Fyrri umferð</b>, <b>Upphaf mynsturlínu</b> eða <b>Næsta umferð</b> eða sláðu inn umferðarnúmer. Berðu forskoðunina saman við síðustu loknu umferð og athugaðu garn og stöðu vagnsins fyrir endurræsingu.
+Veldu <b>Nota þessa umferð</b>. Veldu stýringu ef þarf, staðfestu endurræsingu og fylgdu fyrirmælum um nálaval. Ef vagninn er hinum megin við það sem skjárinn segir skaltu stoppa og athuga aftur.
+Ef þú laukst umferð 12 og hefur ekkert rakið upp velurðu 13. Ef þú raktir upp lykkjurnar úr umferð 12 velurðu 12. Númerin telja umferðir frá upphafi verksins. Mynsturlínur eru taldar sérstaklega.
 
 [updates]
 Uppfærslur og ábendingar
