@@ -613,10 +613,24 @@ async function traceImage(win) {
   assert.equal(await black(), 35)
   await win.click('#traceUndo')
   assert.equal(await black(), 36)
+  // Showing a stitch position must not move the stage button as focus leaves the canvas.
+  await canvas.focus()
+  await win.keyboard.press('ArrowUp')
   await win.click('#knitStage')
   assert.ok(await win.isVisible('#knitSample'))
+  await win.keyboard.press('Control+y')
+  assert.equal(await black(), 36, 'hidden edits cannot change the chart behind the preview')
   assert.match(await win.innerText('#knitSummary'), /12 stitches × 6 rows/)
   await win.click('#backToEdit')
+  const ink = win.locator('#traceYarns input')
+  const savedInk = await ink.inputValue()
+  await ink.evaluate((el) => {
+    el.value = '#8833bb'
+    el.dispatchEvent(new Event('change'))
+  })
+  await win.click('#traceUndo')
+  assert.equal(await ink.inputValue(), savedInk)
+  assert.equal(await black(), 36)
   await win.click('#adjustStage')
   await win.click('#expandPaint')
   assert.ok(await win.isHidden('#tracePhoto'))
@@ -1112,6 +1126,14 @@ async function guideChecks(app, win) {
     assert.equal((await win.getAttribute('#notes', 'placeholder')).split('\n').length, 2, locale)
     assert.equal((await win.getAttribute('#prefs', 'title')) === 'Preferences', english, locale)
     await win.check('#largeText')
+    const viewport = win.viewportSize()
+    for (const width of [940, 1581]) {
+      await win.setViewportSize({ width, height: 700 })
+      await win.waitForFunction(
+        () => document.querySelector('#help').getBoundingClientRect().right <= window.innerWidth,
+      )
+    }
+    await win.setViewportSize(viewport)
     await win.click('#coach')
     assert.equal((await win.innerText('#assistant h2')) === 'Knit with me', english, locale)
     await win.click('#assistant nav button:nth-child(3)')
@@ -1404,6 +1426,7 @@ async function machineChecks(win, shot) {
 async function garmentChecks(win, shot, app, profile) {
   const { jacket, panel } = require('./marius.cjs')
   const click = (selector) => win.click(selector)
+  const txt = (selector) => win.textContent(selector)
   const open = async () => {
     await click('#projects')
     await click('#pieces')
@@ -1463,7 +1486,11 @@ async function garmentChecks(win, shot, app, profile) {
     mimeType: 'image/png',
     buffer: Buffer.from(png.split(',')[1], 'base64'),
   })
-  await click('#pieceJournal button')
+  await choose(4)
+  assert.equal(await win.inputValue('#pieceName'), 'Left sleeve')
+  await click('#usePiece')
+  assert.equal(await win.inputValue('#pieceJournal textarea'), 'Check shoulder fit')
+  await click('#addEntry')
   await win.waitForSelector('#pieceJournal img')
   await choose(4)
   await use()
@@ -1555,6 +1582,80 @@ async function garmentChecks(win, shot, app, profile) {
   await click('#forward')
   assert.match(await win.innerText('#row'), /Row 1 /)
   assert.doesNotMatch(await win.textContent('#memo'), /Increase/)
+  // Model an asymmetric transfer with the same total delta as paired shaping.
+  const asymmetric = jacket()
+  asymmetric.active = 3
+  const left = asymmetric.pieces[3]
+  delete left.castOn
+  Object.assign(left.instructions[1], { side: 'left', count: 2 })
+  Object.assign(left.project, {
+    notes: [[2, 'Fit check']],
+    colors: ['#bb0088', '#00bb55'],
+    slots: ['A', 'B'],
+  })
+  await win.setInputFiles('#projectFile', file('Asymmetric', asymmetric))
+  await click('#okay')
+  await win.waitForFunction(() =>
+    document.querySelector('#name').textContent.startsWith('Left sleeve'),
+  )
+  await click('#name')
+  await win.keyboard.press('Control+z')
+  await win.keyboard.press('Control+y')
+  await click('#forward')
+  await click('#edit')
+  await click('[data-edit=horizontal]')
+  await win.keyboard.press('Control+z')
+  await win.keyboard.press('Control+Shift+z')
+  await click('#undo')
+  await win.keyboard.press('Escape')
+  assert.match(await txt('#row'), /Row 2 /)
+  assert.match(await txt('#memo'), /Fit check/)
+  assert.equal(await win.inputValue('#yarns input'), '#bb0088')
+  await click('#review')
+  assert.equal(await win.inputValue('#name0'), 'Blue')
+  assert.equal(await win.inputValue('#slot0'), 'A')
+  await win.keyboard.press('Escape')
+  await open()
+  await click('#instructions summary')
+  assert.equal(await win.getAttribute('#castOn', 'placeholder'), '84')
+  assert.ok(await win.isHidden('#garment .coachWarning'))
+  await click('#resizePiece summary')
+  await win.waitForSelector('#resizePiece canvas')
+  await win.fill('#goal', '132')
+  assert.match(await txt('#resizePiece'), /132/)
+  await win.fill('#goal', '140')
+  const increase = win.locator('.pieceStep').nth(1)
+  await increase.locator('input[type=number]').nth(1).fill('')
+  await increase.locator('select').first().selectOption('note')
+  await increase.locator('input[type=text]').fill('Manual transfer')
+  await use()
+  await open()
+  await click('#instructions summary')
+  await increase.locator('select').first().selectOption('increase')
+  await increase.locator('input[type=number]').nth(1).fill('2')
+  await increase.locator('input[type=text]').fill('')
+  await use()
+  await click('#recover')
+  await win.fill('#recoverRow', '5')
+  await click('#setPass')
+  assert.equal((await txt('#memo')).match(/Increase/g)?.length, 1)
+  assert.match(await txt('#memo'), /Increase 2 · Left/)
+  await click('#forward')
+  await click('#play')
+  assert.match(await txt('#message'), /Increase 2 · Left/)
+  await click('#okay')
+  await win.waitForFunction(() => document.querySelector('#row').textContent.startsWith('Row 6 '))
+  await click('#stationToggle')
+  assert.match(await txt('#stationNote'), /Increase 2 · Left/)
+  await click('#leaveStation')
+  await click('#browse')
+  await click('#firstSwatch')
+  await click('#okay')
+  await win.waitForFunction(() => document.querySelector('#name').textContent === 'First swatch')
+  assert.equal(await win.inputValue('#gaugeX'), '')
+  assert.equal(await win.inputValue('#gaugeY'), '')
+  assert.ok(await win.isDisabled('#undo'))
+  assert.ok(await win.isDisabled('#redo'))
   console.log(
     'Marius garment passed import, row checks, section changes, independent progress, journal, resize and mirror',
   )

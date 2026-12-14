@@ -7,6 +7,7 @@ import type { Pattern } from './pattern'
 
 type Change = Point & { before: number; after: number }
 type Stroke = Change[]
+type Edit = Stroke | { yarn: number; before: string; after: string }
 type Display = { locked?: boolean; examples?: Point[]; symbols?: boolean; limit?: number }
 
 const el = (id: string) => document.getElementById(id)!
@@ -25,8 +26,8 @@ export function stitchEditor(name: string, direct = false) {
   const grid = el('pixelGrid') as HTMLInputElement
   const events = new AbortController()
   const options = { signal: events.signal }
-  const past: Stroke[] = [],
-    future: Stroke[] = []
+  const past: Edit[] = [],
+    future: Edit[] = []
   let chart: Chart,
     display: Display = {},
     brush = 0,
@@ -338,6 +339,9 @@ export function stitchEditor(name: string, direct = false) {
     picker.ariaLabel = picker.title
     picker.value = chart.colors[brush]
     picker.onchange = () => {
+      const before = chart.colors[brush]
+      if (before === picker.value) return
+      if (!display.locked) record({ yarn: brush, before, after: picker.value })
       chart.colors[brush] = picker.value
       palette()
       preview()
@@ -389,7 +393,7 @@ export function stitchEditor(name: string, direct = false) {
     buttons()
     resize()
   }
-  function record(changes: Stroke) {
+  function record(changes: Edit) {
     past.push(changes)
     future.length = 0
     buttons()
@@ -404,7 +408,13 @@ export function stitchEditor(name: string, direct = false) {
     select()
     editor.beforeEdit()
     last = stroke = undefined
-    for (const { x, y, before, after } of edits) paint(x, y, reverse ? before : after)
+    if (Array.isArray(edits)) {
+      for (const { x, y, before, after } of edits) paint(x, y, reverse ? before : after)
+    } else {
+      chart.colors[edits.yarn] = reverse ? edits.before : edits.after
+      palette(edits.yarn)
+      preview()
+    }
     ;(reverse ? future : past).push(edits)
     if (selected) pointAt(selected)
     buttons()
@@ -414,7 +424,14 @@ export function stitchEditor(name: string, direct = false) {
   dialog.addEventListener(
     'keydown',
     (e) => {
-      if (!(e.ctrlKey || e.metaKey) || (e.target as HTMLElement).matches('input,select')) return
+      // Choose and Knit hide the editor. Changing its history there would
+      // leave the visible preview out of sync with the exported stitches.
+      if (
+        !output.getClientRects().length ||
+        !(e.ctrlKey || e.metaKey) ||
+        (e.target as HTMLElement).matches('input,select')
+      )
+        return
       const key = e.key.toLowerCase()
       if (key === 'z' || key === 'y') {
         e.preventDefault()

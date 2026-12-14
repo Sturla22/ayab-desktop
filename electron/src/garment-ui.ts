@@ -103,7 +103,15 @@ export function garmentDialog(
         return false
       }
     }
-    return !busy
+    if (busy) return false
+    const pending = body.querySelector<HTMLButtonElement>('#addEntry:enabled')
+    if (pending) {
+      pending.closest('details')!.open = true
+      pending.focus()
+      status.textContent = msg('Photo journal') + ' · ' + msg('Add entry')
+      return false
+    }
+    return true
   }
   const commit = action(
     msg('Apply'),
@@ -247,9 +255,11 @@ export function garmentDialog(
     instructions.id = 'instructions'
     const summary = node('strong')
     const list = node('div')
-    const redraw = () => {
+    const resize = sizing(p, add, valid, report)
+    const redraw = (resizeChanged = true) => {
       if (instructions.querySelector('input[type=number]:invalid')) return
       const result = checkPiece(p)
+      if (resizeChanged && resize.size.open) resize.preview()
       issues.textContent = result.issues.join('\n')
       issues.hidden = !issues.textContent
       summary.textContent = msg('Stitches') + ' · ' + result.start + ' → ' + result.count
@@ -267,6 +277,7 @@ export function garmentDialog(
           s.kind,
           (v) => {
             s.kind = v
+            if (v === 'note') s.count = 1
             renderSteps()
           },
         )
@@ -317,7 +328,7 @@ export function garmentDialog(
     }
     const start = count('castOn', p.castOn, (v) => (p.castOn = v || undefined), 200)
     start.required = false
-    start.placeholder = String(width)
+    start.placeholder = String(project.sections[0]?.width ?? width)
     const goal = count('goal', p.goal, (v) => (p.goal = v || undefined), 200)
     goal.required = false
     const addRow = action('+ ' + msg('Row'), () => {
@@ -340,7 +351,13 @@ export function garmentDialog(
       list,
       group(addRow, summary),
     )
-    instructions.addEventListener('input', () => queueMicrotask(redraw))
+    instructions.addEventListener('input', (event) => {
+      if (event.target instanceof HTMLInputElement)
+        redraw(event.target.type === 'number' || event.target.required)
+    })
+    instructions.addEventListener('change', (event) => {
+      if (event.target instanceof HTMLSelectElement) redraw()
+    })
     renderSteps()
     const linked = node('div', '', 'coachActions')
     if (p.link !== undefined) {
@@ -362,6 +379,7 @@ export function garmentDialog(
       linked.append(
         sync,
         action(msg('Unlink'), () => {
+          if (!valid()) return
           delete p.link
           delete p.mirrored
           open(i)
@@ -402,7 +420,7 @@ export function garmentDialog(
       }
     })
     const remove = action(msg('Remove'), async () => {
-      if (!(await ask(msg('Remove'), project.title, msg('Confirm removal')))) return
+      if (busy || !(await ask(msg('Remove'), project.title, msg('Confirm removal')))) return
       g.pieces.splice(i, 1)
       for (const other of g.pieces) if (other.link !== undefined && other.link > i) other.link--
       open(Math.min(i, g.pieces.length - 1))
@@ -417,8 +435,14 @@ export function garmentDialog(
       upcoming,
       instructions,
       copies,
-      sizing(p, add, valid, report),
-      journal(p, urls, (v) => (busy = v), report),
+      resize.size,
+      journal(
+        p,
+        urls,
+        (v) => (busy = v),
+        report,
+        () => (status.textContent = ''),
+      ),
       more,
     )
     body.scrollTop = 0
@@ -524,13 +548,14 @@ function sizing(
   size.ontoggle = () => {
     if (size.open) preview()
   }
-  return size
+  return { size, preview }
 }
 function journal(
   p: Piece,
   urls: string[],
   busy: (b: boolean) => void,
   report: (e: unknown) => void,
+  clearStatus: () => void,
 ) {
   const journal = fold('Photo journal')
   journal.id = 'pieceJournal'
@@ -567,7 +592,7 @@ function journal(
     const photo = file.files?.[0]
     if (!photo && !notes.value.trim()) return
     busy(true)
-    enter.disabled = true
+    notes.disabled = file.disabled = enter.disabled = discard.disabled = true
     try {
       const entry = {
         date: new Date().toISOString().slice(0, 10),
@@ -575,16 +600,29 @@ function journal(
         photo: photo ? await thumbnail(photo) : undefined,
       }
       p.journal.unshift(entry)
-      notes.value = file.value = ''
+      clear()
       update()
     } catch (e) {
       report(e)
     } finally {
       busy(false)
-      enter.disabled = false
+      notes.disabled = file.disabled = false
+      pending()
     }
   })
-  journal.append(label('Notes', notes), label('Photo', file), enter, list)
+  enter.id = 'addEntry'
+  const discard = action(msg('Cancel'), clear)
+  function pending() {
+    enter.disabled = discard.disabled = !notes.value.trim() && !file.files?.length
+  }
+  function clear() {
+    notes.value = file.value = ''
+    clearStatus()
+    pending()
+  }
+  notes.oninput = file.onchange = pending
+  pending()
+  journal.append(label('Notes', notes), label('Photo', file), group(enter, discard), list)
   journal.ontoggle = () => {
     if (journal.open) update()
   }

@@ -178,3 +178,13 @@ test('a transfer on the wrong row is flagged even if the final width is correct'
   p.instructions[1].every = 0
   assert.match(checkPiece(p).issues[0], /Every N rows/)
 })
+
+test('the section plan supplies missing cast-on and final widths', () => {
+  const p = jacket().pieces[3]
+  delete p.castOn
+  assert.deepEqual(checkPiece(p), { start: 84, count: 140, issues: [] })
+  p.instructions = p.instructions.filter((s) => s.kind === 'note')
+  assert.deepEqual(checkPiece(p), { start: 84, count: 140, issues: [] })
+  p.castOn = 100
+  assert.match(checkPiece(p).issues[0], /Row 1.*84.*100/)
+})

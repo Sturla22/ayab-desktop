@@ -351,6 +351,7 @@
         <i data-lucide="scan"></i>
         <h2 id="traceTitle">Trace a pattern</h2>
         <span id="traceName"></span>
+        <span id="pixelPosition" role="status"></span>
         <div class="spacer"></div>
         <nav id="traceStages" aria-label="Pattern guide">
           <button id="chooseStage">1 Choose</button>
@@ -358,7 +359,6 @@
           <button id="correctStage">3 Correct</button>
           <button id="knitStage">4 Knit</button>
         </nav>
-        <span id="pixelPosition" role="status"></span>
         <button id="expandPaint" aria-pressed="false">Enlarge painting</button>
         <button id="traceHelp" title="User guide (F1)" aria-label="User guide">
           <i data-lucide="circle-help"></i>
@@ -578,7 +578,7 @@
       <p id="dimensions"></p>
       <button id="pixelEdit"><i data-lucide="pencil"></i>Edit pixels</button>
       <div class="actions">
-        <button id="undo">Undo</button><button id="redo">Redo</button>
+        <button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button>
         <button data-edit="left">Rotate left</button><button data-edit="right">Rotate right</button>
         <button data-edit="horizontal">Horizontal flip</button
         ><button data-edit="vertical">Vertical flip</button>

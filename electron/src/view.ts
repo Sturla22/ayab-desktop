@@ -11,6 +11,7 @@ import {
   type Garment,
   checkPiece,
   instructionAt,
+  shapingAt,
   piece,
   useSetup,
 } from './garment'
@@ -450,6 +451,7 @@ function rebuild(preserve = false) {
   const base = align === 'left' ? 0 : align === 'right' ? space : Math.ceil(space / 2)
   const offset = value('offset', Math.min(0, space) - base, Math.max(0, space) - base)
   const mode = input('mode').value as Mode
+  select('mode').title = select('mode').selectedOptions[0].text
   input('limit').disabled = mode === 'single' || mode === 'circular'
   const start = value('start', 1, pixels.length)
   if (endRow && (endRow < start || endRow >= pixels.length)) endRow = undefined
@@ -483,7 +485,9 @@ function rebuild(preserve = false) {
     (job.right - job.left + 1) * value('stitch', 1, 32) + 'px',
   )
   const { width, height } = job
-  text('name', garment ? garment.title + ' · ' + title : title)
+  const heading = garment ? title + ' · ' + garment.title : title
+  text('name', heading)
+  $('name').title = $('stationName').title = heading
   text('size', msg('{0} stitches × {1} rows', width, height))
   text(
     'passCount',
@@ -633,7 +637,8 @@ function render() {
   const direction = (i: number) => selectionSide(firstDirection || -1, i) === 'right'
   btn('recover').disabled = !!hardware || !!playing
   text('recover', interrupted ? msg('Recover') : msg('Go to pass'))
-  const note = [reminder(pass, true), shapeCue(pass.row)].filter(Boolean).join(' · ')
+  const transition = shapeCue(pass.row)
+  const note = [reminder(pass, !transition), transition].filter(Boolean).join(' · ')
   $('memo').hidden = !note || finished
   text('memo', note || '')
   $('memo').title = note || ''
@@ -905,6 +910,8 @@ function defaults(traced = false) {
   garment = undefined
   tension = undefined
   swatch = undefined
+  measured = [null, null]
+  input('gaugeX').value = input('gaugeY').value = ''
   for (const k of ['start', 'copies']) input(k).value = '1'
   input('offset').value = '0'
   endRow = undefined
@@ -912,6 +919,7 @@ function defaults(traced = false) {
   notes.clear()
   original = pixels
   past.length = future.length = 0
+  dimensions()
   range = undefined
   const distinct = new Set<number>()
   for (const row of pixels) {
@@ -1098,23 +1106,26 @@ document.onkeydown = (e) => {
     return setStation(false)
   if (
     hardware ||
-    document.querySelector('dialog[open]') ||
-    (e.target as HTMLElement).matches('input,select')
+    !input('shortcuts').checked ||
+    (e.target as HTMLElement).matches('input,select,textarea')
   )
     return
-  if (!input('shortcuts').checked) return
-  if (!playing && !e.metaKey && !e.altKey && !e.ctrlKey && e.key.toLowerCase() === 'k') {
-    coach()
+  const modal = document.querySelector('dialog[open]')
+  const key = e.key.toLowerCase()
+  if (e.metaKey || e.ctrlKey) {
+    if (playing) return
+    if ((key === 'z' || key === 'y') && (!modal || (e.target as HTMLElement).closest('#editor'))) {
+      e.preventDefault()
+      btn(key === 'y' || e.shiftKey ? 'redo' : 'undo').click()
+    } else if (!modal && (key === 'o' || key === 's')) {
+      e.preventDefault()
+      btn(key === 'o' ? 'open' : e.shiftKey ? 'saveProject' : 'save').click()
+    }
     return
   }
-  if (e.metaKey || e.ctrlKey) {
-    const key = e.key.toLowerCase()
-    if (['o', 's', 'z', 'y'].includes(key) && !playing) {
-      e.preventDefault()
-      if (key === 'o' || key === 's')
-        btn(key === 'o' ? 'open' : e.shiftKey ? 'saveProject' : 'save').click()
-      else btn(key === 'y' || e.shiftKey ? 'redo' : 'undo').click()
-    }
+  if (modal) return
+  if (!playing && !e.altKey && key === 'k') {
+    coach()
     return
   }
   if (e.key === 'ArrowLeft') btn('prev').click()
@@ -1471,8 +1482,10 @@ dialog('placement').onclose = () => {
 }
 
 let original = pixels
-const past: number[][][] = [],
-  future: number[][][] = []
+// Image operations replace pixel arrays. Keep their references together with
+// the setup and cursor that interpret them, without copying other pieces.
+const past: Project[] = [],
+  future: Project[] = []
 function dimensions() {
   text('dimensions', msg('{0} stitches × {1} rows', pixels[0].length, pixels.length))
   btn('undo').disabled = !past.length
@@ -1482,7 +1495,10 @@ $('edit').onclick = () => {
   dimensions()
   dialog('editor').showModal()
 }
-function apply(next: number[][]) {
+function edit(next: number[][]) {
+  past.push(project())
+  if (past.length > 12) past.shift()
+  future.length = 0
   pixels = next
   endRow = undefined
   sections = []
@@ -1490,20 +1506,17 @@ function apply(next: number[][]) {
   resetPattern()
   dimensions()
 }
-function edit(next: number[][]) {
-  past.push(pixels)
-  if (past.length > 12) past.shift()
-  future.length = 0
-  apply(next)
+function moveEdit(from: Project[], to: Project[]) {
+  if (playing || hardware || !from.length) return
+  const target = from.at(-1)!
+  const current = project()
+  restore(snapshot(target), true)
+  from.pop()
+  to.push(current)
+  dimensions()
 }
-$('undo').onclick = () => {
-  future.push(pixels)
-  apply(past.pop()!)
-}
-$('redo').onclick = () => {
-  past.push(pixels)
-  apply(future.pop()!)
-}
+$('undo').onclick = () => moveEdit(past, future)
+$('redo').onclick = () => moveEdit(future, past)
 async function applyPixelEdits(next: number[][]) {
   if (hardware || playing) return
   if (
@@ -2010,7 +2023,7 @@ function autosave() {
   dirty = false
   void storeWork(changes).catch(storageError)
 }
-function restore(work: Work) {
+function restore(work: Work, editing = false) {
   const restored = validateWork(work)
   const p = activeProject(work)
   garment = work.version === 2 ? work : undefined
@@ -2029,8 +2042,12 @@ function restore(work: Work) {
   measured = p.gauge
   input('gaugeX').value = String(p.gauge[0] ?? '')
   input('gaugeY').value = String(p.gauge[1] ?? '')
-  pixels = original = p.pixels
-  past.length = future.length = 0
+  pixels = p.pixels
+  if (!editing) {
+    original = pixels
+    past.length = future.length = 0
+    dimensions()
+  }
   title = p.title
   source = restored
   pattern = { ...source, colors: p.colors }
@@ -2203,7 +2220,7 @@ function station(move: string, action: string) {
       ? $('next').textContent!
       : next || (!job.repeat && index === job.passCount - 1 ? msg('Final pass') : ''),
   )
-  text('stationNote', finished ? shapeCue(p.row) : $('memo').textContent || '')
+  text('stationNote', finished ? '' : $('memo').textContent || '')
   btn('stationRecover').disabled = btn('recover').disabled
   text('stationRecover', interrupted ? msg('Recover') : msg('Choose pass'))
 }
@@ -2243,10 +2260,13 @@ function shapeCue(row: number) {
   if (i < 0) return ''
   const next = sections[i]
   const delta = next.width - sections[i - 1].width
+  // A width change alone cannot tell us which edge the knitter specified.
+  const written = garment && shapingAt(garment.pieces[garment.active], row + 1)
   const change =
-    Math.abs(delta) === 2
+    written ||
+    (Math.abs(delta) === 2
       ? (delta > 0 ? msg('Increase') : msg('Decrease')) + ' ' + msg('one each side')
-      : msg('Set {0} needles', next.width)
+      : msg('Set {0} needles', next.width))
   return msg(
     '{0} · {1} · {2} stitches',
     finished ? msg('Before reconnecting') : msg('After the final pass'),
@@ -2318,8 +2338,37 @@ $('saveSections').onclick = () => {
   if (!proposed) return
   sections = proposed
   dirty = true
-  autosave()
+  render()
   dialog('shaping').close()
+}
+
+// Text length depends on language, accessibility settings and the connection.
+// Collapse captions in priority order. The icons keep their titles and targets.
+function fitToolbar() {
+  const header = document.querySelector('header')!
+  const captions = [
+    '.brand',
+    '.typeSize',
+    '#feedback',
+    '#utilities',
+    '#save',
+    '#calculate',
+    '#projects',
+    '#browse',
+    '#edit',
+    '#traceFile',
+  ].map((selector) => header.querySelector<HTMLElement>(selector + ' span')!)
+  const fit = () => {
+    if (!header.clientWidth) return
+    for (const caption of captions) caption.hidden = false
+    for (const caption of captions) {
+      if ($('help').getBoundingClientRect().right <= header.clientWidth - 5) break
+      caption.hidden = true
+    }
+  }
+  const observer = new ResizeObserver(fit)
+  for (const target of [header, $('open'), $('deviceName')]) observer.observe(target)
+  fit()
 }
 
 async function init() {
@@ -2359,6 +2408,7 @@ async function init() {
     storageError()
   }
   ready = true
+  fitToolbar()
   new ResizeObserver(() => {
     preview()
     render()

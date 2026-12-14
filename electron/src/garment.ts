@@ -103,6 +103,16 @@ export function instructionText(s: Instruction) {
   const edge = s.side === 'both' ? msg('Each side') : s.side === 'left' ? msg('Left') : msg('Right')
   return [kind + ' ' + s.count, edge, s.text].filter(Boolean).join(' · ')
 }
+export function shapingAt(p: Piece, row: number) {
+  return p.instructions
+    .filter((s) => {
+      const index = (row - s.row) / s.every
+      return s.kind !== 'note' && Number.isInteger(index) && index >= 0 && index < s.times
+    })
+    .map(instructionText)
+    .join(' · ')
+}
+
 export function instructionAt(p: Piece, row: number, upcoming = false): string {
   const due: string[] = []
   let next = Infinity
@@ -122,7 +132,8 @@ export function checkPiece(p: Piece) {
   const { pixels, settings } = p.project
   const bed = bedWidth(settings.machine)
   const height = pixels.length
-  const start = p.castOn ?? pixels[0].length * settings.copies
+  const sections = p.project.sections
+  const start = p.castOn ?? sections[0]?.width ?? pixels[0].length * settings.copies
   const changes = new Int32Array(height + 1)
   const issues: string[] = []
   for (const s of p.instructions) {
@@ -145,8 +156,8 @@ export function checkPiece(p: Piece) {
     )
   // When both plans are supplied, catch a transfer on the wrong row
   // even when the stitch totals agree at the end.
-  const sections = p.project.sections
-  let checkSections = sections.length > 0 && p.instructions.some((s) => s.kind !== 'note')
+  const manual = p.instructions.some((s) => s.kind !== 'note')
+  let checkSections = sections.length > 0
   let section = 0
   let count = start
   for (let row = 0; row <= height; row++) {
@@ -160,6 +171,8 @@ export function checkPiece(p: Piece) {
     if (row && checkSections) {
       if (sections[section]?.through < row) section++
       const expected = sections[section]?.width
+      // Without written shaping steps the section plan itself sets the width.
+      if (!manual && section > 0 && expected !== undefined) count = expected
       if (expected !== undefined && count !== expected) {
         issues.push(msg('Row {0}', row) + ' · ' + mismatch(expected, count))
         checkSections = false

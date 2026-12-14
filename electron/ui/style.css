@@ -31,6 +31,7 @@ body {
     sans-serif;
   color: var(--ink);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 68px minmax(0, 1fr) minmax(90px, auto);
   height: 100vh;
   overflow: hidden;
@@ -719,9 +720,6 @@ aside {
   #position {
     width: 150px;
   }
-  header {
-    gap: 2px;
-  }
   .toolbar button {
     padding: 0 8px;
   }
@@ -809,6 +807,7 @@ header button svg {
   flex-shrink: 0;
 }
 #device {
+  flex-shrink: 1;
   min-width: 90px;
 }
 
@@ -855,22 +854,17 @@ header button svg {
   min-width: var(--target);
 }
 header button {
+  flex-shrink: 0;
   min-width: var(--target);
   padding: 0 9px;
 }
 @media (max-width: 1580px) {
-  .brand span,
-  .typeSize span {
-    display: none;
-  }
   .brand {
     padding-right: 8px;
     margin-right: 0;
   }
 }
 @media (max-width: 1430px) {
-  #utilities span,
-  #feedback span,
   #focus span {
     display: none;
   }
@@ -883,8 +877,8 @@ header button {
     display: none;
   }
   header {
-    padding-inline: 10px;
-    gap: 3px;
+    padding-inline: 6px;
+    gap: 2px;
   }
   #device {
     max-width: 200px;
@@ -892,10 +886,6 @@ header button {
   }
 }
 @media (max-width: 1100px) {
-  #save span,
-  #browse span {
-    display: none;
-  }
   .toolbar .segment button {
     padding-inline: 8px;
   }
@@ -1481,10 +1471,16 @@ dialog button:not(.primary):enabled:hover,
   color: var(--green);
 }
 
-#pixelPosition {
+#pixelPosition:not(:empty) {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 650;
   color: var(--ink);
   white-space: nowrap;
+}
+#pixelPosition:empty,
+.traceTitle:has(#pixelPosition:not(:empty)) #traceName {
+  display: none;
 }
 #pixelCursor {
   position: absolute;
@@ -1893,17 +1889,6 @@ body:has(#station:not([hidden])) footer {
   padding: 0.4em 1em;
   border-radius: 0.6em;
 }
-@media (max-width: 1350px) {
-  #projects span {
-    display: none;
-  }
-}
-@media (max-width: 1010px) {
-  #edit span,
-  #traceFile span {
-    display: none;
-  }
-}
 #motifLibrary {
   max-height: 92vh;
   overflow: auto;
@@ -1941,18 +1926,6 @@ footer {
   background: white;
 }
 
-@media (max-width: 1560px) {
-  #calculate span,
-  #save span {
-    display: none;
-  }
-}
-@media (max-width: 1260px) {
-  #browse span,
-  #edit span {
-    display: none;
-  }
-}
 #calculators {
   width: min(79rem, 96vw);
   max-width: 96vw;
