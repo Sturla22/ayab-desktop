@@ -52,7 +52,11 @@
       <button id="feedback" title="Send feedback on GitHub">
         <i data-lucide="message-square"></i><span>Feedback</span>
       </button>
-      <button id="help" title="Help and guided tour" aria-label="Help and releases">
+      <button
+        id="help"
+        title="Help and guided tour · F1 opens the user guide"
+        aria-label="Help and releases"
+      >
         <i data-lucide="circle-help"></i>
       </button>
     </header>
@@ -207,7 +211,7 @@
       <button class="primary" id="play"></button>
     </footer>
     <dialog id="calculators" aria-label="Knitting calculators"></dialog>
-    <dialog id="projectMenu">
+    <dialog id="projectMenu" data-topic="projects">
       <div class="line">
         <h2>Project</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
@@ -225,7 +229,7 @@
       <button class="full" id="undoPanel" hidden>Restore project before calculator</button>
       <button class="full" id="shape">Plan garment sections</button>
     </dialog>
-    <dialog id="shaping">
+    <dialog id="shaping" data-topic="shape-a-piece">
       <div class="line">
         <h2>Garment sections</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
@@ -245,7 +249,7 @@
       <div id="sectionList"></div>
       <button id="saveSections" class="primary full">Save plan</button>
     </dialog>
-    <dialog id="guide" class="wide">
+    <dialog id="guide" data-topic="yarns" class="wide">
       <div class="line">
         <h2>Knitting plan</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
@@ -295,7 +299,7 @@
       </div>
       <button class="full primary" id="guideDone">Apply plan</button>
     </dialog>
-    <dialog id="restart">
+    <dialog id="restart" data-topic="recovery">
       <div class="line">
         <h2>Choose the next pass</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
@@ -318,7 +322,7 @@
       <p id="restartPreview"></p>
       <button class="full primary" id="setPass">Use this pass</button>
     </dialog>
-    <dialog id="library" class="wide">
+    <dialog id="library" data-topic="images" class="wide">
       <div class="line">
         <h2>Pattern library</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
@@ -342,6 +346,9 @@
         </nav>
         <span id="pixelPosition" role="status"></span>
         <button id="expandPaint" aria-pressed="false">Enlarge painting</button>
+        <button id="traceHelp" title="User guide (F1)" aria-label="User guide">
+          <i data-lucide="circle-help"></i>
+        </button>
         <button data-trace-cancel aria-label="Close"><i data-lucide="x"></i></button>
       </div>
       <div class="traceBar" id="paintTools">
@@ -526,7 +533,7 @@
         ><button id="useTrace" class="primary">Use pattern</button>
       </div>
     </dialog>
-    <dialog id="motifLibrary">
+    <dialog id="motifLibrary" data-topic="editing">
       <div class="line">
         <h2>My motifs</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
@@ -548,7 +555,7 @@
       <div id="motifMap"></div>
       <button class="primary full" id="motifUse">Place motif</button>
     </dialog>
-    <dialog id="editor">
+    <dialog id="editor" data-topic="editing">
       <div class="line">
         <h2>Image actions</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
@@ -579,7 +586,7 @@
         <button data-edit="reflect">Reflect</button><button data-close class="primary">Done</button>
       </div>
     </dialog>
-    <dialog id="preferences">
+    <dialog id="preferences" data-topic="controls">
       <div class="line">
         <h2>Preferences</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
@@ -607,7 +614,7 @@
       /></label>
       <button id="prefsDone" class="primary full" data-close>Done</button>
     </dialog>
-    <dialog id="placement">
+    <dialog id="placement" data-topic="placement">
       <div class="line">
         <h2>Needle bed</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
@@ -635,7 +642,7 @@
       <small>For shaping, finish one section before changing the needle range.</small>
       <button id="place" class="primary full">Apply</button>
     </dialog>
-    <dialog id="report">
+    <dialog id="report" data-topic="updates">
       <div class="line">
         <h2>Feedback</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
@@ -651,7 +658,7 @@
       <small id="context"></small
       ><button id="submit" class="primary full">Create public issue</button>
     </dialog>
-    <dialog id="tools">
+    <dialog id="tools" data-topic="updates">
       <div class="line">
         <h2>Machine tools</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
@@ -677,7 +684,7 @@
       <p>Use a USB connection. On Linux, Uno flashing requires avrdude.</p>
       <button class="primary full" id="flash">Flash firmware…</button>
     </dialog>
-    <dialog id="diagnostics">
+    <dialog id="diagnostics" data-topic="connect">
       <div class="line">
         <h2>Hardware test</h2>
         <button data-close aria-label="Close"><i data-lucide="x"></i></button>
@@ -700,7 +707,7 @@
       </fieldset>
       <button class="full primary" data-close>End test</button>
     </dialog>
-    <dialog id="connection">
+    <dialog id="connection" data-topic="connect">
       <form method="dialog">
         <div class="line">
           <h2>Connection</h2>
@@ -741,38 +748,31 @@
         </div>
       </section>
     </dialog>
-    <dialog id="about">
+    <dialog id="about" data-topic="start">
       <form method="dialog">
         <div class="line">
           <h2>AYAB Electron 0.2.0</h2>
           <button aria-label="Close"><i data-lucide="x"></i></button>
         </div>
       </form>
-      <button class="primary full" id="takeTour">
-        <i data-lucide="flower-2"></i>Take the tour
+      <button class="primary full" id="openGuide">User guide · F1</button>
+      <button class="full" id="takeTour"><i data-lucide="flower-2"></i>Take the tour</button>
+      <p>
+        Press <strong>F1</strong> for offline help with the current tool. Keep the guide beside your
+        project while you work.
+      </p>
+      <button class="full" id="demo"><i data-lucide="flower-2"></i>Load sample pattern</button>
+      <p>
+        Practice in Simulation first. Physical knitting still needs verification. Stop the carriage
+        before disconnecting.
+      </p>
+      <button class="full" id="manualLink">
+        <i data-lucide="external-link"></i>AYAB manual online
       </button>
-      <p>
-        Open or drop an image. Each pixel is one stitch. Rows run from the bottom up. Choose a yarn
-        swatch to recolor the pattern. Export PNG saves the design with its current repeats and
-        orientation.
-      </p>
-      <p>
-        For single-bed slip, enable slip in both directions. Knit one yarn out and back before
-        changing at the carriage stop. Each needle knits twice per design row. For Fair Isle, use
-        both yarns each pass. Yarn 1 marks selected needles.
-      </p>
-      <p>
-        In simulation, press Space to play or pause. Step with the arrow keys or click a pass to
-        jump. For hardware, start with a small swatch. A selection pass comes first. Follow the yarn
-        prompt through the final pass.
-      </p>
-      <p>Physical knitting still needs verification. Stop the carriage before disconnecting.</p>
       <div class="line">
         <button id="releases"><i data-lucide="external-link"></i>Electron releases</button
         ><button id="firmware"><i data-lucide="external-link"></i>Firmware</button>
       </div>
-      <button id="manualLink">Manual</button
-      ><button id="demo"><i data-lucide="flower-2"></i>Load sample pattern</button>
     </dialog>
     <dialog id="notice">
       <form method="dialog">

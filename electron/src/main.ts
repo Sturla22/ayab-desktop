@@ -117,6 +117,31 @@ ipcMain.handle(
   },
 )
 ipcMain.handle('stop', stop)
+// Keep the guide independent of the knitting controls and close it with Desktop.
+let guideWindow: BrowserWindow | undefined
+ipcMain.handle('user-guide', async (_, topic: string) => {
+  if (!guideWindow) {
+    guideWindow = new BrowserWindow({
+      width: 1040,
+      height: 820,
+      minWidth: 420,
+      minHeight: 520,
+      show: false,
+      backgroundColor: '#ffffff',
+      icon: join(__dirname, '../ui/icon.png'),
+      webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
+    })
+    guideWindow.removeMenu()
+    guideWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+    guideWindow.webContents.on('will-navigate', (e) => e.preventDefault())
+    guideWindow.on('closed', () => {
+      guideWindow = undefined
+    })
+  }
+  const guide = guideWindow
+  await guide.loadFile(join(__dirname, '../ui/user-guide.html'), { hash: topic })
+  if (!guide.isDestroyed()) guide.show()
+})
 ipcMain.handle('visit', (_, section: string) => {
   if (section === 'manual') return shell.openExternal('https://manual.ayab-knitting.com/')
   const base = 'https://github.com/Sturla22/'
@@ -146,6 +171,7 @@ app.whenReady().then(() => {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', (e) => e.preventDefault())
   win.webContents.on('render-process-gone', stop)
+  win.on('closed', () => guideWindow?.destroy())
   win.on('close', (e) => {
     if (flashing) {
       e.preventDefault()

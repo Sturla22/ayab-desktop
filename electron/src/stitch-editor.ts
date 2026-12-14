@@ -62,6 +62,7 @@ export function stitchEditor(name: string, direct = false) {
     mirrorX.checked = mirrorY.checked = false
   }
   clearTools()
+  dialog.dataset.topic = direct ? 'editing' : 'trace'
   el('traceStages').hidden = direct
   button('clearArea').addEventListener(
     'click',

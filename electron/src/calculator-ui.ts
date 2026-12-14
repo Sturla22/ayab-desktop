@@ -155,6 +155,7 @@ export function calculators(
   job: Job,
   index: number,
   finished: boolean,
+  openGuide: () => void,
   apply: (p: Project | null, g: Gauge) => void,
 ) {
   const dialog = document.querySelector<HTMLDialogElement>('#calculators')!
@@ -174,6 +175,9 @@ export function calculators(
   action.className = 'primary'
   action.id = 'calcApply'
   close.onclick = () => dialog.close()
+  const guide = element('button', 'Guide')
+  guide.onclick = openGuide
+  guide.title = 'Help with this calculator (F1)'
   const top = element('div'),
     main = element('div'),
     bottom = element('div')
@@ -182,6 +186,7 @@ export function calculators(
     element('h2', 'Calculators'),
     element('span', project.title + ' · ' + job.bed + ' needles'),
     unit,
+    guide,
     close,
   )
   bottom.className = 'calcBottom'
@@ -963,6 +968,7 @@ export function calculators(
   function show(i: number) {
     compact.selectedIndex = current = i
     heading.textContent = tools[i][0]
+    dialog.dataset.topic = tools[i][0].toLowerCase().replace(/[^a-z]+/g, '-')
     fields.hidden = ['Swatch gauge', 'Knitting time'].includes(tools[i][0])
     pages.forEach((p, j) => (p.b.ariaPressed = String(i === j)))
     inputs.replaceChildren(...pages[i].nodes)

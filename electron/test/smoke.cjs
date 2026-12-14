@@ -76,6 +76,7 @@ async function main() {
     await win.waitForSelector('.step')
     assert.ok(await win.isHidden('#tour'))
     await shot('electron')
+    await guideChecks(app, win)
     await guidedTour(win, shot)
     await win.click('#review')
     await win.fill('#name0', 'Moss')
@@ -974,4 +975,87 @@ async function calculatorChecks(win, shot, app, profile) {
   await win.waitForFunction(() =>
     document.getElementById('size').textContent.includes('24 stitches'),
   )
+}
+
+async function guideChecks(app, win) {
+  const state = () => win.locator('#name, #row, #pass, #action, #deviceName').allTextContents()
+  const before = await state()
+  await win.click('#help')
+  const opened = app.waitForEvent('window', { timeout: 8000 })
+  await win.click('#openGuide')
+  const guide = await opened
+  guide.setDefaultTimeout(6000)
+  await guide.waitForSelector('#start.current')
+  const ids = await guide.locator('article').evaluateAll((nodes) => nodes.map((n) => n.id))
+  const topics = await win
+    .locator('[data-topic]')
+    .evaluateAll((nodes) => nodes.map((n) => n.dataset.topic))
+  assert.ok(topics.every((t) => ids.includes(t)))
+  assert.equal(new Set(ids).size, ids.length)
+  const badLinks = await guide
+    .locator('a[href]')
+    .evaluateAll((nodes) =>
+      nodes.filter((n) => !document.getElementById(n.hash.slice(1))).map((n) => n.href),
+    )
+  assert.deepEqual(badLinks, [])
+  const capture = async (name) => {
+    if (!process.env.SHOT_DIR) return
+    await guide.evaluate(() => document.fonts.ready)
+    await guide.screenshot({ path: path.join(process.env.SHOT_DIR, 'guide-' + name + '.png') })
+  }
+  await guide.setViewportSize({ width: 1040, height: 820 })
+  await capture('start')
+  await guide.keyboard.press('Control+f')
+  await guide.keyboard.type('bogus-term')
+  assert.ok(await guide.isVisible('#empty'))
+  await guide.keyboard.press('Escape')
+  assert.equal(await guide.inputValue('#search'), '')
+  await guide.fill('#search', '118 stitches')
+  await guide.press('#search', 'Enter')
+  await guide.waitForSelector('#fit-pattern.current')
+  await capture('fit')
+  await guide.click('#next')
+  await guide.waitForSelector('#convert-pattern.current')
+  await guide.click('#bigger')
+  await guide.setViewportSize({ width: 460, height: 700 })
+  await guide.click('#topics')
+  await guide.click('nav a[href="#recovery"]')
+  await guide.waitForSelector('#recovery.current')
+  await capture('compact')
+  assert.ok(
+    await guide.evaluate(
+      () =>
+        document.documentElement.scrollWidth <= innerWidth &&
+        document.querySelector('main').scrollWidth <= document.querySelector('main').clientWidth,
+    ),
+  )
+  await guide.click('#bigger')
+  await guide.setViewportSize({ width: 1040, height: 820 })
+  if (process.env.SHOT_DIR) {
+    const pdf = await app.evaluate(async ({ BrowserWindow }) => {
+      const owner = BrowserWindow.getAllWindows().find((w) =>
+        w.webContents.getURL().includes('user-guide.html'),
+      )
+      return (
+        await owner.webContents.printToPDF({ pageSize: 'A4', printBackground: true })
+      ).toString('base64')
+    })
+    fs.writeFileSync(path.join(process.env.SHOT_DIR, 'user-guide.pdf'), Buffer.from(pdf, 'base64'))
+  }
+  await win.bringToFront()
+  await win.click('#calculate')
+  await win.fill('#calc-target', '42')
+  await win.click('.calcTop button:text-is("Guide")')
+  await guide.waitForSelector('#fit-pattern.current')
+  await win.bringToFront()
+  await win.locator('#calculators nav button').filter({ hasText: 'Yarn & cones' }).click()
+  await win.press('#calc-stock0', 'F1')
+  await guide.waitForSelector('#yarn-cones.current')
+  assert.equal(app.windows().length, 2)
+  await guide.close()
+  await win.bringToFront()
+  await win.locator('#calculators nav button').filter({ hasText: 'Fit pattern' }).click()
+  assert.equal(await win.inputValue('#calc-target'), '42')
+  await win.keyboard.press('Escape')
+  assert.deepEqual(await state(), before)
 }

@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AYAB Electron user guide</title>
+    <link rel="stylesheet" href="user-guide.css" />
+    <script defer src="../dist/user-guide.js"></script>
+  </head>
+  <body>
+    <header>
+      <img src="icon.svg" alt="" width="36" height="36" />
+      <h1>AYAB <span>Electron · User guide</span></h1>
+      <button id="bigger" aria-label="Large text" aria-pressed="false">
+        Aa <span>Large text</span>
+      </button>
+      <button id="print">Print guide</button>
+    </header>
+    <div id="contents">
+      <button id="topics" aria-expanded="false">Topics</button>
+      <input
+        id="search"
+        type="search"
+        aria-label="Search the user guide"
+        placeholder="Search the guide"
+      />
+      <nav aria-label="Guide topics">
+        <p id="empty" hidden>No matches. Try “yarn”, “USB” or “rows”.</p>
+      </nav>
+    </div>
+    <main tabindex="-1">
+      <article id="start" data-group="Getting started">
+        <h2>Your first swatch</h2>
+        <p>
+          Try a small pattern on screen before connecting a machine. You’ll learn where to look for
+          the yarn, carriage direction and current row.
+        </p>
+        <figure class="sample">
+          <div
+            role="img"
+            aria-label="A checkerboard with 16 stitches across and 12 rows, in navy and coral"
+          ></div>
+          <figcaption>
+            <strong>First swatch</strong>16 stitches × 12 rows<br />Two-color Fair Isle<br />Row 1
+            starts at the bottom.
+          </figcaption>
+        </figure>
+        <ol>
+          <li>
+            Keep your current work with <b>Project → Save project file</b>. Opening a swatch
+            replaces the current draft.
+          </li>
+          <li>
+            Check the top toolbar for <b>Simulation</b>. If it shows a port, open it, clear the
+            WebSocket address, select <b>Simulation</b> and choose <b>Use connection</b>.
+          </li>
+          <li>
+            Open <b>Library → Try a first swatch</b>. Choose <b>Chart</b> for individual stitches or
+            <b>Fabric</b> for an impression of the knit.
+          </li>
+          <li>
+            Use the right arrow to step forward one pass. Watch the direction change at the bottom.
+            Choose <b>Start simulation</b> or <b>Resume</b> to play, then <b>Pause</b> to stop.
+          </li>
+        </ol>
+        <p class="tip">
+          Press <b>F1</b> in AYAB for help with the tool you’re using. Keep this window beside your
+          design. Opening help leaves playback and the controller running.
+        </p>
+        <p>
+          Next, try <a href="#trace">tracing a printed chart</a> or
+          <a href="#fit-pattern">fitting a motif to a panel</a>.
+        </p>
+      </article>
+      <article id="controls" data-group="Getting started">
+        <h2>Text, zoom and shortcuts</h2>
+        <p>
+          Choose <b>Aa</b> on the main toolbar for larger labels and controls. This guide has its
+          own <b>Aa</b> button. Select <b>Help (?) → Take the tour</b> to walk through the controls
+          while idle.
+        </p>
+        <ul>
+          <li>
+            <b>100%</b> fits the design to the space. Use <b>+</b> for detail. The pass chart can
+            move beside a tall pattern.
+          </li>
+          <li>
+            <b>Enlarge preview</b> beside the zoom buttons hides the side and pass panels. Press it
+            again to restore them.
+          </li>
+          <li>
+            <b>Full-screen knitting</b> near the bottom controls makes the yarn and direction easier
+            to see at a distance. Choose <b>Back to design</b> to return.
+          </li>
+        </ul>
+        <h3>At the design screen</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>F1</td>
+              <td>Open the current help topic</td>
+            </tr>
+            <tr>
+              <td>← or →</td>
+              <td>Step one pass back or forward while disconnected</td>
+            </tr>
+            <tr>
+              <td>Space</td>
+              <td>Play or pause Simulation with the design in focus</td>
+            </tr>
+            <tr>
+              <td>Ctrl + O</td>
+              <td>Open a file</td>
+            </tr>
+            <tr>
+              <td>Ctrl + S</td>
+              <td>Export a PNG</td>
+            </tr>
+            <tr>
+              <td>Ctrl + Shift + S</td>
+              <td>Save an editable project</td>
+            </tr>
+            <tr>
+              <td>Ctrl + Z / Ctrl + Y</td>
+              <td>Undo / redo an image edit</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Inside the <a href="#editing">stitch editor</a>, the arrows move the cursor and Space
+          paints. Inside this guide, Ctrl + F searches topics and Esc clears a search or closes the
+          guide.
+        </p>
+      </article>
+      <article id="projects" data-group="Getting started">
+        <h2>Save and reopen work</h2>
+        <p>
+          Use <b>Project → Save project file</b> to keep an editable copy before opening a new
+          design. Choose <b>Open project file</b> or drop the saved <code>.ayab.json</code> file
+          into AYAB.
+        </p>
+        <h3>Which file should I keep?</h3>
+        <dl>
+          <dt>Project file</dt>
+          <dd>
+            Includes the stitch image, palette, settings, placement, gauge, sections, yarn labels,
+            feeders, row notes and pass position. Keep the original photograph separately.
+          </dd>
+          <dt>Export PNG</dt>
+          <dd>
+            Saves the chart at one pixel per stitch, including the current repeats, crop and
+            mirroring. Use it to share the design or open it in a different editor. Save the project
+            too if you need the instructions.
+          </dd>
+          <dt>Automatic draft</dt>
+          <dd>
+            The latest design and pass reopen locally in Simulation. Undo history and changes
+            awaiting confirmation in a dialog are temporary. The motif library and cone inventory
+            live on this computer.
+          </dd>
+        </dl>
+        <p>
+          For an unfinished machine job, use <b>Project → Recover last machine session</b>. See
+          <a href="#recovery">Restart after a mistake</a> before reconnecting.
+        </p>
+      </article>
+      <article id="images" data-group="Design a pattern">
+        <h2>Open an image or sample</h2>
+        <p>
+          Use <b>Open image</b>, drag a file onto the design or paste a bitmap.
+          <b>Library</b> contains bundled patterns and recent files.
+        </p>
+        <ul>
+          <li>
+            For a stitch-sized image, use a PNG with flat colors. Each pixel is one stitch. The
+            bottom line of the image becomes row 1.
+          </li>
+          <li>
+            For photos, JPEGs, oversized artwork or a page with several motifs, use
+            <a href="#trace">Trace</a>. JPEGs and oversized pictures open the tracing tools
+            automatically.
+          </li>
+          <li>
+            AYAB also opens WebP, GIF, BMP, TIFF, PAT, STP and CUT files. Put the matching PAL
+            beside a CUT file.
+          </li>
+        </ul>
+        <p>
+          Allow 2–200 stitches across, or up to 112 on the KH-270, and up to 2,000 design rows. For
+          a wide repeat, extract one tile first. Keep to the yarn count for the selected mode and
+          inspect the result in <b>Chart</b>.
+        </p>
+        <p class="tip">
+          If fine details disappear, check the yarn count and the source image. Soft edges and
+          compression can introduce extra colors. Use <a href="#editing">Edit pixels</a> to repair
+          individual stitches.
+        </p>
+      </article>
+      <article id="trace" data-group="Design a pattern">
+        <h2>Trace a photo or chart</h2>
+        <p>
+          Use <b>Trace</b> to turn a picture into a stitch grid on this computer. Work through the
+          four steps in order. Keep the original photo for later adjustments.
+        </p>
+        <ol>
+          <li>
+            <b>Choose.</b> Pick a numbered region or <b>Crop by hand</b>. Drag the four corners to
+            the edges of the stitches. Leave out page margins, row numbers and legends. Some images
+            start at Adjust.
+          </li>
+          <li>
+            <b>Adjust.</b> Select the source below. Check the grid at the center and all four
+            corners. If it drifts, check the counts first, then the corners. Try
+            <b>Even lighting</b> for shadows or <b>Page curve</b> for a bent page.
+          </li>
+          <li>
+            <b>Correct.</b> Inspect the uncertain stitches with <b>Review</b>. Accept a suggestion,
+            keep the stitch or <a href="#editing">paint a correction</a>. Return to Adjust for
+            <a href="#symbols">symbols and repeats</a>.
+          </li>
+          <li>
+            <b>Knit.</b> Inspect the preview and orientation. Choose <b>Use pattern</b> or
+            <b>Use tile</b>. This opens the design for setup without starting the machine.
+          </li>
+        </ol>
+        <p class="tip">
+          Finish the crop and grid before teaching symbols or painting. Retracing can replace those
+          corrections.
+        </p>
+        <h3>Choose a source</h3>
+        <dl>
+          <dt>Printed blocks</dt>
+          <dd>
+            Try <b>Find grid</b>. For a faint or very tall chart, enter the counts yourself. Try
+            <b>Snap to grid</b> for a small shift and check the overlay.
+          </dd>
+          <dt>Chart symbols</dt>
+          <dd>
+            Choose the number of yarns and <a href="#symbols">teach the key</a> using examples
+            inside the chart.
+          </dd>
+          <dt>Punchcard</dt>
+          <dd>
+            Crop out the side holes. Check the default 24 × 60, then try <b>Count rows</b>. Verify
+            any rows removed by <b>Trim joins</b> before setting the first row from the bottom.
+          </dd>
+          <dt>Knitted fabric</dt>
+          <dd>
+            Use a flat, evenly lit area. Enter measured gauge, then try <b>Find stitches</b> or set
+            a known width and <b>Fit rows</b>. <b>Follow stitches</b> is experimental. Check folds
+            and curved rows by eye.
+          </dd>
+          <dt>Artwork</dt>
+          <dd>
+            Set the width and row count to suit your gauge. Compare the silhouette at the final
+            size.
+          </dd>
+        </dl>
+      </article>
+      <article id="symbols" data-group="Design a pattern">
+        <h2>Symbols and repeats</h2>
+        <h3>Teach a color key</h3>
+        <ol>
+          <li>
+            Align the grid, select the yarn count and choose <b>Learn key</b>. Try
+            <b>Suggest key</b> for starting examples.
+          </li>
+          <li>
+            Select a yarn and click a representative cell inside the chart. Include the background.
+            A dot, cross and solid block can each mean a different yarn.
+          </li>
+          <li>
+            Choose <b>Apply key</b>. Compare highlighted cells with the original and use
+            <b>Accept</b> or <b>Keep</b>.
+          </li>
+        </ol>
+        <h3>Extract one repeated motif</h3>
+        <p>
+          Include at least three copies to check variations. In <b>Repeats</b>, use
+          <b>Find repeat</b> or enter the tile dimensions. <b>Check stitches</b> compares
+          corresponding cells. Inspect differences before accepting changes. An intentional
+          variation can look like an error.
+        </p>
+        <p>
+          Choose <b>Extract tile</b> to preview the lower-left copy. Use <b>Restore chart</b> to go
+          back. Check the edges before <a href="#fit-pattern">repeating the tile across a panel</a>.
+        </p>
+        <p class="tip">
+          A printed pass chart can show several selections for a single design row. Trace cannot
+          infer the yarn sequence from margin numbers. For <a href="#modes">multicolor slip</a>, use
+          a finished color chart with one pixel per design stitch.
+        </p>
+      </article>
+      <article id="editing" data-group="Design a pattern">
+        <h2>Edit stitches and motifs</h2>
+        <p>
+          Choose <b>Edit → Edit pixels</b> for the base pattern, or use <b>Correct</b> in Trace.
+          Select a yarn and click or drag to paint. Right-click or Alt-click a stitch to pick its
+          yarn. The square color picker changes every stitch of that yarn.
+        </p>
+        <p>
+          For precise corrections, focus the canvas with Tab. Use arrows to move one stitch,
+          <b>1–6</b> to select an available yarn and <b>Space</b> to paint. Undo a stroke with
+          <b>Ctrl + Z</b>.
+        </p>
+        <h3>Reuse part of a design</h3>
+        <ol>
+          <li>
+            Choose <b>Select</b>. Mark opposite corners with two clicks or use the arrows and Space
+            twice.
+          </li>
+          <li>
+            Choose <b>Copy</b> or <b>Move</b> and mark the top left destination. Move fills the
+            original area with yarn 1. <b>Tile design</b> repeats the selection to the edges.
+          </li>
+          <li>
+            For another project, choose <b>My motifs</b>, name the selection and choose
+            <b>Save selection</b>. In the other design, map each saved color to a yarn, choose
+            <b>Place motif</b> and mark its top left corner.
+          </li>
+        </ol>
+        <p class="tip">
+          <b>Apply edits</b> changes the base image before repeats and mirroring. Image edits clear
+          yarn assignments, row notes and garment sections.
+          <a href="#projects">Save a project copy</a> first.
+        </p>
+      </article>
+      <article id="placement" data-group="Design a pattern">
+        <h2>Needles and placement</h2>
+        <p>
+          Select your Brother model first. Read the green range under <b>Needle bed</b> from left to
+          right. <b>L12 – R12</b> spans 24 needles, with L1 and R1 meeting at the center.
+        </p>
+        <ol>
+          <li>
+            Choose <b>Advanced</b> for horizontal repeats, offset and mirroring. Repeats place
+            copies side by side. Offset shifts the artwork. Check the preview after mirroring text
+            or an asymmetric motif.
+          </li>
+          <li>
+            Open the sliders beside <b>Needle bed</b>. Choose alignment or enable
+            <b>Set working needles</b> and set both ends. A narrow range can crop the pattern.
+            Ribber modes can knit background on flanking needles.
+          </li>
+          <li>
+            Set <b>Start row</b> from the bottom. <b>Repeat continuously</b> repeats vertically
+            after the first run and disables the stop row. Turn it off for a shaped section.
+          </li>
+        </ol>
+        <p>
+          If the pattern is too wide, use <a href="#fit-pattern">Fit pattern</a> to compare narrower
+          options. Check that the displayed width matches the actual working needles.
+        </p>
+      </article>
+      <article id="swatch-gauge" data-group="Calculators">
+        <h2>Swatch gauge</h2>
+        <p>
+          Gauge tells AYAB how many stitches and design rows fit a measured distance. Open the
+          calculator icon beside <b>Edit</b> or choose <b>Project → Calculators</b>. Select
+          centimeters or inches. Replace any example gauge before sizing a garment.
+        </p>
+        <ol>
+          <li>
+            Make a sample using the same yarn, tension and knitting mode as the garment. Wash and
+            block it as you will the finished piece.
+          </li>
+          <li>
+            Count the stitches and <b>design rows</b> between marks inside the edges. Measure the
+            width and height between those same marks. In multicolor slip, several passes can make
+            one design row.
+          </li>
+          <li>
+            Enter the four readings in <b>Swatch gauge</b>. Check the predicted size and choose
+            <b>Apply gauge</b>. The project and Fabric preview now use your measurements.
+          </li>
+        </ol>
+        <p class="tip">
+          <b>Example.</b> A marked area 20 cm wide and 20 cm high containing 56 stitches and 72
+          design rows gives 28 stitches and 36 design rows per 10 cm. The inch view uses 4 inches,
+          which is slightly longer than 10 cm.
+        </p>
+        <p>
+          Use the <a href="#yarn-cones">whole sample</a> when estimating yarn weight. The measured
+          inner rectangle is for gauge.
+        </p>
+      </article>
+      <article id="fit-pattern" data-group="Calculators">
+        <h2>Fit pattern</h2>
+        <p>
+          Choose how the motif meets the panel edges. Start with the finished panel width including
+          seam allowances and your <a href="#swatch-gauge">measured gauge</a>.
+        </p>
+        <ol>
+          <li>
+            Enter <b>Panel width</b>. Check <b>Repeat stitches</b>. The repeat starts at the left of
+            the base image. For a motif in the middle of a page, first
+            <a href="#symbols">extract its tile</a>.
+          </li>
+          <li>
+            Choose a result to preview the actual size, needle range and edges. For plain edges,
+            select the border yarn. The bed limit depends on the selected machine.
+          </li>
+        </ol>
+        <h3>Example for a 42 cm panel</h3>
+        <p>
+          With an eight-stitch motif and 28 stitches per 10 cm, the target is 117.6 stitches.
+          Compare the tradeoffs.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Layout</th>
+              <th>Stitches</th>
+              <th>Width</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>14 full repeats</td>
+              <td>112</td>
+              <td>40 cm</td>
+            </tr>
+            <tr>
+              <td>Trim one stitch from each side of 15 repeats</td>
+              <td>118</td>
+              <td>42.14 cm</td>
+            </tr>
+            <tr>
+              <td>Add three plain stitches on each side of 14 repeats</td>
+              <td>118</td>
+              <td>42.14 cm</td>
+            </tr>
+            <tr>
+              <td>15 full repeats</td>
+              <td>120</td>
+              <td>42.86 cm</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Keep the result</h3>
+        <p>
+          <b>Save panel</b> creates a separate editable project. <b>Open panel</b> replaces the
+          current draft after confirmation and starts in Simulation. Recheck labels, note positions
+          and yarn numbers. Use <b>Project → Restore project before calculator</b> to undo the last
+          replacement before closing AYAB or creating another panel.
+        </p>
+        <p>
+          <b>Save worksheet</b> downloads an HTML page to open and print. Keep a worksheet if you
+          want to remember the inputs after closing Calculators.
+        </p>
+      </article>
+      <article id="convert-pattern" data-group="Calculators">
+        <h2>Convert pattern</h2>
+        <p>
+          Translate the size of one flat piece from a hand-knitting pattern to your machine gauge.
+          For a garment originally knitted in the round, work out the panel widths and seam
+          allowances first.
+        </p>
+        <ol>
+          <li>
+            Enter the machine gauge for the fabric you will knit. Use the same measurement reference
+            for the original pattern.
+          </li>
+          <li>
+            Choose <b>Hand pattern counts</b> and enter the old gauge, stitches and rows. Choose
+            <b>Finished dimensions</b> if you already know the width and height.
+            <b>Machine counts</b> lets you check the size of an existing piece.
+          </li>
+          <li>
+            Compare the target and rounded dimensions. Review the preview before saving a panel.
+            AYAB repeats and crops your current artwork to fill the new piece.
+          </li>
+        </ol>
+        <p class="tip">
+          At 24 stitches and 30 rows per 10 cm, 96 stitches × 60 rows measure 40 × 20 cm. At a new
+          gauge of 28 stitches and 36 design rows per 10 cm, use 112 stitches × 72 design rows.
+        </p>
+        <p>
+          Convert each shaped section separately. You still need to interpret the original stitch
+          instructions. See <a href="#shape-a-piece">Shape a piece</a>.
+        </p>
+      </article>
+      <article id="shape-a-piece" data-group="Calculators">
+        <h2>Shape a piece</h2>
+        <p>
+          For a centered sleeve, choose <b>Paired edge changes</b>. Enter the starting and ending
+          stitch counts and the design rows available after excluding the cuff and straight lengths.
+          The difference must be even.
+        </p>
+        <h3>Example sleeve</h3>
+        <p>
+          For 48 to 56 stitches over 40 design rows, increase one stitch at each edge after rows 8,
+          16, 24 and 32. The five widths are 48, 50, 52, 54 and 56. Each section can take a
+          different number of passes.
+        </p>
+        <ol>
+          <li>
+            Check the worksheet and save the panel. Open the panel and practice the first section in
+            Simulation.
+          </li>
+          <li>
+            At the machine, complete the final knitting pass of the section. Confirm completion and
+            shape by hand. The controller needs a new connection whenever the range changes.
+          </li>
+          <li>
+            Choose <b>Next section</b>, check the new row and needle range, then reconnect and
+            follow the new selection prompt.
+          </li>
+        </ol>
+        <p>
+          For a custom schedule use <b>Project → Plan garment sections</b>. Each line gives the last
+          design row followed by the centered width. Enter <code>8 48</code> and then
+          <code>16 50</code> on the next line for the first two sections above. Ensure the artwork
+          covers the widest section.
+        </p>
+        <h3>Manual worksheets</h3>
+        <p>
+          <b>Across one row</b> numbers the original stitches from the left, before transfers.
+          <b>Short-row wedge</b> gives cumulative held and working counts for pairs of plain
+          stockinette rows. Consult your machine manual for the actual transfers, holding and turns.
+        </p>
+      </article>
+      <article id="garments" data-group="Calculators">
+        <h2>Garments</h2>
+        <p>
+          Start with a <a href="#swatch-gauge">blocked swatch</a>. Enter finished lengths. Ease is
+          the difference between body and finished garment measurements. Positive ease adds room.
+          Negative ease relies on stretch.
+        </p>
+        <h3>Drop-shoulder sweater</h3>
+        <ol>
+          <li>
+            Enter chest circumference, total ease and the seam allowance for each edge. At 96 cm
+            around with 8 cm ease, two equal panels each need 52 cm before seam allowances.
+          </li>
+          <li>
+            Enter the body length, neck opening, cuff and sleeve measurements. Include ease in the
+            upper arm measurement. Check the neck will stretch over the head and note any cuff
+            adjustment for paired shaping.
+          </li>
+          <li>
+            Choose <b>Body × 2</b> and <b>Save panel</b>. Choose <b>Sleeve × 2</b> and save that
+            panel separately. Save the worksheet for the shoulder joins and armhole depths. Knit two
+            copies of each piece.
+          </li>
+        </ol>
+        <p>
+          Join the shoulders, leave the indicated side openings for the sleeves, attach the sleeves
+          and seam the sides and underarms.
+        </p>
+        <h3>Hat or scarf</h3>
+        <p>
+          The gathered hat is a flat panel. Enter head circumference, ease, seam allowance and
+          height. Seam the sides and gather the top. For a scarf enter the finished width and
+          length. Verify the fit, edge finish and actual gauge with a sample.
+        </p>
+      </article>
+      <article id="yarn-cones" data-group="Calculators">
+        <h2>Yarn &amp; cones</h2>
+        <p>
+          Estimate yarn from a representative sample of the same fabric. Measure and weigh the
+          entire sample. Include floats and backing in the sample, and exclude waste yarn.
+        </p>
+        <ol>
+          <li>
+            Choose the current section, all saved sections when available, or a custom rectangle.
+            Enter the number of pieces and an extra percentage for your reserve.
+          </li>
+          <li>
+            Enter the sample width and height. Choose <b>Whole sample</b> for one weight. For
+            colorwork use <b>Each yarn separately</b> and enter the weight lost by each cone while
+            knitting the sample. Zero entries leave yarns out of the estimate.
+          </li>
+          <li>
+            Enter meters per 100 g, the weight of the cone with yarn and the empty core weight.
+            Compare the required amount with your usable stock.
+          </li>
+        </ol>
+        <p class="tip">
+          A 20 × 20 cm sample weighing 16 g predicts 80 g for a 40 × 50 cm piece. With 10% extra,
+          allow 88 g. A cone weighing 150 g with a 50 g core has 100 g of yarn, leaving about 12 g.
+        </p>
+        <h3>Remember a cone</h3>
+        <p>
+          Expand <b>My cones</b>, name the cone and choose <b>Save cone</b>. Load it again before
+          updating its weight. Stock is local to this computer. Reweigh after knitting because AYAB
+          does not subtract yarn automatically.
+        </p>
+        <p>
+          For two strands held together, enter their combined sample weight and both lengths per 100
+          g. Each strand needs the length shown. Check each cone separately.
+        </p>
+      </article>
+      <article id="knitting-time" data-group="Calculators">
+        <h2>Knitting time</h2>
+        <p>
+          Choose the start of the current job, the displayed pass onward or all saved single-bed
+          sections. The displayed pass is included. For continuous knitting enter a finite number of
+          passes.
+        </p>
+        <ol>
+          <li>Time a few passes at a similar width and enter the typical seconds per pass.</li>
+          <li>
+            Allow time for each manual yarn change and shaping stop. Include calibration, the first
+            selection traverse and loading the first yarn in setup time.
+          </li>
+          <li>
+            Check the breakdown. A new range adds another setup. The estimate assumes a fresh start
+            and excludes breaks and corrections.
+          </li>
+        </ol>
+        <p class="tip">
+          A design row can require several carriage trips. In <a href="#modes">multicolor slip</a>,
+          three colors present in a row mean six knitting passes. Using only the image height would
+          underestimate the time.
+        </p>
+      </article>
+      <article id="bands-buttons" data-group="Calculators">
+        <h2>Bands &amp; buttons</h2>
+        <p>
+          Measure the blocked edge and count the available pickup positions from one end. Enter the
+          intended band length and the stitch gauge of the band, which can differ from the body.
+        </p>
+        <p>
+          For a 40 cm band at 24 stitches per 10 cm, pick up 96 stitches. With 120 edge positions,
+          use four of every five. Follow the displayed skip list from position 1.
+        </p>
+        <h3>Place the openings</h3>
+        <p>
+          Enter the number of buttons, tested opening width and margins. Select <b>Needles</b> for
+          openings spread across the bed or <b>Rows</b> for openings along the length. Read the
+          ranges from the left or bottom respectively. Check rib alignment and test the opening with
+          the actual button.
+        </p>
+      </article>
+      <article id="neck-arms" data-group="Calculators">
+        <h2>Neck &amp; arms</h2>
+        <p>
+          This is a manual worksheet for a symmetrical upper panel. Choose a round or V neckline.
+          Enter the panel width, arm inset per side and center opening in stitches. Enter armhole
+          depth and neck depth in design rows.
+        </p>
+        <p>
+          Read from the underarm upward. The inset is measured from each original outer edge. The
+          center gap is the total opening. Both columns are cumulative. Only change the difference
+          from the preceding line.
+        </p>
+        <p class="tip">
+          If the inset goes from 2 to 3, take in one additional stitch at each edge. The worksheet
+          suggests a taper over the first third of the armhole. Compare the shape with your pattern.
+        </p>
+        <p>
+          When the neck divides, record the split row and pattern position. Work the two shoulders
+          separately using your machine’s holding instructions. AYAB’s centered section plan cannot
+          control the two halves independently.
+        </p>
+      </article>
+      <article id="modes" data-group="At the machine">
+        <h2>Fair Isle, slip and ribber</h2>
+        <p>
+          A <b>design row</b> is one horizontal line of your image. A <b>pass</b> is one trip across
+          the bed. The pass chart lists each trip, with the yarn number on the left and an arrow for
+          the direction.
+        </p>
+        <h3>Two-color Fair Isle</h3>
+        <p>
+          Use both yarns on each pass. Yarn 1 marks the selected needles. One pass works a design
+          row. This is the mode used by <a href="#start">First swatch</a>.
+        </p>
+        <h3>Multicolor slip on one bed</h3>
+        <p>
+          Start with your own color image. Set the carriage for slip in both directions according to
+          your machine manual. Load one yarn at a time and work it out and back on the same needles.
+          Change yarn only when prompted at a stop.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Yarn in this row</th>
+              <th>Knitting passes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1 · Cream</td>
+              <td>1 and 2</td>
+            </tr>
+            <tr>
+              <td>2 · Green</td>
+              <td>3 and 4</td>
+            </tr>
+            <tr>
+              <td>3 · Pink</td>
+              <td>5 and 6</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          In this example each needle works twice in the design row, with its own yarn. A row
+          without pink takes four passes. Check swatch height and floats before making a full piece.
+        </p>
+        <h3>Ribber modes</h3>
+        <p>
+          Classic, Middle-Colors-Twice, Heart of Pluto and Circular use different pass sequences.
+          Check the required equipment, carriage settings and threading in the machine manual.
+          Follow the return passes in AYAB, including any marked blank. Verify the
+          <a href="#placement">working range</a> and background needles.
+        </p>
+      </article>
+      <article id="yarns" data-group="At the machine">
+        <h2>Yarns, floats and notes</h2>
+        <p>
+          Choose <b>Plan yarns</b> to check the number of passes, yarn changes and any color
+          reduction. In slip mode numbers follow each color’s first appearance starting at the lower
+          left of the base pattern.
+        </p>
+        <ol>
+          <li>
+            Give yarns names you can recognize at the machine and add feeder labels if helpful.
+            Check the order again after editing or generating a new panel.
+          </li>
+          <li>
+            Use the float display to check long carries. Red bars flag gaps of at least six stitches
+            between uses of one yarn on a single bed. Check edge carries separately.
+          </li>
+          <li>
+            Enter one note per design row, beginning with its number and a space. Try
+            <code>8 Check both edges</code>. Choose <b>Speak changes and row notes</b> if you want
+            audio prompts. Finish with <b>Apply plan</b>.
+          </li>
+        </ol>
+        <p>
+          Rehearse the changes in Simulation. Speech uses an available local English voice, with a
+          tone as fallback. If you hear nothing, check <b>Preferences → Quiet mode</b> and the
+          computer volume.
+        </p>
+      </article>
+      <article id="connect" data-group="At the machine">
+        <h2>Connect and test USB</h2>
+        <p>
+          Start with the carriage stopped. Close Qt Desktop, serial monitors and other programs
+          using the controller. AYAB Electron expects API 6.
+        </p>
+        <ol>
+          <li>
+            Open the connection menu in the top toolbar. In Simulation it is labeled
+            <b>Simulation</b>. Plug in the USB cable and watch for the port to appear.
+          </li>
+          <li>
+            Clear the WebSocket address for USB. Choose the correct port and
+            <b>Check selected controller</b>. An Uno label is a hint. Verify the returned API and
+            firmware version. Bare board sensor readings can float.
+          </li>
+          <li>
+            End the test. Reopen the connection menu if needed, choose the port and
+            <b>Use connection</b>. Selecting a port leaves knitting stopped.
+          </li>
+        </ol>
+        <p>
+          For a compatible Wi-Fi controller use <b>Find Wi-Fi controllers</b> or enter its WebSocket
+          address. To return to practice, clear the address, select <b>Simulation</b> and choose
+          <b>Use connection</b>.
+        </p>
+        <h3>No port or no reply?</h3>
+        <p>
+          Try a data-capable USB cable and check which entry disappears when you unplug the idle
+          board. If a port appears but the check fails, verify access to the port and the installed
+          firmware. Do not flash a board just to identify it.
+        </p>
+      </article>
+      <article id="knitting" data-group="At the machine">
+        <h2>Follow a knitting run</h2>
+        <p class="tip">
+          Physical knitting still needs verification. Start with a small test piece. Use your
+          machine manual for setup, threading and mechanical adjustments. Opening help does not
+          pause a run.
+        </p>
+        <ol>
+          <li>
+            Rehearse in <b>Simulation</b>. Check the model, <a href="#modes">mode</a>, needle range,
+            starting row, carriage side and yarns. Set up the machine, then
+            <a href="#connect">choose the controller</a>.
+          </li>
+          <li>
+            Select <b>Start knitting</b>. Check the confirmation and follow the calibration prompt.
+            The first traverse selects needles for the first knitting pass.
+          </li>
+          <li>
+            Follow the bottom prompt for the yarn and direction to use now. During each knitting
+            pass the machine prepares the next selection. The newly selected needles belong to the
+            next trip.
+          </li>
+          <li>
+            Complete the last physical pass before choosing <b>Finish last pass</b> and confirming.
+            If the run ends at a width change, use <a href="#shape-a-piece">Next section</a> after
+            shaping.
+          </li>
+        </ol>
+        <p>
+          For a larger display choose <b>Full-screen knitting</b>. If something goes wrong, stop the
+          carriage before disconnecting. Follow <a href="#recovery">Restart after a mistake</a>.
+        </p>
+      </article>
+      <article id="recovery" data-group="At the machine">
+        <h2>Restart after a mistake</h2>
+        <p>
+          <b>Stop the carriage first.</b> Look at the fabric, needles, carriage side and yarn. AYAB
+          records the last reported position but cannot tell whether a stitch was formed.
+        </p>
+        <ol>
+          <li>
+            Use <b>Recover</b> after a disconnect. If you opened another design, choose
+            <b>Project → Recover last machine session</b>. The project opens in Simulation. A new
+            hardware session replaces the saved checkpoint at its first selection.
+          </li>
+          <li>
+            Identify the last fully knitted pass. If you undid stitches, choose the first pass you
+            need to knit again. The following selection may already be visible on the needles.
+          </li>
+          <li>
+            Use <b>Previous pass</b>, <b>Start of row</b>, <b>Next pass</b> or enter a pass number.
+            Compare the preview with the last completed pass and the yarn and carriage side for the
+            restart.
+          </li>
+          <li>
+            Choose <b>Use this pass</b>. Select your controller if needed, confirm the restart and
+            follow the selection prompt. If the indicated side disagrees with the machine, stop and
+            check again.
+          </li>
+        </ol>
+        <p class="tip">
+          If you completed knitting pass 12 and have undone nothing, choose 13. If you removed the
+          stitches from pass 12, choose 12. These numbers are passes from the start of this job, not
+          design rows.
+        </p>
+      </article>
+      <article id="updates" data-group="At the machine">
+        <h2>Updates and feedback</h2>
+        <p>
+          The guide and calculators work offline. Release checks and posting to GitHub require a
+          connection.
+        </p>
+        <h3>Desktop and firmware</h3>
+        <p>
+          Choose <b>Tools → Check for updates</b>. <b>Get Electron</b> opens the desktop download
+          for manual installation. You can turn off <b>Check GitHub at startup</b> in Preferences.
+          Electron uses its own settings and can remain installed alongside Qt Desktop. Only one app
+          can use the controller at a time.
+        </p>
+        <p>
+          Firmware installation is a separate operation that replaces the program on the selected
+          board. Verify the board model, USB port and firmware choice before confirming
+          <b>Flash firmware</b>. The Uno R3 image is incompatible with the Uno R4. Linux needs
+          avrdude for Uno installation.
+        </p>
+        <h3>Report a problem</h3>
+        <p>
+          Open <b>Feedback</b>. Describe the steps, what you expected and what happened. Preview the
+          optional machine details. <b>Create public issue</b> can publish directly using a
+          signed-in GitHub CLI or open a draft in the browser. Leave out private information.
+        </p>
+      </article>
+      <footer><a id="previous"></a><a id="next"></a></footer>
+    </main>
+  </body>
+</html>

@@ -5,9 +5,9 @@ fs.copyFileSync(font + 'LICENSE', 'dist/dm-sans-LICENSE.txt')
 fs.copyFileSync('node_modules/lucide/LICENSE', 'dist/lucide-LICENSE.txt')
 fs.copyFileSync('../LICENSE.txt', 'LICENSE.txt')
 require('esbuild').buildSync({
-  entryPoints: ['src/view.ts'],
+  entryPoints: ['src/view.ts', 'src/user-guide.ts'],
   bundle: true,
-  outfile: 'dist/view.js',
+  outdir: 'dist',
 })
 
 const resources = '../src/main/resources/base/'

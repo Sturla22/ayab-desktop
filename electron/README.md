@@ -6,6 +6,12 @@ An alternative desktop app for single-bed and ribber work on Brother machines us
 
 ![AYAB Electron showing the Nordic bloom sample](preview.png)
 
+## Open the offline user guide
+
+Choose **Help (?) → User guide** or press **F1**. The English guide opens in a separate window so you can read alongside your pattern. Opening it leaves the simulation and controller running. In **Trace** and **Calculators**, choose **Guide** for the current tool.
+
+Press **Ctrl+F** to search all topics and **Enter** to open the first match. Choose **Aa** for larger text or **Print guide** for the complete manual. The separate **AYAB manual** link opens the project website.
+
 ## Take the guided tour
 
 Choose **Start tour** on first launch or **Help (?) → Take the tour** whenever the machine and simulation are idle. Follow the highlights with **Next** and **Back** or the right and left arrow keys. **Esc** exits at any time. The tour leaves your pattern, pass and connection unchanged.

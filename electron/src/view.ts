@@ -979,6 +979,30 @@ document.onkeydown = (e) => {
   }
 }
 $('help').onclick = () => dialog('about').showModal()
+function openGuide() {
+  const active = document.activeElement?.closest('dialog')
+  const topic = active?.dataset.topic ?? (hardware || !$('station').hidden ? 'knitting' : 'start')
+  if (active === dialog('about')) active.close()
+  void window.ayab
+    .userGuide(topic)
+    .catch(
+      () =>
+        void ask(
+          'Guide unavailable',
+          'Could not open the bundled guide. Check the AYAB installation.',
+        ),
+    )
+}
+$('openGuide').onclick = $('traceHelp').onclick = openGuide
+window.addEventListener(
+  'keydown',
+  (e) => {
+    if (e.key !== 'F1') return
+    e.preventDefault()
+    if (!e.repeat) openGuide()
+  },
+  true,
+)
 $('manualLink').onclick = () => window.ayab.visit('manual')
 for (const key of ['releases', 'firmware']) $(key).onclick = () => window.ayab.visit(key)
 const ports = $<HTMLSelectElement>('port')
@@ -1624,7 +1648,7 @@ $('undoPanel').onclick = async () => {
 }
 $('calculate').onclick = () => {
   if (hardware || playing) return
-  calculators(project(), pattern, job, index, finished, async (next, g) => {
+  calculators(project(), pattern, job, index, finished, openGuide, async (next, g) => {
     if (hardware || playing) return
     if (next) {
       if (
