@@ -16,19 +16,19 @@ Sur la machine
 Votre premier échantillon
 Essayez un petit motif à l’écran avant de brancher la machine. Vous apprendrez où repérer le fil à utiliser, le sens de déplacement du chariot et le rang en cours.
 <strong>Premier échantillon</strong>16 mailles × 12 rangs<br />Jacquard bicolore (Fair Isle)<br />Le rang 1 se trouve en bas.
-Enregistrez votre travail avec <b>Project → Save project file</b>. L’ouverture d’un échantillon remplace le brouillon en cours.
-Vérifiez que la barre d’outils du haut affiche <b>Simulation</b>. Si elle indique un port, cliquez dessus, effacez l’adresse WebSocket, sélectionnez <b>Simulation</b> puis <b>Use connection</b>.
-Ouvrez <b>Library → Try a first swatch</b>. Choisissez <b>Chart</b> pour voir le détail des mailles ou <b>Fabric</b> pour avoir une idée du rendu du tricot.
-Appuyez sur la flèche droite pour avancer d’un passage. Observez le changement de sens en bas de l’écran. Choisissez <b>Start simulation</b> ou <b>Resume</b> pour lancer la lecture, puis <b>Pause</b> pour l’interrompre.
+Enregistrez votre travail avec <b>Projet → Enregistrer le fichier de projet</b>. L’ouverture d’un échantillon remplace le brouillon en cours.
+Vérifiez que la barre d’outils du haut affiche <b>Simulation</b>. Si elle indique un port, cliquez dessus, effacez l’adresse WebSocket, sélectionnez <b>Simulation</b> puis <b>Utiliser cette connexion</b>.
+Ouvrez <b>Bibliothèque → Essayer un premier échantillon</b>. Choisissez <b>Grille</b> pour voir le détail des mailles ou <b>Tricot</b> pour avoir une idée du rendu du tricot.
+Appuyez sur la flèche droite pour avancer d’un passage. Observez le changement de sens en bas de l’écran. Choisissez <b>Démarrer la simulation</b> ou <b>Reprendre</b> pour lancer la lecture, puis <b>Pause</b> pour l’interrompre.
 Dans AYAB, appuyez sur <b>F1</b> pour obtenir de l’aide sur l’outil en cours. Gardez cette fenêtre à côté de votre motif. La lecture et le fonctionnement du contrôleur se poursuivent pendant la consultation de l’aide.
 Essayez ensuite de <a href="#trace">relever une grille imprimée</a> ou d’<a href="#fit-pattern">adapter un motif à un panneau</a>.
 
 [controls]
 Texte, zoom et raccourcis
-Choisissez <b>Aa</b> dans la barre d’outils principale pour agrandir les libellés et les commandes. Ce guide dispose de son propre bouton <b>Aa</b>. Quand la machine est à l’arrêt, choisissez <b>Help (?) → Take the tour</b> pour découvrir les commandes pas à pas.
+Choisissez <b>Aa</b> dans la barre d’outils principale pour agrandir les libellés et les commandes. Ce guide dispose de son propre bouton <b>Aa</b>. Quand la machine est à l’arrêt, choisissez <b>Aide (?) → Faire la visite guidée</b> pour découvrir les commandes pas à pas.
 <b>100%</b> adapte le dessin à l’espace disponible. Utilisez <b>+</b> pour voir les détails. Si le motif est très haut, le tableau des passages peut se placer à côté.
-<b>Enlarge preview</b>, à côté des boutons de zoom, masque le volet latéral et celui des passages. Appuyez de nouveau pour les réafficher.
-<b>Full-screen knitting</b>, près des commandes du bas, permet de mieux voir le fil et le sens de passage de loin. Choisissez <b>Back to design</b> pour revenir au dessin.
+<b>Agrandir l’aperçu</b>, à côté des boutons de zoom, masque le volet latéral et celui des passages. Appuyez de nouveau pour les réafficher.
+<b>Tricotage en plein écran</b>, près des commandes du bas, permet de mieux voir le fil et le sens de passage de loin. Choisissez <b>Retour au dessin</b> pour revenir au dessin.
 À l’écran de création
 Touche
 Action
@@ -50,7 +50,7 @@ Dans l’<a href="#editing">éditeur de mailles</a>, les flèches déplacent le 
 
 [projects]
 Enregistrer et rouvrir un ouvrage
-Utilisez <b>Project → Save project file</b> pour garder une copie modifiable avant d’ouvrir un autre dessin. Choisissez <b>Open project file</b> ou faites glisser le fichier <code>.ayab.json</code> enregistré dans AYAB.
+Utilisez <b>Projet → Enregistrer le fichier de projet</b> pour garder une copie modifiable avant d’ouvrir un autre dessin. Choisissez <b>Ouvrir un fichier de projet</b> ou faites glisser le fichier <code>.ayab.json</code> enregistré dans AYAB.
 Quel fichier conserver ?
 Fichier de projet
 Il contient l’image des mailles, la palette, les réglages, le positionnement, la densité de l’échantillon, les sections, les noms des fils, les guide-fils, les notes par rang et le passage en cours. Conservez la photo d’origine séparément.
@@ -58,79 +58,79 @@ Export PNG
 La grille est enregistrée à raison d’un pixel par maille, avec les répétitions, le recadrage et les effets miroir en cours. Ce format permet de partager le dessin ou de l’ouvrir dans un autre éditeur. Enregistrez aussi le projet pour conserver les instructions.
 Brouillon automatique
 Le dernier dessin se rouvre sur cet ordinateur en mode Simulation, au dernier passage. L’historique des annulations et les modifications en attente de confirmation dans une boîte de dialogue sont temporaires. La bibliothèque de motifs et l’inventaire des cônes restent sur cet ordinateur.
-Pour reprendre un ouvrage inachevé sur la machine, utilisez <b>Project → Recover last machine session</b>. Consultez <a href="#recovery">Reprendre après une erreur</a> avant de vous reconnecter.
+Pour reprendre un ouvrage inachevé sur la machine, utilisez <b>Projet → Récupérer la dernière session sur machine</b>. Consultez <a href="#recovery">Reprendre après une erreur</a> avant de vous reconnecter.
 
 [images]
 Ouvrir une image ou un exemple
-Choisissez <b>Charger une image</b>, faites glisser un fichier sur le dessin ou collez une image matricielle. <b>Library</b> donne accès aux motifs fournis et aux fichiers récents.
+Choisissez <b>Charger une image</b>, faites glisser un fichier sur le dessin ou collez une image matricielle. <b>Bibliothèque</b> donne accès aux motifs fournis et aux fichiers récents.
 Si l’image est déjà à l’échelle des mailles, utilisez un PNG en aplats de couleur. Chaque pixel représente une maille. La ligne du bas de l’image devient le rang 1.
 Pour une photo, un JPEG, une image trop grande ou une page contenant plusieurs motifs, utilisez l’outil de <a href="#trace">relevé de grille</a>. Il s’ouvre automatiquement pour les JPEG et les images trop grandes.
 AYAB ouvre aussi les fichiers WebP, GIF, BMP, TIFF, PAT, STP et CUT. Placez le fichier PAL correspondant dans le même dossier que le fichier CUT.
-Prévoyez de 2 à 200 mailles en largeur, ou jusqu’à 112 sur la KH-270, et jusqu’à 2 000 rangs de dessin. Pour un motif répétitif très large, isolez d’abord une seule répétition. Respectez le nombre de fils du mode choisi et vérifiez le résultat dans <b>Chart</b>.
+Prévoyez de 2 à 200 mailles en largeur, ou jusqu’à 112 sur la KH-270, et jusqu’à 2 000 rangs de dessin. Pour un motif répétitif très large, isolez d’abord une seule répétition. Respectez le nombre de fils du mode choisi et vérifiez le résultat dans <b>Grille</b>.
 Si les détails fins disparaissent, vérifiez le nombre de fils et l’image d’origine. Les contours flous et la compression peuvent introduire des couleurs supplémentaires. Utilisez l’<a href="#editing">éditeur de pixels</a> pour corriger des mailles isolées.
 
 [trace]
 Relever une photo ou une grille
-Avec <b>Trace</b>, transformez une image en grille de mailles sur cet ordinateur. Suivez les quatre étapes dans l’ordre. Conservez la photo d’origine pour pouvoir ajuster le résultat plus tard.
-<b>Choose.</b> Choisissez une zone numérotée ou <b>Crop by hand</b>. Faites glisser les quatre coins jusqu’aux bords des mailles. Excluez les marges, les numéros de rang et les légendes. Certaines images s’ouvrent directement à l’étape Adjust.
-<b>Adjust.</b> Choisissez l’un des types de source décrits ci-dessous. Vérifiez la grille au centre et aux quatre coins. Si elle se décale, vérifiez d’abord le nombre de mailles et de rangs, puis les coins. Essayez <b>Even lighting</b> en cas d’ombres ou <b>Page curve</b> si la page est bombée.
-<b>Correct.</b> Examinez les mailles incertaines avec <b>Review</b>. Acceptez la suggestion, conservez la maille ou <a href="#editing">corrigez-la au pinceau</a>. Revenez à Adjust pour les <a href="#symbols">symboles et répétitions</a>.
-<b>Knit.</b> Vérifiez l’aperçu et l’orientation. Choisissez <b>Use pattern</b> ou <b>Use tile</b>. Le dessin s’ouvre pour les réglages sans démarrer la machine.
+Avec <b>Relever</b>, transformez une image en grille de mailles sur cet ordinateur. Suivez les quatre étapes dans l’ordre. Conservez la photo d’origine pour pouvoir ajuster le résultat plus tard.
+<b>Choisir.</b> Choisissez une zone numérotée ou <b>Recadrer à la main</b>. Faites glisser les quatre coins jusqu’aux bords des mailles. Excluez les marges, les numéros de rang et les légendes. Certaines images s’ouvrent directement à l’étape Ajuster.
+<b>Ajuster.</b> Choisissez l’un des types de source décrits ci-dessous. Vérifiez la grille au centre et aux quatre coins. Si elle se décale, vérifiez d’abord le nombre de mailles et de rangs, puis les coins. Essayez <b>Uniformiser l’éclairage</b> en cas d’ombres ou <b>Courbure de la page</b> si la page est bombée.
+<b>Corriger.</b> Examinez les mailles incertaines avec <b>Vérifier</b>. Acceptez la suggestion, conservez la maille ou <a href="#editing">corrigez-la au pinceau</a>. Revenez à Ajuster pour les <a href="#symbols">symboles et répétitions</a>.
+<b>Tricoter.</b> Vérifiez l’aperçu et l’orientation. Choisissez <b>Utiliser le motif</b> ou <b>Utiliser le motif élémentaire</b>. Le dessin s’ouvre pour les réglages sans démarrer la machine.
 Terminez le recadrage et le réglage de la grille avant d’associer les symboles aux fils ou de peindre. Un nouveau relevé peut effacer ces corrections.
 Choisir une source
 Cases imprimées
-Essayez <b>Find grid</b>. Si la grille est peu visible ou très haute, saisissez vous-même le nombre de mailles et de rangs. Pour un léger décalage, essayez <b>Snap to grid</b> et vérifiez la superposition.
+Essayez <b>Détecter le quadrillage</b>. Si la grille est peu visible ou très haute, saisissez vous-même le nombre de mailles et de rangs. Pour un léger décalage, essayez <b>Aligner sur la grille</b> et vérifiez la superposition.
 Symboles de la grille
 Choisissez le nombre de fils et <a href="#symbols">définissez la légende</a> à l’aide d’exemples pris dans la grille.
 Carte perforée
-Recadrez pour exclure les perforations latérales. Vérifiez les dimensions par défaut de 24 × 60, puis essayez <b>Count rows</b>. Vérifiez les rangs supprimés par <b>Trim joins</b> avant de définir le premier rang en partant du bas.
+Recadrez pour exclure les perforations latérales. Vérifiez les dimensions par défaut de 24 × 60, puis essayez <b>Compter les rangs</b>. Vérifiez les rangs supprimés par <b>Retirer les raccords</b> avant de définir le premier rang en partant du bas.
 Tricot
-Utilisez une zone plane et éclairée uniformément. Saisissez la densité mesurée, puis essayez <b>Find stitches</b> ou indiquez une largeur connue et choisissez <b>Fit rows</b>. <b>Follow stitches</b> est une fonction expérimentale. Vérifiez les plis et les rangs incurvés à l’œil.
+Utilisez une zone plane et éclairée uniformément. Saisissez la densité mesurée, puis essayez <b>Détecter les mailles</b> ou indiquez une largeur connue et choisissez <b>Ajuster les rangs</b>. <b>Suivre les mailles</b> est une fonction expérimentale. Vérifiez les plis et les rangs incurvés à l’œil.
 Illustration
 Réglez la largeur et le nombre de rangs en fonction de votre échantillon. Comparez les contours à la taille finale.
 
 [symbols]
 Symboles et répétitions
 Associer les symboles aux couleurs
-Alignez la grille, choisissez le nombre de fils, puis <b>Learn key</b>. Essayez <b>Suggest key</b> pour obtenir des premiers exemples.
+Alignez la grille, choisissez le nombre de fils, puis <b>Définir la légende</b>. Essayez <b>Proposer une légende</b> pour obtenir des premiers exemples.
 Sélectionnez un fil et cliquez sur une case représentative de la grille. Pensez aussi au fond. Un point, une croix et une case pleine peuvent chacun désigner un fil différent.
-Choisissez <b>Apply key</b>. Comparez les cases en surbrillance avec l’original, puis choisissez <b>Accept</b> ou <b>Keep</b>.
+Choisissez <b>Appliquer la légende</b>. Comparez les cases en surbrillance avec l’original, puis choisissez <b>Accepter</b> ou <b>Conserver</b>.
 Isoler un motif qui se répète
-Incluez au moins trois exemplaires pour repérer les variations. Dans <b>Repeats</b>, choisissez <b>Find repeat</b> ou saisissez les dimensions du motif élémentaire. <b>Check stitches</b> compare les cases correspondantes. Examinez les écarts avant d’accepter les changements. Une variation voulue peut ressembler à une erreur.
-Choisissez <b>Extract tile</b> pour prévisualiser l’exemplaire en bas à gauche. Utilisez <b>Restore chart</b> pour revenir en arrière. Vérifiez les bords avant de <a href="#fit-pattern">répéter le motif sur la largeur d’un panneau</a>.
-Un tableau de passages imprimé peut indiquer plusieurs sélections pour un même rang de dessin. Trace ne peut pas déduire l’ordre des fils des numéros en marge. Pour les <a href="#modes">mailles glissées multicolores</a>, utilisez une grille en couleurs du résultat final avec un pixel par maille du dessin.
+Incluez au moins trois exemplaires pour repérer les variations. Dans <b>Répétitions</b>, choisissez <b>Détecter la répétition</b> ou saisissez les dimensions du motif élémentaire. <b>Vérifier les mailles</b> compare les cases correspondantes. Examinez les écarts avant d’accepter les changements. Une variation voulue peut ressembler à une erreur.
+Choisissez <b>Extraire le motif élémentaire</b> pour prévisualiser l’exemplaire en bas à gauche. Utilisez <b>Rétablir la grille</b> pour revenir en arrière. Vérifiez les bords avant de <a href="#fit-pattern">répéter le motif sur la largeur d’un panneau</a>.
+Un tableau de passages imprimé peut indiquer plusieurs sélections pour un même rang de dessin. Relever ne peut pas déduire l’ordre des fils des numéros en marge. Pour les <a href="#modes">mailles glissées multicolores</a>, utilisez une grille en couleurs du résultat final avec un pixel par maille du dessin.
 
 [editing]
 Modifier les mailles et les motifs
-Choisissez <b>Edit → Edit pixels</b> pour le dessin de base ou utilisez <b>Correct</b> dans Trace. Sélectionnez un fil et cliquez ou faites glisser la souris pour peindre. Faites un clic droit ou Alt + clic sur une maille pour sélectionner son fil. Le sélecteur de couleur carré modifie toutes les mailles de ce fil.
+Choisissez <b>Modifier → Modifier les pixels</b> pour le dessin de base ou utilisez <b>Corriger</b> dans Relever. Sélectionnez un fil et cliquez ou faites glisser la souris pour peindre. Faites un clic droit ou Alt + clic sur une maille pour sélectionner son fil. Le sélecteur de couleur carré modifie toutes les mailles de ce fil.
 Pour des corrections précises, activez la zone de dessin avec Tab. Utilisez les flèches pour avancer d’une maille, les touches <b>1–6</b> pour choisir un fil disponible et la <b>barre d’espace</b> pour peindre. Annulez un trait avec <b>Ctrl + Z</b>.
 Réutiliser une partie du dessin
-Choisissez <b>Select</b>. Marquez deux coins opposés en cliquant sur chacun ou déplacez-vous avec les flèches et appuyez sur Espace à chaque coin.
-Choisissez <b>Copy</b> ou <b>Move</b> et indiquez le coin supérieur gauche de la destination. Move remplit la zone d’origine avec le fil 1. <b>Tile design</b> répète la sélection jusqu’aux bords.
-Pour réutiliser la sélection dans un autre projet, choisissez <b>My motifs</b>, nommez la sélection, puis choisissez <b>Save selection</b>. Dans l’autre dessin, associez chaque couleur enregistrée à un fil, choisissez <b>Place motif</b> et marquez le coin supérieur gauche du motif.
-<b>Apply edits</b> modifie l’image de base avant les répétitions et les effets miroir. Modifier l’image efface l’affectation des fils, les notes par rang et les sections du vêtement. <a href="#projects">Enregistrez une copie du projet</a> au préalable.
+Choisissez <b>Sélectionner</b>. Marquez deux coins opposés en cliquant sur chacun ou déplacez-vous avec les flèches et appuyez sur Espace à chaque coin.
+Choisissez <b>Copier</b> ou <b>Déplacer</b> et indiquez le coin supérieur gauche de la destination. Déplacer remplit la zone d’origine avec le fil 1. <b>Répéter la sélection</b> répète la sélection jusqu’aux bords.
+Pour réutiliser la sélection dans un autre projet, choisissez <b>Mes motifs</b>, nommez la sélection, puis choisissez <b>Enregistrer la sélection</b>. Dans l’autre dessin, associez chaque couleur enregistrée à un fil, choisissez <b>Placer le motif</b> et marquez le coin supérieur gauche du motif.
+<b>Appliquer les modifications</b> modifie l’image de base avant les répétitions et les effets miroir. Modifier l’image efface l’affectation des fils, les notes par rang et les sections du vêtement. <a href="#projects">Enregistrez une copie du projet</a> au préalable.
 
 [placement]
 Aiguilles et positionnement
-Choisissez d’abord votre modèle Brother. Lisez de gauche à droite la plage verte sous <b>Needle bed</b>. La plage <b>L12 – R12</b> couvre 24 aiguilles, avec L1 et R1 côte à côte au centre.
-Choisissez <b>Advanced</b> pour régler les répétitions horizontales, le décalage et l’effet miroir. Les répétitions juxtaposent les motifs. Le décalage déplace le dessin latéralement. Vérifiez l’aperçu après avoir inversé un texte ou un motif asymétrique.
-Ouvrez les curseurs à côté de <b>Needle bed</b>. Choisissez l’alignement ou activez <b>Set working needles</b> et réglez les deux extrémités. Une plage étroite peut couper le motif. En double fonture, les aiguilles latérales peuvent tricoter le fond.
-Réglez <b>Commencer au rang</b> en comptant depuis le bas. <b>Repeat continuously</b> répète le motif en hauteur après la première exécution et désactive le rang d’arrêt. Désactivez cette option pour une section avec des augmentations ou des diminutions.
+Choisissez d’abord votre modèle Brother. Lisez de gauche à droite la plage verte sous <b>Fonture</b>. La plage <b>L12 – R12</b> couvre 24 aiguilles, avec L1 et R1 côte à côte au centre.
+Choisissez <b>Réglages avancés</b> pour régler les répétitions horizontales, le décalage et l’effet miroir. Les répétitions juxtaposent les motifs. Le décalage déplace le dessin latéralement. Vérifiez l’aperçu après avoir inversé un texte ou un motif asymétrique.
+Ouvrez les curseurs à côté de <b>Fonture</b>. Choisissez l’alignement ou activez <b>Définir les aiguilles en travail</b> et réglez les deux extrémités. Une plage étroite peut couper le motif. En double fonture, les aiguilles latérales peuvent tricoter le fond.
+Réglez <b>Commencer au rang</b> en comptant depuis le bas. <b>Répéter en continu</b> répète le motif en hauteur après la première exécution et désactive le rang d’arrêt. Désactivez cette option pour une section avec des augmentations ou des diminutions.
 Si le motif est trop large, utilisez l’outil d’<a href="#fit-pattern">adaptation du motif</a> pour comparer des variantes plus étroites. Vérifiez que la largeur affichée correspond aux aiguilles réellement en travail.
 
 [swatch-gauge]
 Densité de l’échantillon
-La densité indique à AYAB combien de mailles et de rangs de dessin correspondent à une longueur donnée. Cliquez sur l’icône de calculatrice à côté de <b>Edit</b> ou choisissez <b>Project → Calculators</b>. Sélectionnez les centimètres ou les pouces. Remplacez les valeurs d’exemple avant de calculer les dimensions d’un vêtement.
+La densité indique à AYAB combien de mailles et de rangs de dessin correspondent à une longueur donnée. Cliquez sur l’icône de calculatrice à côté de <b>Modifier</b> ou choisissez <b>Projet → Calculateurs</b>. Sélectionnez les centimètres ou les pouces. Remplacez les valeurs d’exemple avant de calculer les dimensions d’un vêtement.
 Tricotez un échantillon avec le même fil, la même tension et le même mode de tricotage que pour le vêtement. Lavez-le et bloquez-le comme vous le ferez pour l’ouvrage terminé.
 Placez des repères à distance des bords et comptez les mailles et les <b>rangs de dessin</b> entre ces repères. Mesurez la largeur et la hauteur entre les mêmes repères. En mailles glissées multicolores, plusieurs passages peuvent former un seul rang de dessin.
-Saisissez les quatre valeurs dans <b>Swatch gauge</b>. Vérifiez les dimensions prévues et choisissez <b>Apply gauge</b>. Le projet et l’aperçu Fabric utilisent désormais vos mesures.
+Saisissez les quatre valeurs dans <b>Densité de l’échantillon</b>. Vérifiez les dimensions prévues et choisissez <b>Appliquer la densité</b>. Le projet et l’aperçu Tricot utilisent désormais vos mesures.
 <b>Exemple.</b> Une zone délimitée de 20 cm sur 20 cm comprenant 56 mailles et 72 rangs de dessin donne 28 mailles et 36 rangs de dessin pour 10 cm. L’affichage en pouces se base sur 4 pouces, soit un peu plus de 10 cm.
 Utilisez l’<a href="#yarn-cones">échantillon entier</a> pour estimer le poids de fil nécessaire. Le rectangle intérieur sert à mesurer la densité.
 
 [fit-pattern]
 Adapter un motif
 Choisissez comment le motif se termine aux bords du panneau. Partez de la largeur finie du panneau, marges de couture comprises, et de la <a href="#swatch-gauge">densité mesurée</a>.
-Indiquez la largeur sous <b>Panel width</b>. Vérifiez le nombre de mailles sous <b>Repeat stitches</b>. La répétition commence à gauche de l’image de base. Si le motif est au milieu d’une page, <a href="#symbols">isolez-le</a> d’abord.
+Indiquez la largeur sous <b>Largeur du panneau</b>. Vérifiez le nombre de mailles sous <b>Mailles par répétition</b>. La répétition commence à gauche de l’image de base. Si le motif est au milieu d’une page, <a href="#symbols">isolez-le</a> d’abord.
 Choisissez un résultat pour prévisualiser les dimensions réelles, la plage d’aiguilles et les bords. Pour des bords unis, sélectionnez le fil de bordure. La largeur maximale de la fonture dépend de la machine choisie.
 Exemple pour un panneau de 42 cm
 Avec un motif de huit mailles et une densité de 28 mailles pour 10 cm, la largeur visée correspond à 117,6 mailles. Comparez les possibilités.
@@ -150,29 +150,29 @@ Largeur
 120
 42,86 cm
 Conserver le résultat
-<b>Save panel</b> crée un projet modifiable distinct. Après confirmation, <b>Open panel</b> remplace le brouillon en cours et ouvre le panneau en mode Simulation. Revérifiez les libellés, la position des notes et les numéros de fil. Pour annuler le dernier remplacement, utilisez <b>Project → Restore project before calculator</b> avant de fermer AYAB ou de créer un autre panneau.
-<b>Save worksheet</b> télécharge une page HTML à ouvrir et à imprimer. Conservez cette fiche pour retrouver les valeurs saisies une fois les calculateurs fermés.
+<b>Enregistrer le panneau</b> crée un projet modifiable distinct. Après confirmation, <b>Ouvrir le panneau</b> remplace le brouillon en cours et ouvre le panneau en mode Simulation. Revérifiez les libellés, la position des notes et les numéros de fil. Pour annuler le dernier remplacement, utilisez <b>Projet → Rétablir le projet d’avant le calcul</b> avant de fermer AYAB ou de créer un autre panneau.
+<b>Enregistrer la fiche</b> télécharge une page HTML à ouvrir et à imprimer. Conservez cette fiche pour retrouver les valeurs saisies une fois les calculateurs fermés.
 
 [convert-pattern]
 Convertir un patron
 Adaptez les dimensions d’une pièce tricotée à plat à la main à la densité de votre tricot machine. Pour un vêtement tricoté en rond à l’origine, calculez d’abord les largeurs des panneaux et les marges de couture.
 Saisissez la densité de l’échantillon réalisé à la machine pour cet ouvrage. Utilisez la même longueur de référence pour le patron d’origine.
-Choisissez <b>Hand pattern counts</b> et saisissez la densité, le nombre de mailles et le nombre de rangs d’origine. Choisissez <b>Finished dimensions</b> si vous connaissez déjà la largeur et la hauteur. <b>Machine counts</b> permet de vérifier les dimensions d’une pièce existante.
+Choisissez <b>Mailles et rangs du patron à la main</b> et saisissez la densité, le nombre de mailles et le nombre de rangs d’origine. Choisissez <b>Dimensions finies</b> si vous connaissez déjà la largeur et la hauteur. <b>Mailles et rangs à la machine</b> permet de vérifier les dimensions d’une pièce existante.
 Comparez les dimensions visées et celles obtenues après arrondi. Vérifiez l’aperçu avant d’enregistrer le panneau. AYAB répète et recadre votre dessin pour couvrir la nouvelle pièce.
 À raison de 24 mailles et 30 rangs pour 10 cm, 96 mailles × 60 rangs mesurent 40 × 20 cm. Pour une nouvelle densité de 28 mailles et 36 rangs de dessin pour 10 cm, prévoyez 112 mailles × 72 rangs de dessin.
 Convertissez séparément chaque section comportant des augmentations ou des diminutions. Il vous reste à interpréter les explications du patron d’origine pour les points. Voir <a href="#shape-a-piece">Donner forme à une pièce</a>.
 
 [shape-a-piece]
 Donner forme à une pièce
-Pour une manche centrée, choisissez <b>Paired edge changes</b>. Indiquez le nombre de mailles au début et à la fin, ainsi que les rangs de dessin disponibles une fois le poignet et les parties droites déduits. La différence entre les nombres de mailles doit être paire.
+Pour une manche centrée, choisissez <b>Augmentations ou diminutions symétriques</b>. Indiquez le nombre de mailles au début et à la fin, ainsi que les rangs de dessin disponibles une fois le poignet et les parties droites déduits. La différence entre les nombres de mailles doit être paire.
 Exemple de manche
 Pour passer de 48 à 56 mailles sur 40 rangs de dessin, augmentez d’une maille de chaque côté après les rangs 8, 16, 24 et 32. Les cinq largeurs sont de 48, 50, 52, 54 et 56 mailles. Le nombre de passages peut varier d’une section à l’autre.
 Vérifiez la fiche et enregistrez le panneau. Ouvrez-le et entraînez-vous sur la première section en mode Simulation.
 Sur la machine, terminez le dernier passage de tricotage de la section. Confirmez la fin de la section et effectuez les augmentations ou diminutions à la main. Il faut reconnecter le contrôleur à chaque changement de plage d’aiguilles.
-Choisissez <b>Next section</b>, vérifiez le nouveau rang et la nouvelle plage d’aiguilles, puis reconnectez-vous et suivez la consigne de sélection.
-Pour personnaliser la répartition, utilisez <b>Project → Plan garment sections</b>. Chaque ligne indique le dernier rang de dessin suivi de la largeur centrée. Pour les deux premières sections ci-dessus, saisissez <code>8 48</code>, puis <code>16 50</code> à la ligne suivante. Vérifiez que le dessin couvre la section la plus large.
+Choisissez <b>Section suivante</b>, vérifiez le nouveau rang et la nouvelle plage d’aiguilles, puis reconnectez-vous et suivez la consigne de sélection.
+Pour personnaliser la répartition, utilisez <b>Projet → Planifier les sections du vêtement</b>. Chaque ligne indique le dernier rang de dessin suivi de la largeur centrée. Pour les deux premières sections ci-dessus, saisissez <code>8 48</code>, puis <code>16 50</code> à la ligne suivante. Vérifiez que le dessin couvre la section la plus large.
 Fiches pour les opérations manuelles
-<b>Across one row</b> numérote les mailles d’origine à partir de la gauche avant les transferts. <b>Short-row wedge</b> indique les nombres cumulés d’aiguilles en attente et en travail par paire de rangs de jersey uni. Consultez la notice de la machine pour les transferts, les mises en attente et les demi-tours.
+<b>Sur un rang</b> numérote les mailles d’origine à partir de la gauche avant les transferts. <b>Triangle en rangs raccourcis</b> indique les nombres cumulés d’aiguilles en attente et en travail par paire de rangs de jersey uni. Consultez la notice de la machine pour les transferts, les mises en attente et les demi-tours.
 
 [garments]
 Vêtements
@@ -180,7 +180,7 @@ Commencez par un <a href="#swatch-gauge">échantillon bloqué</a>. Indiquez les 
 Pull à épaules tombantes
 Saisissez le tour de poitrine, l’aisance totale et la marge de couture de chaque bord. Pour un tour de 96 cm et 8 cm d’aisance, il faut deux panneaux identiques de 52 cm chacun avant d’ajouter les marges de couture.
 Indiquez la longueur du corps, l’ouverture de l’encolure et les mesures des poignets et des manches. Incluez l’aisance dans le tour de bras. Vérifiez que l’encolure s’étire assez pour laisser passer la tête et notez tout ajustement du poignet nécessaire aux augmentations symétriques.
-Choisissez <b>Body × 2</b>, puis <b>Save panel</b>. Choisissez <b>Sleeve × 2</b> et enregistrez ce panneau séparément. Conservez la fiche pour les coutures d’épaule et les hauteurs d’emmanchure. Tricotez chaque pièce deux fois.
+Choisissez <b>Corps × 2</b>, puis <b>Enregistrer le panneau</b>. Choisissez <b>Manche × 2</b> et enregistrez ce panneau séparément. Conservez la fiche pour les coutures d’épaule et les hauteurs d’emmanchure. Tricotez chaque pièce deux fois.
 Assemblez les épaules, laissez les ouvertures latérales indiquées pour les manches, montez les manches puis fermez les côtés et le dessous des manches.
 Bonnet ou écharpe
 Le bonnet froncé se tricote à plat en un panneau. Saisissez le tour de tête, l’aisance, la marge de couture et la hauteur. Cousez les côtés ensemble et froncez le haut. Pour une écharpe, indiquez la largeur et la longueur finies. Vérifiez la taille, la finition des bords et la densité réelle sur un échantillon.
@@ -189,11 +189,11 @@ Le bonnet froncé se tricote à plat en un panneau. Saisissez le tour de tête, 
 Fils et cônes
 Estimez le fil nécessaire à partir d’un échantillon représentatif du même tricot. Mesurez et pesez l’échantillon entier. Incluez les fils flottants et le tricot de l’envers, en retirant le fil perdu.
 Choisissez la section en cours, toutes les sections enregistrées s’il y en a, ou un rectangle sur mesure. Indiquez le nombre de pièces et un pourcentage supplémentaire à prévoir en réserve.
-Saisissez la largeur et la hauteur de l’échantillon. Choisissez <b>Whole sample</b> pour un poids global. Pour un tricot multicolore, choisissez <b>Each yarn separately</b> et indiquez la perte de poids de chaque cône lors du tricotage de l’échantillon. Une valeur nulle exclut le fil de l’estimation.
+Saisissez la largeur et la hauteur de l’échantillon. Choisissez <b>Échantillon entier</b> pour un poids global. Pour un tricot multicolore, choisissez <b>Chaque fil séparément</b> et indiquez la perte de poids de chaque cône lors du tricotage de l’échantillon. Une valeur nulle exclut le fil de l’estimation.
 Indiquez le métrage pour 100 g, le poids du cône avec son fil et celui du support vide. Comparez la quantité nécessaire à votre stock utilisable.
 Avec un échantillon de 20 × 20 cm pesant 16 g, comptez 80 g pour une pièce de 40 × 50 cm. Avec 10 % de réserve, prévoyez 88 g. Un cône pesant 150 g avec un support de 50 g contient 100 g de fil. Il restera donc environ 12 g.
 Enregistrer un cône
-Dépliez <b>My cones</b>, donnez un nom au cône et choisissez <b>Save cone</b>. Chargez sa fiche avant d’actualiser son poids. Le stock est enregistré sur cet ordinateur. Pesez le cône après le tricotage, car AYAB ne déduit pas automatiquement le fil utilisé.
+Dépliez <b>Mes cônes</b>, donnez un nom au cône et choisissez <b>Enregistrer le cône</b>. Chargez sa fiche avant d’actualiser son poids. Le stock est enregistré sur cet ordinateur. Pesez le cône après le tricotage, car AYAB ne déduit pas automatiquement le fil utilisé.
 Pour deux brins tricotés ensemble, saisissez leur poids total dans l’échantillon et le métrage de chacun pour 100 g. La longueur affichée est nécessaire pour chaque brin. Vérifiez les deux cônes séparément.
 
 [knitting-time]
@@ -209,7 +209,7 @@ Bordures et boutons
 Mesurez le bord après blocage et comptez les emplacements où relever les mailles à partir d’une extrémité. Indiquez la longueur de bordure souhaitée et sa densité en mailles, qui peut différer de celle du corps.
 Pour une bordure de 40 cm à 24 mailles pour 10 cm, relevez 96 mailles. Sur 120 emplacements, utilisez-en quatre sur cinq. Suivez la liste affichée des emplacements à sauter en comptant à partir de 1.
 Répartir les boutonnières
-Indiquez le nombre de boutons, la largeur de boutonnière testée et les marges. Choisissez <b>Needles</b> pour les boutonnières réparties sur la largeur de la fonture ou <b>Rows</b> pour celles réparties dans la longueur. Lisez les plages en partant respectivement de la gauche ou du bas. Vérifiez l’alignement des côtes et essayez la boutonnière avec le bouton prévu.
+Indiquez le nombre de boutons, la largeur de boutonnière testée et les marges. Choisissez <b>Aiguilles</b> pour les boutonnières réparties sur la largeur de la fonture ou <b>Rangs</b> pour celles réparties dans la longueur. Lisez les plages en partant respectivement de la gauche ou du bas. Vérifiez l’alignement des côtes et essayez la boutonnière avec le bouton prévu.
 
 [neck-arms]
 Encolure et emmanchures
@@ -239,19 +239,19 @@ Classic, Middle-Colors-Twice, Heart of Pluto et Circular suivent des séquences 
 
 [yarns]
 Fils, flottés et notes
-Choisissez <b>Plan yarns</b> pour vérifier le nombre de passages, les changements de fil et toute réduction du nombre de couleurs. En mailles glissées, les couleurs sont numérotées dans leur ordre d’apparition à partir du coin inférieur gauche du motif de base.
+Choisissez <b>Planifier les fils</b> pour vérifier le nombre de passages, les changements de fil et toute réduction du nombre de couleurs. En mailles glissées, les couleurs sont numérotées dans leur ordre d’apparition à partir du coin inférieur gauche du motif de base.
 Donnez aux fils des noms faciles à reconnaître sur la machine et ajoutez au besoin des étiquettes pour les guide-fils. Revérifiez l’ordre après une modification ou la création d’un panneau.
 Affichez les flottés pour repérer les fils qui courent sur de longues distances. En simple fonture, les barres rouges signalent les intervalles d’au moins six mailles entre deux utilisations du même fil. Vérifiez séparément les flottés en bordure.
-Saisissez une note par rang de dessin, en commençant par son numéro suivi d’un espace. Essayez <code>8 Vérifier les deux bords</code>. Choisissez <b>Speak changes and row notes</b> pour entendre les consignes. Terminez par <b>Apply plan</b>.
-Répétez les changements en mode Simulation. Les annonces utilisent une voix anglaise disponible sur l’ordinateur ou, à défaut, un signal sonore. Si vous n’entendez rien, vérifiez <b>Préférences → Mode silencieux</b> et le volume de l’ordinateur.
+Saisissez une note par rang de dessin, en commençant par son numéro suivi d’un espace. Essayez <code>8 Vérifier les deux bords</code>. Choisissez <b>Lire à voix haute les changements et les notes par rang</b> pour entendre les consignes. Terminez par <b>Appliquer le plan</b>.
+Répétez les changements en mode Simulation. Les annonces utilisent une voix dans la langue choisie disponible sur l’ordinateur ou, à défaut, un signal sonore. Si vous n’entendez rien, vérifiez <b>Préférences → Mode silencieux</b> et le volume de l’ordinateur.
 
 [connect]
 Connexion et test USB
 Commencez avec le chariot à l’arrêt. Fermez Qt Desktop, les moniteurs série et les autres programmes qui utilisent le contrôleur. AYAB Electron attend la version 6 de l’API.
 Ouvrez le menu de connexion dans la barre d’outils du haut. En simulation, il porte le libellé <b>Simulation</b>. Branchez le câble USB et guettez l’apparition du port.
-Pour l’USB, effacez l’adresse WebSocket. Choisissez le bon port, puis <b>Check selected controller</b>. La mention Uno est un indice. Vérifiez les versions de l’API et du micrologiciel renvoyées. Sur une carte seule, les valeurs des capteurs peuvent fluctuer.
-Terminez le test. Rouvrez au besoin le menu de connexion, choisissez le port puis <b>Use connection</b>. Le tricotage reste à l’arrêt après la sélection du port.
-Pour un contrôleur Wi-Fi compatible, utilisez <b>Find Wi-Fi controllers</b> ou saisissez son adresse WebSocket. Pour revenir à l’entraînement, effacez l’adresse, sélectionnez <b>Simulation</b> puis <b>Use connection</b>.
+Pour l’USB, effacez l’adresse WebSocket. Choisissez le bon port, puis <b>Vérifier le contrôleur sélectionné</b>. La mention Uno est un indice. Vérifiez les versions de l’API et du micrologiciel renvoyées. Sur une carte seule, les valeurs des capteurs peuvent fluctuer.
+Terminez le test. Rouvrez au besoin le menu de connexion, choisissez le port puis <b>Utiliser cette connexion</b>. Le tricotage reste à l’arrêt après la sélection du port.
+Pour un contrôleur Wi-Fi compatible, utilisez <b>Rechercher des contrôleurs Wi-Fi</b> ou saisissez son adresse WebSocket. Pour revenir à l’entraînement, effacez l’adresse, sélectionnez <b>Simulation</b> puis <b>Utiliser cette connexion</b>.
 Aucun port ou aucune réponse ?
 Essayez un câble USB permettant le transfert de données et repérez l’entrée qui disparaît quand vous débranchez la carte au repos. Si un port apparaît mais que le test échoue, vérifiez l’accès au port et le micrologiciel installé. Évitez de reprogrammer une carte simplement pour l’identifier.
 
@@ -259,25 +259,25 @@ Essayez un câble USB permettant le transfert de données et repérez l’entré
 Suivre le tricotage
 Le tricotage sur machine reste à valider. Commencez par une petite pièce d’essai. Consultez la notice de la machine pour la préparation, l’enfilage et les réglages mécaniques. Le tricotage continue lorsque vous ouvrez l’aide.
 Entraînez-vous en mode <b>Simulation</b>. Vérifiez le modèle, le <a href="#modes">mode</a>, la plage d’aiguilles, le rang de départ, le côté du chariot et les fils. Préparez la machine, puis <a href="#connect">choisissez le contrôleur</a>.
-Sélectionnez <b>Start knitting</b>. Vérifiez la demande de confirmation et suivez la consigne de calibrage. La première traversée sélectionne les aiguilles pour le premier passage de tricotage.
+Sélectionnez <b>Démarrer le tricotage</b>. Vérifiez la demande de confirmation et suivez la consigne de calibrage. La première traversée sélectionne les aiguilles pour le premier passage de tricotage.
 Suivez la consigne du bas de l’écran pour le fil et le sens du passage en cours. À chaque passage de tricotage, la machine prépare la sélection suivante. Les aiguilles qui viennent d’être sélectionnées serviront au prochain passage.
-Terminez le dernier passage sur la machine avant de choisir <b>Finish last pass</b> et de confirmer. Si le tricotage s’arrête à un changement de largeur, passez à la <a href="#shape-a-piece">section suivante</a> après les augmentations ou diminutions.
-Pour agrandir l’affichage, choisissez <b>Full-screen knitting</b>. En cas de problème, arrêtez le chariot avant de vous déconnecter. Consultez <a href="#recovery">Reprendre après une erreur</a>.
+Terminez le dernier passage sur la machine avant de choisir <b>Terminer le dernier passage</b> et de confirmer. Si le tricotage s’arrête à un changement de largeur, passez à la <a href="#shape-a-piece">section suivante</a> après les augmentations ou diminutions.
+Pour agrandir l’affichage, choisissez <b>Tricotage en plein écran</b>. En cas de problème, arrêtez le chariot avant de vous déconnecter. Consultez <a href="#recovery">Reprendre après une erreur</a>.
 
 [recovery]
 Reprendre après une erreur
 <b>Arrêtez d’abord le chariot.</b> Examinez le tricot, les aiguilles, le côté du chariot et le fil. AYAB enregistre la dernière position signalée mais ne peut pas savoir si une maille s’est formée.
-Utilisez <b>Recover</b> après une déconnexion. Si vous avez ouvert un autre dessin, choisissez <b>Project → Recover last machine session</b>. Le projet s’ouvre en mode Simulation. La première sélection d’une nouvelle session sur machine remplace le point de reprise enregistré.
+Utilisez <b>Récupérer</b> après une déconnexion. Si vous avez ouvert un autre dessin, choisissez <b>Projet → Récupérer la dernière session sur machine</b>. Le projet s’ouvre en mode Simulation. La première sélection d’une nouvelle session sur machine remplace le point de reprise enregistré.
 Repérez le dernier passage entièrement tricoté. Si vous avez défait des mailles, choisissez le premier passage à retricoter. La sélection suivante peut déjà être visible sur les aiguilles.
-Utilisez <b>Previous pass</b>, <b>Start of row</b>, <b>Next pass</b> ou saisissez un numéro de passage. Comparez l’aperçu au dernier passage terminé et vérifiez le fil et le côté du chariot pour la reprise.
-Choisissez <b>Use this pass</b>. Sélectionnez le contrôleur au besoin, confirmez la reprise et suivez la consigne de sélection. Si le côté indiqué ne correspond pas à la position du chariot, arrêtez-vous et vérifiez de nouveau.
+Utilisez <b>Passage précédent</b>, <b>Début du rang</b>, <b>Passage suivant</b> ou saisissez un numéro de passage. Comparez l’aperçu au dernier passage terminé et vérifiez le fil et le côté du chariot pour la reprise.
+Choisissez <b>Utiliser ce passage</b>. Sélectionnez le contrôleur au besoin, confirmez la reprise et suivez la consigne de sélection. Si le côté indiqué ne correspond pas à la position du chariot, arrêtez-vous et vérifiez de nouveau.
 Si vous avez terminé le passage de tricotage 12 sans rien défaire, choisissez 13. Si vous avez défait les mailles du passage 12, choisissez 12. Ces numéros comptent les passages depuis le début de l’ouvrage et non les rangs de dessin.
 
 [updates]
 Mises à jour et remarques
 Le guide et les calculateurs fonctionnent hors ligne. La recherche de mises à jour et la publication sur GitHub nécessitent une connexion.
 Application de bureau et micrologiciel
-Choisissez <b>Tools → Check for updates</b>. <b>Get Electron</b> ouvre la page de téléchargement de l’application de bureau pour une installation manuelle. Vous pouvez désactiver <b>Check GitHub at startup</b> dans Preferences. Electron utilise ses propres réglages et peut rester installé à côté de Qt Desktop. Une seule application à la fois peut utiliser le contrôleur.
-L’installation du micrologiciel est une opération distincte qui remplace le programme de la carte sélectionnée. Vérifiez le modèle de la carte, le port USB et le micrologiciel choisi avant de confirmer <b>Flash firmware</b>. L’image pour Uno R3 est incompatible avec l’Uno R4. Sous Linux, l’installation sur Uno nécessite avrdude.
+Choisissez <b>Outils → Rechercher des mises à jour</b>. <b>Télécharger Electron</b> ouvre la page de téléchargement de l’application de bureau pour une installation manuelle. Vous pouvez désactiver <b>Rechercher les mises à jour sur GitHub au démarrage</b> dans Préférences. Electron utilise ses propres réglages et peut rester installé à côté de Qt Desktop. Une seule application à la fois peut utiliser le contrôleur.
+L’installation du micrologiciel est une opération distincte qui remplace le programme de la carte sélectionnée. Vérifiez le modèle de la carte, le port USB et le micrologiciel choisi avant de confirmer <b>Installer le micrologiciel</b>. L’image pour Uno R3 est incompatible avec l’Uno R4. Sous Linux, l’installation sur Uno nécessite avrdude.
 Signaler un problème
-Ouvrez <b>Feedback</b>. Décrivez les étapes, le résultat attendu et ce qui s’est produit. Vérifiez les informations facultatives sur la machine dans l’aperçu. <b>Create public issue</b> peut publier directement via GitHub CLI si vous y êtes connecté ou ouvrir un brouillon dans le navigateur. N’incluez aucune information privée.
+Ouvrez <b>Commentaires</b>. Décrivez les étapes, le résultat attendu et ce qui s’est produit. Vérifiez les informations facultatives sur la machine dans l’aperçu. <b>Créer un ticket public</b> peut publier directement via GitHub CLI si vous y êtes connecté ou ouvrir un brouillon dans le navigateur. N’incluez aucune information privée.

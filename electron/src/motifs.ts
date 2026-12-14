@@ -1,3 +1,4 @@
+import { msg } from './i18n'
 import { readWork, storeWork } from './storage'
 import type { Chart } from './trace'
 import type { Selection } from './stitch-tools'
@@ -24,6 +25,7 @@ export async function motifs(
   const list = document.querySelector<HTMLSelectElement>('#motifList')!
   const name = document.querySelector<HTMLInputElement>('#motifName')!
   const save = document.querySelector<HTMLButtonElement>('#motifSave')!
+  let confirmingRemoval = false
   const remove = document.querySelector<HTMLButtonElement>('#motifRemove')!
   const use = document.querySelector<HTMLButtonElement>('#motifUse')!
   const preview = document.querySelector<HTMLCanvasElement>('#motifPreview')!
@@ -40,10 +42,11 @@ export async function motifs(
     list.disabled = remove.disabled = use.disabled = !items.length
     preview.hidden = !items.length
     map.replaceChildren()
-    remove.textContent = 'Remove'
+    confirmingRemoval = false
+    remove.textContent = msg('Remove')
     status.textContent = items.length
-      ? 'Choose a yarn for each motif color.'
-      : 'Select opposite corners in the editor to save your first motif.'
+      ? msg('Choose a yarn for each motif color.')
+      : msg('Select opposite corners in the editor to save your first motif.')
     if (items.length) show()
   }
   function mapped() {
@@ -63,7 +66,8 @@ export async function motifs(
     )
   }
   function show() {
-    remove.textContent = 'Remove'
+    confirmingRemoval = false
+    remove.textContent = msg('Remove')
     const m = current()
     map.replaceChildren()
     for (const [i, color] of m.colors.entries()) {
@@ -71,7 +75,7 @@ export async function motifs(
       const sample = document.createElement('i')
       sample.style.background = color
       const select = document.createElement('select')
-      chart.colors.forEach((c, j) => select.add(new Option('Yarn ' + (j + 1) + ' · ' + c)))
+      chart.colors.forEach((c, j) => select.add(new Option(msg('Yarn {0} · {1}', j + 1, c))))
       const exact = chart.colors.indexOf(color)
       select.selectedIndex = exact >= 0 ? exact : i % chart.colors.length
       select.onchange = paint
@@ -81,8 +85,8 @@ export async function motifs(
     paint()
     use.disabled = m.rows.length > chart.rows.length || m.rows[0].length > chart.rows[0].length
     status.textContent = use.disabled
-      ? 'This motif is larger than the chart.'
-      : 'Check the yarn mapping before placing the motif.'
+      ? msg('This motif is larger than the chart.')
+      : msg('Check the yarn mapping before placing the motif.')
   }
   async function commit(next: Motif[]) {
     save.disabled = remove.disabled = true
@@ -92,7 +96,7 @@ export async function motifs(
       name.value = ''
       refresh()
     } catch {
-      status.textContent = 'Could not update the local library.'
+      status.textContent = msg('Could not update the local library.')
       remove.disabled = !items.length
     } finally {
       save.disabled = !area
@@ -100,7 +104,7 @@ export async function motifs(
   }
   name.value = ''
   name.disabled = save.disabled = !area
-  name.placeholder = area ? 'Name the selection' : 'Select a motif first'
+  name.placeholder = area ? msg('Name the selection') : msg('Select a motif first')
   save.onclick = () => {
     if (!area || !name.value.trim()) {
       name.focus()
@@ -109,8 +113,10 @@ export async function motifs(
     void commit([extractMotif(chart, area, name.value.trim()), ...items])
   }
   remove.onclick = () => {
-    if (remove.textContent === 'Remove') remove.textContent = 'Confirm removal'
-    else void commit(items.filter((m) => m !== current()))
+    if (!confirmingRemoval) {
+      confirmingRemoval = true
+      remove.textContent = msg('Confirm removal')
+    } else void commit(items.filter((m) => m !== current()))
   }
   list.onchange = show
   use.onclick = () => {

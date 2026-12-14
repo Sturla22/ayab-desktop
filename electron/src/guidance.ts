@@ -1,21 +1,19 @@
+import { msg } from './i18n'
 import { Job, passAt, Pattern } from './pattern'
 
 export function location(job: Job, index: number) {
   const pass = passAt(job, index)
-  if (!pass) return 'End of pattern'
+  if (!pass) return msg('End of pattern')
   const repeat =
     index < job.passCount ? 1 : 2 + Math.floor((index - job.passCount) / job.cycleLength)
-  return (
-    (job.repeat ? 'Repeat ' + repeat + ' · ' : '') +
-    'Row ' +
-    pass.row +
-    ' · Pass ' +
-    pass.ordinal +
-    '/' +
-    pass.count +
-    ' · ' +
-    (job.mode === 'single' ? 'Both yarns' : 'Yarn ' + (pass.yarn + 1)) +
-    (pass.blank ? ' · Blank' : '')
+  return msg(
+    '{0}Row {1} · Pass {2}/{3} · {4}{5}',
+    job.repeat ? msg('Repeat {0}', repeat) + ' · ' : '',
+    pass.row,
+    pass.ordinal,
+    pass.count,
+    job.mode === 'single' ? msg('Both yarns') : msg('Yarn {0}', pass.yarn + 1),
+    pass.blank ? ' ' + msg('· Blank') : '',
   )
 }
 

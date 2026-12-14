@@ -10,7 +10,7 @@ An alternative desktop app for single-bed and ribber work on Brother machines us
 
 Choose **Help (?) → User guide** or press **F1**. The guide opens in a separate window so you can read alongside your pattern. Opening it leaves the simulation and controller running. In **Trace** and **Calculators**, choose **Guide** for the current tool.
 
-Choose **Preferences → Language**, then **Done** and reopen the guide with **F1**. The guide supports the same 13 locales as Qt Desktop, including US and UK English. It keeps the English names of controls that still appear in English in the app.
+Choose **Preferences → Language**, then **Done** and reopen the guide with **F1**. The interface, tour and offline guide support the same 13 locales as Qt Desktop, including US and UK English. Changes apply when you close Preferences. Your filenames, patterns, yarn names and notes stay as you entered them.
 
 Press **Ctrl+F** to search all topics and **Enter** to open the first match. Choose **Aa** for larger text or **Print guide** for the complete manual. The separate **AYAB manual** link opens the project website.
 
@@ -29,7 +29,7 @@ To practice afterward, check that the connection menu says **Simulation**. Press
 
 5. For double-bed work, select **Classic**, **Middle-Colors-Twice**, **Heart of Pluto** or **Circular**. The chart marks empty returns and the working range. Use the sliders beside **Needle bed** to align, crop or include background needles and enable continuous repeats. Start row applies to the first repeat only. Hover over a chart stitch for its needle number.
 
-Image reduction can give different palette choices from Qt, especially on photographs and anti-aliased edges. Check the pass chart before knitting. Preferences include chart aspect ratio, minimum stitch width, sound, hardware reporting and language. Existing translations come from Qt. New and untranslated text appears in English.
+Image reduction can give different palette choices from Qt, especially on photographs and anti-aliased edges. Check the pass chart before knitting. Preferences include chart aspect ratio, minimum stitch width, sound, hardware reporting and language. Electron translations live in `locales/`, keyed by US English text. The build checks matching keys and numbered placeholders across translations and generates UK spelling. See `guide/` for the corresponding help topics.
 
 ## Save and resume a project
 
@@ -94,7 +94,7 @@ Open **Edit → Edit pixels** to paint an existing design, including a stitch-si
 
 ## Before knitting
 
-- Paste a bitmap, open a file or choose **Library → Try a first swatch**. **Plan yarns** shows yarn order, passes, changes and color reduction. Name yarns and optionally assign feeder labels. Spoken prompts use an installed local English voice with a tone fallback. Quiet mode mutes both. Row notes start with a design row number and a space, one note per line.
+- Paste a bitmap, open a file or choose **Library → Try a first swatch**. **Plan yarns** shows yarn order, passes, changes and color reduction. Name yarns and optionally assign feeder labels. Spoken prompts use an installed local voice in the selected language with a tone fallback. Quiet mode mutes both. Row notes start with a design row number and a space, one note per line.
 - Single-bed float warnings mark gaps of six or more stitches between two uses of a yarn. The red chart bars exclude edge carries. Estimate one full chart from a swatch measured in stitches and **design rows** per 10 cm. The size estimate includes working ribber flanks. Applying both gauge values changes the proportions of the Fabric preview. Check the result against a swatch since the preview cannot predict tension or drape.
 - Use **Needle bed → Stop after design row** for shaping. Finish the section, adjust the working needles, set the next start row and reconnect. API 6 uses a fixed range per connection. Continuous repeat disables the stopping row.
 - For several widths, open **Project → Plan garment sections**. Enter one end row and centered needle count per line. For example, `8 60` followed by `16 56` uses 60 needles through row 8 and 56 for rows 9–16. Use enough repeats to cover the widest single-bed section. Choose a section to load it. After the last pass, shape by hand, load the next section and reconnect.

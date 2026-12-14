@@ -6,6 +6,13 @@ const template = fs.readFileSync('ui/user-guide.html', 'utf8')
 function british(html) {
   return html
     .replaceAll('color', 'colour')
+    .replaceAll('Centered', 'Centred')
+    .replaceAll('Center', 'Centre')
+    .replaceAll('Meters', 'Metres')
+    .replaceAll('Initializing', 'Initialising')
+    .replaceAll('initialize', 'initialise')
+    .replaceAll('Practice in', 'Practise in')
+    .replaceAll('Practice without', 'Practise without')
     .replaceAll('centered', 'centred')
     .replaceAll('center', 'centre')
     .replaceAll('meters', 'metres')
@@ -90,3 +97,5 @@ module.exports = function buildGuides(locales) {
     return title + ' · F1'
   })
 }
+
+module.exports.british = british

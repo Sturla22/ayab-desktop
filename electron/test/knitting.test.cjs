@@ -608,3 +608,16 @@ test('manual shaping positions never overlap and wedges track cumulative held st
   assert.throws(() => calc.wedge(48, 16, 7))
   assert.throws(() => calc.wedge(48, 48, 8))
 })
+
+test('localized prompts reorder arguments without interpreting yarn names or user text', () => {
+  const { msg, setMessages } = require('../dist/i18n')
+  try {
+    setMessages({ 'Load {0} using {1}': '{1} → {0}', Load: 'Þræða' })
+    assert.equal(msg('Load {0} using {1}', 'Load {1} $&', 'A'), 'A → Load {1} $&')
+    assert.equal(msg('New {0}', 'Load'), 'New Load')
+    assert.equal(msg('constructor'), 'constructor')
+  } finally {
+    setMessages({})
+  }
+  assert.equal(msg('Load'), 'Load')
+})

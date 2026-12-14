@@ -1,3 +1,4 @@
+import { msg } from './i18n'
 import {
   createElement,
   Ruler,
@@ -39,26 +40,28 @@ import {
 function coneList(container: HTMLElement, fields: HTMLInputElement[], refresh: () => void) {
   const details = element('details')
   details.className = 'calcFull'
-  const label = element('summary', 'My cones')
+  const label = element('summary', msg('My cones'))
   const name = element('input')
   name.type = 'text'
   name.maxLength = 60
-  name.placeholder = 'Name this cone'
-  name.ariaLabel = 'Cone name'
+  name.placeholder = msg('Name this cone')
+  name.ariaLabel = msg('Cone name')
   const list = element('select')
-  list.ariaLabel = 'Saved cones'
-  const save = element('button', 'Save cone'),
-    remove = element('button', 'Remove')
+  list.ariaLabel = msg('Saved cones')
+  let confirmingRemoval = false
+  const save = element('button', msg('Save cone')),
+    remove = element('button', msg('Remove'))
   const status = element('small')
   const key = 'ayabCones'
   const read = () => new Map<string, string[]>(JSON.parse(localStorage.getItem(key) ?? '[]'))
   function show() {
     const items = read()
     list.replaceChildren(
-      new Option('Load a cone…', ''),
+      new Option(msg('Load a cone…'), ''),
       ...Array.from(items.keys(), (k) => new Option(k, k)),
     )
-    remove.textContent = 'Remove'
+    confirmingRemoval = false
+    remove.textContent = msg('Remove')
     remove.disabled = true
     name.value = ''
   }
@@ -66,7 +69,8 @@ function coneList(container: HTMLElement, fields: HTMLInputElement[], refresh: (
     if (details.open) show()
   }
   list.onchange = () => {
-    remove.textContent = 'Remove'
+    confirmingRemoval = false
+    remove.textContent = msg('Remove')
     const data = read().get(list.value)
     if (data) fields.forEach((v, i) => (v.value = data[i]))
     remove.disabled = !data
@@ -81,13 +85,13 @@ function coneList(container: HTMLElement, fields: HTMLInputElement[], refresh: (
       fields.some((el) => !el.validity.valid) ||
       Number(fields[1].value) < Number(fields[2].value)
     ) {
-      status.textContent = 'Check the name, length and weights.'
+      status.textContent = msg('Check the name, length and weights.')
       return
     }
     const items = read()
     if (drop) items.delete(id)
     else if (items.has(id) && list.value !== id) {
-      status.textContent = 'Name already used. Load that cone to update it.'
+      status.textContent = msg('Name already used. Load that cone to update it.')
       return
     } else
       items.set(
@@ -97,18 +101,23 @@ function coneList(container: HTMLElement, fields: HTMLInputElement[], refresh: (
     try {
       localStorage.setItem(key, JSON.stringify([...items]))
       show()
-      status.textContent = drop ? 'Removed from this computer.' : 'Saved on this computer.'
+      status.textContent = drop
+        ? msg('Removed from this computer.')
+        : msg('Saved on this computer.')
     } catch {
-      status.textContent = 'Unable to save the cone.'
+      status.textContent = msg('Unable to save the cone.')
     }
   }
   name.oninput = () => (remove.disabled = name.value !== list.value || !list.value)
   save.onclick = () => change(false)
   remove.onclick = () => {
-    if (remove.textContent === 'Remove') remove.textContent = 'Confirm removal'
-    else {
+    if (!confirmingRemoval) {
+      confirmingRemoval = true
+      remove.textContent = msg('Confirm removal')
+    } else {
       change(true)
-      remove.textContent = 'Remove'
+      confirmingRemoval = false
+      remove.textContent = msg('Remove')
     }
   }
   details.append(label, list, name, save, remove, status)
@@ -142,7 +151,9 @@ function saveSheet(title: string, description: HTMLElement, body: HTMLElement) {
   copy.querySelectorAll('button').forEach((b) => b.remove())
   const heading = element('h1', title)
   const page =
-    '<!doctype html><meta charset="utf-8"><title>AYAB worksheet</title><style>body{max-width:52rem;margin:2rem auto;font:17px/1.45 sans-serif}img{display:block;max-width:95%;max-height:18rem;margin:auto}table{width:100%;border-collapse:collapse}th,td{padding:6px;border-bottom:1px solid #999;text-align:left}tr{break-inside:avoid}tbody td:first-child:before{content:"□  "}p{overflow-wrap:anywhere}h1{font-size:22px}</style>' +
+    '<!doctype html><meta charset="utf-8"><title>' +
+    msg('AYAB worksheet') +
+    '</title><style>body{max-width:52rem;margin:2rem auto;font:17px/1.45 sans-serif}img{display:block;max-width:95%;max-height:18rem;margin:auto}table{width:100%;border-collapse:collapse}th,td{padding:6px;border-bottom:1px solid #999;text-align:left}tr{break-inside:avoid}tbody td:first-child:before{content:"□  "}p{overflow-wrap:anywhere}h1{font-size:22px}</style>' +
     heading.outerHTML +
     description.outerHTML +
     copy.outerHTML
@@ -166,31 +177,31 @@ export function calculators(
   const heading = element('h2'),
     summary = element('div'),
     unit = element('select')
-  unit.ariaLabel = 'Measurement unit'
-  unit.add(new Option('Centimeters', 'cm'))
-  unit.add(new Option('Inches', 'in'))
+  unit.ariaLabel = msg('Measurement unit')
+  unit.add(new Option(msg('Centimeters'), 'cm'))
+  unit.add(new Option(msg('Inches'), 'in'))
   const action = element('button'),
-    save = element('button', 'Save worksheet'),
-    close = element('button', 'Close')
+    save = element('button', msg('Save worksheet')),
+    close = element('button', msg('Close'))
   action.className = 'primary'
   action.id = 'calcApply'
   close.onclick = () => dialog.close()
-  const guide = element('button', 'Guide')
+  const guide = element('button', msg('Guide'))
   guide.onclick = openGuide
-  guide.title = 'Help with this calculator (F1)'
+  guide.title = msg('Help with this calculator (F1)')
   const top = element('div'),
     main = element('div'),
     bottom = element('div')
   top.className = 'calcTop'
   top.append(
-    element('h2', 'Calculators'),
-    element('span', project.title + ' · ' + job.bed + ' needles'),
+    element('h2', msg('Calculators')),
+    element('span', msg('{0} · {1} needles', project.title, job.bed)),
     unit,
     guide,
     close,
   )
   bottom.className = 'calcBottom'
-  const exportPanel = element('button', 'Save panel')
+  const exportPanel = element('button', msg('Save panel'))
   exportPanel.id = 'savePanel'
   bottom.append(summary, save, exportPanel, action)
   main.className = 'calcBody'
@@ -277,13 +288,12 @@ export function calculators(
     const el = values.get(id)!
     if (!el.validity.valid)
       throw Error(
-        'Check ' +
-          el.parentElement!.firstChild!.textContent +
-          '. Enter a value from ' +
-          (el as HTMLInputElement).min +
-          ' to ' +
-          (el as HTMLInputElement).max +
-          '.',
+        msg(
+          'Check {0}. Enter a value from {1} to {2}.',
+          el.parentElement!.firstChild!.textContent,
+          (el as HTMLInputElement).min,
+          (el as HTMLInputElement).max,
+        ),
       )
     return Number(el.dataset.metric ?? el.value)
   }
@@ -291,7 +301,7 @@ export function calculators(
     return scale === 1 ? 10 : 10.16
   }
   function per() {
-    return scale === 1 ? 'per 10 cm' : 'per 4 in'
+    return scale === 1 ? msg('per 10 cm') : msg('per 4 in')
   }
   function gauge(): Gauge {
     return [n('gx'), n('gy')]
@@ -299,14 +309,14 @@ export function calculators(
   const gaugeTitle = element('strong')
   fields.className = 'calcFields'
   fields.append(gaugeTitle)
-  num('gx', 'Stitches', initial[0], 'gauge', 0.1, 1100, fields)
-  num('gy', 'Design rows', initial[1], 'gauge', 0.1, 1100, fields)
+  num('gx', msg('Stitches'), initial[0], 'gauge', 0.1, 1100, fields)
+  num('gy', msg('Design rows'), initial[1], 'gauge', 0.1, 1100, fields)
   gaugeNote.textContent = emptyGauge
-    ? 'Example gauge. Enter yours or measure a swatch.'
-    : 'Using the project gauge.'
+    ? msg('Example gauge. Enter yours or measure a swatch.')
+    : msg('Using the project gauge.')
   fields.append(gaugeNote)
   fields.oninput = () =>
-    (gaugeNote.textContent = 'Check against a blocked swatch in this technique.')
+    (gaugeNote.textContent = msg('Check against a blocked swatch in this technique.'))
   inputs.className = 'calcFields'
   function result(s: string) {
     output.append(element('h2', s))
@@ -390,11 +400,11 @@ export function calculators(
         summary.textContent = (e as Error).message
       }
     }
-    use('Open panel', () => apply(create(), gauge()))
-    summary.textContent = 'Save a separate project or open it in Simulation.'
+    use(msg('Open panel'), () => apply(create(), gauge()))
+    summary.textContent = msg('Save a separate project or open it in Simulation.')
   }
   function fit() {
-    dist('target', 'Panel width', (activeWidth * 10) / initial[0])
+    dist('target', msg('Panel width'), (activeWidth * 10) / initial[0])
     // Suggest only exact, complete repeats. A near match might be intentional.
     let period = tile
     for (let w = 2; w <= tile / 2; w++) {
@@ -403,13 +413,17 @@ export function calculators(
         break
       }
     }
-    num('tile', 'Repeat stitches', period, 'count', 2, tile)
+    num('tile', msg('Repeat stitches'), period, 'count', 2, tile)
     pick(
       'edge',
-      'Border yarn',
+      msg('Border yarn'),
       pattern.colors.map((c, i) => i + 1 + ' · ' + (project.names[i] || c)),
     )
-    info('Repeat from the left edge of the base image. Each option uses the full bed as its limit.')
+    info(
+      msg(
+        'Repeat from the left edge of the base image. Each option uses the full bed as its limit.',
+      ),
+    )
     return () => {
       const [x, y] = gauge(),
         target = n('target'),
@@ -419,7 +433,7 @@ export function calculators(
       const option = options[fitIndex]
       const { width, copies, padding } = option
       const actual = (width * 10) / x
-      result(width + ' stitches · ' + needles(width, job.bed))
+      result(msg('{0} stitches · {1}', width, needles(width, job.bed)))
       const image =
         period === tile
           ? pattern
@@ -435,12 +449,15 @@ export function calculators(
           length((job.height * 10) / y) +
           (diff
             ? ' · ' +
-              (padding ? 'Add' : 'Trim') +
+              (padding ? msg('Add') : msg('Trim')) +
               ' ' +
               Math.floor(diff / 2) +
-              ' left, ' +
+              ' ' +
+              msg('left,') +
+              ' ' +
               Math.ceil(diff / 2) +
-              ' right.'
+              ' ' +
+              msg('right.')
             : ''),
       )
       choices(
@@ -450,7 +467,9 @@ export function calculators(
             o.label +
             ' · ' +
             o.width +
-            ' stitches · ' +
+            ' ' +
+            msg('stitches ·') +
+            ' ' +
             length((o.width * 10) / x) +
             ' (' +
             (delta > 0 ? '+' : '') +
@@ -462,67 +481,70 @@ export function calculators(
         (i) => (fitIndex = i),
       )
       say(
-        'Maximum width at this gauge is ' +
-          length((job.bed * 10) / x) +
-          '. The current working range measures ' +
-          length((activeWidth * 10) / x) +
-          '.',
+        msg(
+          'Maximum width at this gauge is {0}. The current working range measures {1}.',
+          length((job.bed * 10) / x),
+          length((activeWidth * 10) / x),
+        ),
       )
       make(rows, [], option.label)
     }
   }
   function measure() {
-    num('sampleX', 'Stitches', Math.round(initial[0]))
-    num('sampleY', 'Design rows', Math.round(initial[1]))
-    dist('sampleW', 'Width', 10)
-    dist('sampleH', 'Height', 10)
+    num('sampleX', msg('Stitches'), Math.round(initial[0]))
+    num('sampleY', msg('Design rows'), Math.round(initial[1]))
+    dist('sampleW', msg('Width'), 10)
+    dist('sampleH', msg('Height'), 10)
     info(
-      'Measure between marks after washing and blocking. Count chart rows, even when a row takes several passes.',
+      msg(
+        'Measure between marks after washing and blocking. Count chart rows, even when a row takes several passes.',
+      ),
     )
     return () => {
       const g = swatch(n('sampleX'), n('sampleY'), n('sampleW'), n('sampleH'))
       result(
-        format((g[0] * basis()) / 10) +
-          ' stitches × ' +
-          format((g[1] * basis()) / 10) +
-          ' rows ' +
+        msg(
+          '{0} stitches × {1} rows {2}',
+          format((g[0] * basis()) / 10),
+          format((g[1] * basis()) / 10),
           per(),
+        ),
       )
       say(
-        'At this gauge your ' +
-          activeWidth +
-          ' stitches and ' +
-          job.height +
-          ' design rows measure ' +
-          length((activeWidth * 10) / g[0]) +
-          ' × ' +
-          length((job.height * 10) / g[1]) +
-          '.',
+        msg(
+          'At this gauge your {0} stitches and {1} design rows measure {2} × {3}.',
+          activeWidth,
+          job.height,
+          length((activeWidth * 10) / g[0]),
+          length((job.height * 10) / g[1]),
+        ),
       )
       table(
-        ['Range', 'Needles', 'Width'],
+        [msg('Range'), msg('Needles'), msg('Width')],
         [
-          ['Current', activeWidth, length((activeWidth * 10) / g[0])],
-          ['Full bed', job.bed, length((job.bed * 10) / g[0])],
+          [msg('Current'), activeWidth, length((activeWidth * 10) / g[0])],
+          [msg('Full bed'), job.bed, length((job.bed * 10) / g[0])],
         ],
       )
-      use('Apply gauge', () => apply(null, g))
+      use(msg('Apply gauge'), () => apply(null, g))
     }
   }
   function conversion() {
-    pick('direction', 'Convert from', [
-      'Hand pattern counts',
-      'Finished dimensions',
-      'Machine counts',
+    pick('direction', msg('Convert from'), [
+      msg('Hand pattern counts'),
+      msg('Finished dimensions'),
+      msg('Machine counts'),
     ])
-    num('oldX', 'Old stitches', 24, 'gauge', 0.1, 1100)
-    num('oldY', 'Old rows', 30, 'gauge', 0.1, 1100)
-    num('st', 'Stitches', 96)
-    num('row', 'Rows', 60)
-    dist('cw', 'Width', 40)
-    dist('ch', 'Height', 20)
+    num('oldX', msg('Old stitches'), 24, 'gauge', 0.1, 1100)
+    num('oldY', msg('Old rows'), 30, 'gauge', 0.1, 1100)
+    num('st', msg('Stitches'), 96)
+    num('row', msg('Rows'), 60)
+    dist('cw', msg('Width'), 40)
+    dist('ch', msg('Height'), 20)
     info(
-      'Use the same gauge reference above for the old pattern. Counts refer to one flat piece including seams.',
+      msg(
+        'Use the same gauge reference above for the old pattern. Counts refer to one flat piece including seams.',
+      ),
     )
     return () => {
       const mode = n('direction'),
@@ -534,15 +556,15 @@ export function calculators(
       const a = n(mode === 1 ? 'cw' : 'st'),
         b = n(mode === 1 ? 'ch' : 'row')
       const [w, h] = convert(a, b, from, g)
-      result(w + ' stitches × ' + h + ' design rows')
+      result(msg('{0} stitches × {1} design rows', w, h))
       table(
-        ['', 'Width', 'Height'],
+        ['', msg('Width'), msg('Height')],
         [
-          ['Target', length((10 * a) / from[0]), length((10 * b) / from[1])],
-          ['Rounded', length((w * 10) / g[0]), length((h * 10) / g[1])],
+          [msg('Target'), length((10 * a) / from[0]), length((10 * b) / from[1])],
+          [msg('Rounded'), length((w * 10) / g[0]), length((h * 10) / g[1])],
         ],
       )
-      panel('Converted', w, w, h)
+      panel(msg('Converted'), w, w, h)
     }
   }
   function panel(name: string, from: number, to: number, height: number) {
@@ -552,46 +574,53 @@ export function calculators(
     const rows = tileChart(pattern, centered(width, tile), height, project.settings.mirror)
     picture(rows, sections)
     say(
-      name +
-        ' · ' +
-        length((from * 10) / x) +
-        (from === to ? '' : ' to ' + length((to * 10) / x)) +
-        ' wide × ' +
-        length((height * 10) / y) +
-        ' long. The image repeats from the bottom and is cropped to size.',
+      msg(
+        '{0} · {1}{2} wide × {3} long. The image repeats from the bottom and is cropped to size.',
+        name,
+        length((from * 10) / x),
+        from === to ? '' : ' ' + msg('to {0}', length((to * 10) / x)),
+        length((height * 10) / y),
+      ),
     )
     if (from === to) {
-      say('Work ' + needles(width, job.bed) + ' for ' + height + ' design rows.')
+      say(msg('Work {0} for {1} design rows.', needles(width, job.bed), height))
       make(rows, [], name)
       return
     }
     const parts = sectionWork({ rows, colors: pattern.colors }, sections, project)
     say(
-      parts.reduce((t, s) => t + s.passes, 0) +
-        ' knitting passes · ' +
-        (parts.length - 1) +
-        ' manual stops. Finish the last pass at each width, shape both edges, then reconnect for a fresh selection.',
+      msg(
+        '{0} knitting passes · {1} manual stops. Finish the last pass at each width, shape both edges, then reconnect for a fresh selection.',
+        parts.reduce((t, s) => t + s.passes, 0),
+        parts.length - 1,
+      ),
     )
     table(
-      ['Rows', 'Needles', 'Passes', 'Then'],
+      [msg('Rows'), msg('Needles'), msg('Passes'), msg('Then')],
       parts.map((p, i) => [
         p.start + '–' + p.through,
         needles(p.width, job.bed),
         p.passes,
-        i === parts.length - 1 ? 'Finish' : (to > from ? '+1' : '−1') + ' each side',
+        i === parts.length - 1 ? msg('Finish') : msg('{0} each side', to > from ? '+1' : '−1'),
       ]),
     )
     make(rows, sections, name)
   }
   function shape() {
-    pick('shapeType', 'Method', ['Paired edge changes', 'Across one row', 'Short-row wedge'])
-    num('from', 'Start stitches', 48, 'count', 2, job.bed)
-    num('to', 'End stitches', 56, 'count', 2, job.bed)
-    num('depth', 'Design rows', 40)
-    num('span', 'Wedge stitches', 16, 'count', 1, job.bed - 1)
-    num('short', 'Extra rows', 8, 'count', 2, 400)
+    pick('shapeType', msg('Method'), [
+      msg('Paired edge changes'),
+      msg('Across one row'),
+      msg('Short-row wedge'),
+    ])
+    num('from', msg('Start stitches'), 48, 'count', 2, job.bed)
+    num('to', msg('End stitches'), 56, 'count', 2, job.bed)
+    num('depth', msg('Design rows'), 40)
+    num('span', msg('Wedge stitches'), 16, 'count', 1, job.bed - 1)
+    num('short', msg('Extra rows'), 8, 'count', 2, 400)
     const tip = info(
-      'One stitch at each edge per change. Exclude the cuff and any extra straight sections. The center stays fixed.',
+      msg(
+        'One stitch at each edge per change. Exclude the cuff and any extra straight sections. The center stays fixed.',
+      ),
     )
     return () => {
       const method = n('shapeType')
@@ -602,44 +631,58 @@ export function calculators(
         const a = n('from'),
           b = n('to'),
           positions = transfers(a, b)
-        result(a + ' → ' + b + ' stitches in one row')
+        result(msg('{0} → {1} stitches in one row', a, b))
         say(
-          'Manual transfer worksheet. Count the original stitches from the left edge before moving any stitches.',
+          msg(
+            'Manual transfer worksheet. Count the original stitches from the left edge before moving any stitches.',
+          ),
         )
-        say(b > a ? 'Add a stitch after each of these positions.' : 'Combine each of these pairs.')
+        say(
+          b > a
+            ? msg('Add a stitch after each of these positions.')
+            : msg('Combine each of these pairs.'),
+        )
         say(positions.map((x) => (b > a ? String(x) : x + '–' + (x + 1))).join(', '))
         return
       }
       if (method === 2) {
         const steps = wedge(n('from'), n('span'), n('short'))
-        result('Short-row wedge · ' + steps.length + ' pairs')
+        result(msg('Short-row wedge · {0} pairs', steps.length))
         say(
-          'Manual plain stockinette only. Count cumulative held stitches from one edge. Mirror for the opposite side. Follow the machine manual for turns and returning to full width.',
+          msg(
+            'Manual plain stockinette only. Count cumulative held stitches from one edge. Mirror for the opposite side. Follow the machine manual for turns and returning to full width.',
+          ),
         )
-        table(['Rows', 'Held', 'Working'], steps)
+        table([msg('Rows'), msg('Held'), msg('Working')], steps)
         return
       }
-      result(n('from') + ' → ' + n('to') + ' stitches over ' + n('depth') + ' rows')
-      panel('Taper', n('from'), n('to'), n('depth'))
+      result(msg('{0} → {1} stitches over {2} rows', n('from'), n('to'), n('depth')))
+      panel(msg('Taper'), n('from'), n('to'), n('depth'))
     }
   }
   function garment() {
-    pick('style', 'Construction', ['Drop-shoulder sweater', 'Seamed gathered hat', 'Scarf'])
-    dist('chest', 'Chest around', 96)
-    dist('head', 'Head around', 56)
-    dist('ease', 'Ease, total', 8, -500)
-    dist('hatEase', 'Ease, total', -3, -500)
-    dist('seam', 'Seam per edge', 0.5, 0)
-    dist('body', 'Body length', 58)
-    dist('neck', 'Neck opening', 25)
-    dist('cuff', 'Cuff around', 20)
-    dist('upper', 'Upper arm incl. ease', 36)
-    dist('sleeve', 'Sleeve length', 44)
-    dist('hat', 'Hat height', 24)
-    dist('scarfW', 'Finished width', 22)
-    dist('scarfH', 'Finished length', 150)
+    pick('style', msg('Construction'), [
+      msg('Drop-shoulder sweater'),
+      msg('Seamed gathered hat'),
+      msg('Scarf'),
+    ])
+    dist('chest', msg('Chest around'), 96)
+    dist('head', msg('Head around'), 56)
+    dist('ease', msg('Ease, total'), 8, -500)
+    dist('hatEase', msg('Ease, total'), -3, -500)
+    dist('seam', msg('Seam per edge'), 0.5, 0)
+    dist('body', msg('Body length'), 58)
+    dist('neck', msg('Neck opening'), 25)
+    dist('cuff', msg('Cuff around'), 20)
+    dist('upper', msg('Upper arm incl. ease'), 36)
+    dist('sleeve', msg('Sleeve length'), 44)
+    dist('hat', msg('Hat height'), 24)
+    dist('scarfW', msg('Finished width'), 22)
+    dist('scarfH', msg('Finished length'), 150)
     info(
-      'Use finished lengths. Ease may be negative. Check that openings stretch enough before knitting.',
+      msg(
+        'Use finished lengths. Ease may be negative. Check that openings stretch enough before knitting.',
+      ),
     )
     return () => {
       const style = n('style'),
@@ -657,21 +700,21 @@ export function calculators(
       const rows = (cm: number) => Math.round((cm * y) / 10)
       if (style === 2) {
         const w = stitches(n('scarfW'))
-        result('Scarf · one flat piece')
-        panel('Scarf', w, w, rows(n('scarfH')))
+        result(msg('Scarf · one flat piece'))
+        panel(msg('Scarf'), w, w, rows(n('scarfH')))
       } else if (style === 1) {
         const w = stitches(n('head') + n('hatEase') + 2 * n('seam'))
         if (n('head') + n('hatEase') <= 0)
-          throw Error('The finished circumference must be positive.')
-        result('Hat · one flat piece')
+          throw Error(msg('The finished circumference must be positive.'))
+        result(msg('Hat · one flat piece'))
         say(
-          'Cast on ' +
-            w +
-            ' stitches. Seam the sides and gather the top. Finished circumference about ' +
-            length((w * 10) / x - 2 * n('seam')) +
-            '.',
+          msg(
+            'Cast on {0} stitches. Seam the sides and gather the top. Finished circumference about {1}.',
+            w,
+            length((w * 10) / x - 2 * n('seam')),
+          ),
         )
-        panel('Hat', w, w, rows(n('hat')))
+        panel(msg('Hat'), w, w, rows(n('hat')))
       } else {
         const seams = 2 * n('seam')
         const body = stitches((n('chest') + n('ease')) / 2 + seams)
@@ -687,54 +730,61 @@ export function calculators(
           armRows >= rows(n('body')) ||
           arm < cuff
         )
-          throw Error('Check the neck, chest, armhole and cuff measurements.')
-        result('Boat neck · four flat pieces')
-        choices(['Body × 2', 'Sleeve × 2'], selectedPart, (i) => (selectedPart = i))
+          throw Error(msg('Check the neck, chest, armhole and cuff measurements.'))
+        result(msg('Boat neck · four flat pieces'))
+        choices([msg('Body × 2'), msg('Sleeve × 2')], selectedPart, (i) => (selectedPart = i))
         say(
-          'Make two of each. Join ' +
-            shoulder +
-            ' stitches at each shoulder, leaving ' +
-            (body - 2 * shoulder) +
-            ' for the neck. Leave the top ' +
-            armRows +
-            ' rows of each side open for the sleeves. Attach the sleeves and seam the sides and underarms.',
+          msg(
+            'Make two of each. Join {0} stitches at each shoulder, leaving {1} for the neck. Leave the top {2} rows of each side open for the sleeves. Attach the sleeves and seam the sides and underarms.',
+            shoulder,
+            body - 2 * shoulder,
+            armRows,
+          ),
         )
         table(
-          ['Piece', 'Stitches', 'Rows'],
+          [msg('Piece'), msg('Stitches'), msg('Rows')],
           [
-            ['Front & back', body, rows(n('body'))],
-            ['Sleeves', cuff + ((arm - cuff) % 2) + ' → ' + arm, rows(n('sleeve'))],
+            [msg('Front & back'), body, rows(n('body'))],
+            [msg('Sleeves'), cuff + ((arm - cuff) % 2) + ' → ' + arm, rows(n('sleeve'))],
           ],
         )
         if (Math.max(body, arm) > job.bed)
-          throw Error('A piece exceeds the needle bed. Revise the widths or plan separate panels.')
+          throw Error(
+            msg('A piece exceeds the needle bed. Revise the widths or plan separate panels.'),
+          )
         if ((arm - cuff) % 2)
           say(
-            'Adjust the cuff by one stitch for paired shaping. Sleeve uses ' +
-              (cuff + 1) +
-              ' stitches at the cuff.',
+            msg(
+              'Adjust the cuff by one stitch for paired shaping. Sleeve uses {0} stitches at the cuff.',
+              cuff + 1,
+            ),
           )
-        if (selectedPart) panel('Sleeve', cuff + ((arm - cuff) % 2), arm, rows(n('sleeve')))
-        else panel('Body', body, body, rows(n('body')))
+        if (selectedPart) panel(msg('Sleeve'), cuff + ((arm - cuff) % 2), arm, rows(n('sleeve')))
+        else panel(msg('Body'), body, body, rows(n('body')))
       }
     }
   }
   function yarn() {
-    pick('area', 'Estimate for', [
-      'Current section',
-      ...(project.sections.length ? ['All saved sections'] : []),
-      'Custom rectangle',
+    pick('area', msg('Estimate for'), [
+      msg('Current section'),
+      ...(project.sections.length ? [msg('All saved sections')] : []),
+      msg('Custom rectangle'),
     ])
-    dist('pieceW', 'Piece width', 40)
-    dist('pieceH', 'Piece length', 50)
-    num('pieces', 'Pieces', 1, 'count', 1, 100)
-    num('reserve', 'Extra %', 10, 'decimal', 0, 200)
-    dist('sw', 'Sample width', 20)
-    dist('sh', 'Sample height', 20)
+    dist('pieceW', msg('Piece width'), 40)
+    dist('pieceH', msg('Piece length'), 50)
+    num('pieces', msg('Pieces'), 1, 'count', 1, 100)
+    num('reserve', msg('Extra %'), 10, 'decimal', 0, 200)
+    dist('sw', msg('Sample width'), 20)
+    dist('sh', msg('Sample height'), 20)
     info(
-      'Measure the whole sample. Enter grams used per yarn from a representative swatch, including floats. Use matching fabric and gauge.',
+      msg(
+        'Measure the whole sample. Enter grams used per yarn from a representative swatch, including floats. Use matching fabric and gauge.',
+      ),
     )
-    const perYarn = pick('yarnMode', 'Consumption', ['Whole sample', 'Each yarn separately'])
+    const perYarn = pick('yarnMode', msg('Consumption'), [
+      msg('Whole sample'),
+      msg('Each yarn separately'),
+    ])
     const supplies = element('div')
     supplies.className = 'calcFull'
     inputs.append(supplies)
@@ -743,18 +793,26 @@ export function calculators(
       group.className = 'calcFields'
       const name = element('strong')
       group.append(name)
-      num('grams' + i, 'Grams used', i ? 0 : 16, 'decimal', 0, 100000, group)
-      const meters = num('metres' + i, 'Meters / 100 g', 400, 'decimal', 0.1, 100000, group)
-      const cone = num('stock' + i, 'Cone + yarn (g)', 0, 'decimal', 0, 100000, group)
-      const core = num('core' + i, 'Empty cone (g)', 0, 'decimal', 0, 100000, group)
+      num('grams' + i, msg('Grams used'), i ? 0 : 16, 'decimal', 0, 100000, group)
+      const meters = num('metres' + i, msg('Meters / 100 g'), 400, 'decimal', 0.1, 100000, group)
+      const cone = num('stock' + i, msg('Cone + yarn (g)'), 0, 'decimal', 0, 100000, group)
+      const core = num('core' + i, msg('Empty cone (g)'), 0, 'decimal', 0, 100000, group)
       coneList(group, [meters, cone, core], update)
       supplies.append(group)
-      return { group, name, label: 'Yarn ' + (i + 1) + ' · ' + (project.names[i] || c) }
+      return { group, name, label: msg('Yarn {0} · {1}', i + 1, project.names[i] || c) }
     })
-    num('second', 'Second strand, m / 100 g', 0, 'decimal', 0, 100000).parentElement!.className =
-      'calcFull'
+    num(
+      'second',
+      msg('Second strand, m / 100 g'),
+      0,
+      'decimal',
+      0,
+      100000,
+    ).parentElement!.className = 'calcFull'
     info(
-      'For strands held together, use their combined sample weight. Enter zero for a single strand. Stock comparisons use total grams for a single strand.',
+      msg(
+        'For strands held together, use their combined sample weight. Enter zero for a single strand. Stock comparisons use total grams for a single strand.',
+      ),
     )
     return () => {
       const custom = values.get('area')!.value === (project.sections.length ? '2' : '1')
@@ -768,7 +826,7 @@ export function calculators(
       const second = each ? 0 : n('second')
       stock.forEach(({ group, name, label }, i) => {
         group.hidden = !each && i > 0
-        name.textContent = each ? label : 'Sample and stock'
+        name.textContent = each ? label : msg('Sample and stock')
       })
       let total = 0
       const inventory: (number | string)[][] = []
@@ -785,70 +843,75 @@ export function calculators(
         )
         if (n('stock' + i))
           inventory.push([
-            each ? label : 'Cone',
+            each ? label : msg('Cone'),
             format(r.available) + ' g',
             format((r.available * n('metres' + i)) / 100) + ' m',
           ])
         total += r.required
         return [
-          each ? label : 'All',
+          each ? label : msg('All'),
           format(r.required) + ' g',
           format(r.length) + ' m',
           second || !n('stock' + i)
             ? '—'
             : r.remaining < 0
-              ? format(-r.remaining) + ' g short'
-              : format(r.remaining) + ' g left',
+              ? msg('{0} g short', format(-r.remaining))
+              : msg('{0} g left', format(r.remaining)),
         ]
       })
-      result(format(total) + ' g including ' + n('reserve') + '% extra')
+      result(msg('{0} g including {1}% extra', format(total), n('reserve')))
       say(
-        'Estimate for ' +
-          format(area / (scale * scale)) +
-          ' ' +
-          unit.value +
-          '² of fabric, before waste yarn. Without extra allow ' +
-          format(total / (1 + n('reserve') / 100)) +
-          ' g.',
+        msg(
+          'Estimate for {0} {1}² of fabric, before waste yarn. Without extra allow {2} g.',
+          format(area / (scale * scale)),
+          unit.value,
+          format(total / (1 + n('reserve') / 100)),
+        ),
       )
-      table(['Yarn', 'Need', 'Length', 'Stock'], data)
+      table([msg('Yarn'), msg('Need'), msg('Length'), msg('Stock')], data)
       if (each && data.some((_, i) => !n('grams' + i)))
-        say('Yarns with zero sample weight are excluded. Weigh each yarn for a full estimate.')
-      if (inventory.length) table(['Inventory', 'Net weight', 'Available'], inventory)
+        say(msg('Yarns with zero sample weight are excluded. Weigh each yarn for a full estimate.'))
+      if (inventory.length)
+        table([msg('Inventory'), msg('Net weight'), msg('Available')], inventory)
       if (second)
         say(
-          'Combined yarn · ' +
-            format(1 / (1 / n('metres0') + 1 / second)) +
-            ' m / 100 g. Each strand needs the length shown. Check cones separately.',
+          msg(
+            'Combined yarn · {0} m / 100 g. Each strand needs the length shown. Check cones separately.',
+            format(1 / (1 / n('metres0') + 1 / second)),
+          ),
         )
       if (!each && !second)
         say(
-          'For colorwork, weigh each cone before and after the sample and choose Each yarn separately.',
+          msg(
+            'For colorwork, weigh each cone before and after the sample and choose Each yarn separately.',
+          ),
         )
     }
   }
   function time() {
-    pick('run', 'Count from', [
-      'Start of current job',
-      'Displayed pass included',
-      ...(project.sections.length ? ['All saved sections'] : []),
+    pick('run', msg('Count from'), [
+      msg('Start of current job'),
+      msg('Displayed pass included'),
+      ...(project.sections.length ? [msg('All saved sections')] : []),
     ])
-    num('runLength', 'Passes to estimate', job.passCount, 'count', 1, 500000)
-    num('speed', 'Seconds / pass', 4, 'decimal', 0.01, 3600)
-    num('changeSec', 'Yarn change (s)', 12, 'decimal', 0, 3600)
-    num('setupSec', 'Setup per run (s)', 60, 'decimal', 0, 86400)
-    num('shapeSec', 'Shaping stop (s)', 45, 'decimal', 0, 86400)
+    num('runLength', msg('Passes to estimate'), job.passCount, 'count', 1, 500000)
+    num('speed', msg('Seconds / pass'), 4, 'decimal', 0.01, 3600)
+    num('changeSec', msg('Yarn change (s)'), 12, 'decimal', 0, 3600)
+    num('setupSec', msg('Setup per run (s)'), 60, 'decimal', 0, 86400)
+    num('shapeSec', msg('Shaping stop (s)'), 45, 'decimal', 0, 86400)
     info(
-      'Enter your own timings. Setup includes calibration, selection and the first yarn. Estimates assume a fresh start.',
+      msg(
+        'Enter your own timings. Setup includes calibration, selection and the first yarn. Estimates assume a fresh start.',
+      ),
     )
     return () => {
       const all = n('run') === 2,
         remaining = n('run') === 1
       values.get('runLength')!.parentElement!.hidden = !job.repeat || all
       const start = remaining ? index : 0
-      if (remaining && finished) throw Error('This run is already complete.')
+      if (remaining && finished) throw Error(msg('This run is already complete.'))
       if (all && project.sections.some((s) => s.width > tile * project.settings.copies))
-        throw Error('Increase Repeats to cover every saved section.')
+        throw Error(msg('Increase Repeats to cover every saved section.'))
       const parts = all
         ? sectionWork(
             {
@@ -867,37 +930,41 @@ export function calculators(
       const passes = parts.reduce((sum, p) => sum + p.passes, 0),
         changes = parts.reduce((sum, p) => sum + p.changes, 0)
       const times: [string, number, number][] = [
-        ['Passes', passes, n('speed')],
-        ['Changes', changes, n('changeSec')],
-        ['Setups', parts.length, n('setupSec')],
-        ['Stops', parts.length - 1, n('shapeSec')],
+        [msg('Passes'), passes, n('speed')],
+        [msg('Changes'), changes, n('changeSec')],
+        [msg('Setups'), parts.length, n('setupSec')],
+        [msg('Stops'), parts.length - 1, n('shapeSec')],
       ]
       const total = Math.ceil(times.reduce((sum, [, qty, sec]) => sum + qty * sec, 0) / 60)
-      result('About ' + (total >= 60 ? Math.floor(total / 60) + ' h ' : '') + (total % 60) + ' min')
+      result(
+        msg(
+          'About {0}{1} min',
+          total >= 60 ? msg('{0} h', Math.floor(total / 60)) + ' ' : '',
+          total % 60,
+        ),
+      )
       table(
-        ['Work', 'Count', 'Minutes'],
+        [msg('Work'), msg('Count'), msg('Minutes')],
         times.map(([label, qty, sec]) => [label, qty, format((qty * sec) / 60)]),
       )
       if (!all)
         say(
-          'Starting at design row ' +
-            passAt(job, start)!.row +
-            ', knitting pass ' +
-            (start + 1) +
-            '.',
+          msg('Starting at design row {0}, knitting pass {1}.', passAt(job, start)!.row, start + 1),
         )
     }
   }
   function band() {
-    dist('band', 'Band length', 40)
-    num('slots', 'Edge positions', 120, 'count', 1, 5000)
-    num('bandGauge', 'Band stitches', 24, 'gauge', 0.1, 1100)
-    num('buttons', 'Buttons', 5, 'count', 1, 200)
-    num('hole', 'Hole width', 3)
-    num('margin', 'End margins', 5, 'count', 0)
-    pick('orientation', 'Buttonholes along', ['Needles', 'Rows'])
+    dist('band', msg('Band length'), 40)
+    num('slots', msg('Edge positions'), 120, 'count', 1, 5000)
+    num('bandGauge', msg('Band stitches'), 24, 'gauge', 0.1, 1100)
+    num('buttons', msg('Buttons'), 5, 'count', 1, 200)
+    num('hole', msg('Hole width'), 3)
+    num('margin', msg('End margins'), 5, 'count', 0)
+    pick('orientation', msg('Buttonholes along'), [msg('Needles'), msg('Rows')])
     info(
-      'Use the band gauge for pickups. Count from the left or from the bottom. Test openings with the actual buttons.',
+      msg(
+        'Use the band gauge for pickups. Count from the left or from the bottom. Test openings with the actual buttons.',
+      ),
     )
     return () => {
       const count = Math.round((n('band') * n('bandGauge')) / 10)
@@ -906,58 +973,60 @@ export function calculators(
       const missing = Array.from({ length: n('slots') }, (_, i) => i + 1).filter(
         (i) => !selected.has(i),
       )
-      result('Pick up ' + count + ' stitches · ' + range)
+      result(msg('Pick up {0} stitches · {1}', count, range))
       say(
         missing.length
-          ? 'Skip these edge positions (from 1) · ' + missing.join(', ')
-          : 'Use every edge position.',
+          ? msg('Skip these edge positions (from 1) · {0}', missing.join(', '))
+          : msg('Use every edge position.'),
       )
       const vertical = n('orientation')
       const size = vertical ? Math.round((n('band') * gauge()[1]) / 10) : count
       const gaps = holes(size, n('buttons'), n('hole'), n('margin'))
       table(
-        ['Button', vertical ? 'Rows' : 'Stitches'],
+        [msg('Button'), vertical ? msg('Rows') : msg('Stitches')],
         gaps.map(([a, b], i) => [i + 1, a + '–' + b]),
       )
     }
   }
   function neck() {
-    pick('neckline', 'Neckline', ['Round', 'V'])
-    num('panel', 'Panel stitches', 96, 'count', 4, job.bed)
-    num('armIn', 'Arm inset each', 8, 'count', 0, job.bed)
-    num('opening', 'Neck stitches', 36, 'count', 1, job.bed)
-    num('armDepth', 'Armhole rows', 60)
-    num('neckDepth', 'Neck rows', 24)
+    pick('neckline', msg('Neckline'), [msg('Round'), 'V'])
+    num('panel', msg('Panel stitches'), 96, 'count', 4, job.bed)
+    num('armIn', msg('Arm inset each'), 8, 'count', 0, job.bed)
+    num('opening', msg('Neck stitches'), 36, 'count', 1, job.bed)
+    num('armDepth', msg('Armhole rows'), 60)
+    num('neckDepth', msg('Neck rows'), 24)
     info(
-      'Plan the upper panel from the underarm. Armholes taper over the first third. Use cumulative counts from the original edges.',
+      msg(
+        'Plan the upper panel from the underarm. Armholes taper over the first third. Use cumulative counts from the original edges.',
+      ),
     )
     return () => {
       const w = n('panel'),
         d = n('armDepth'),
         [x, y] = gauge()
       const steps = shapingEdges(w, d, n('opening'), n('armIn'), n('neckDepth'), !n('neckline'))
-      result((w - 2 * n('armIn') - n('opening')) / 2 + ' stitches per shoulder')
+      result(msg('{0} stitches per shoulder', (w - 2 * n('armIn') - n('opening')) / 2))
       say(
-        'Opening ' +
-          length((10 * n('opening')) / x) +
-          ' wide × ' +
-          length((10 * n('neckDepth')) / y) +
-          ' deep. Manual worksheet only. At the split, hold one half and record the row and pattern position before shaping each side separately.',
+        msg(
+          'Opening {0} wide × {1} deep. Manual worksheet only. At the split, hold one half and record the row and pattern position before shaping each side separately.',
+          length((10 * n('opening')) / x),
+          length((10 * n('neckDepth')) / y),
+        ),
       )
       table(
-        ['Row', 'Inset each side', 'Center gap', 'Active total'],
+        [msg('Row'), msg('Inset each side'), msg('Center gap'), msg('Active total')],
         steps.map((s) => [s.row, s.inset, s.gap, w - s.gap - 2 * s.inset]),
       )
     }
   }
   const compact = element('select')
-  compact.ariaLabel = 'Calculator'
+  compact.ariaLabel = msg('Calculator')
   compact.onchange = () => show(compact.selectedIndex)
   nav.append(compact)
   const pages = tools.map(([name, icon, build], i) => {
     const b = element('button')
-    compact.add(new Option(name))
-    b.append(createElement(icon), name)
+    compact.add(new Option(msg(name)))
+    b.append(createElement(icon), msg(name))
     b.onclick = () => show(i)
     nav.append(b)
     const update = build()
@@ -967,7 +1036,7 @@ export function calculators(
   })
   function show(i: number) {
     compact.selectedIndex = current = i
-    heading.textContent = tools[i][0]
+    heading.textContent = msg(tools[i][0])
     dialog.dataset.topic = tools[i][0].toLowerCase().replace(/[^a-z]+/g, '-')
     fields.hidden = ['Swatch gauge', 'Knitting time'].includes(tools[i][0])
     pages.forEach((p, j) => (p.b.ariaPressed = String(i === j)))
@@ -978,7 +1047,7 @@ export function calculators(
   function update() {
     summary.textContent = ''
     output.replaceChildren()
-    gaugeTitle.textContent = 'Machine gauge ' + per()
+    gaugeTitle.textContent = msg('Machine gauge {0}', per())
     action.hidden = exportPanel.hidden = true
     action.onclick = exportPanel.onclick = null
     save.disabled = false
@@ -995,7 +1064,10 @@ export function calculators(
   save.onclick = () => {
     const body = element('div')
     body.append(
-      element('p', project.title + ' · ' + job.bed + ' needles · ' + unit.value + ' · ' + per()),
+      element(
+        'p',
+        project.title + ' · ' + job.bed + ' ' + msg('needles ·') + ' ' + unit.value + ' · ' + per(),
+      ),
     )
     const labels = [...controls.querySelectorAll('label')].filter((l) => l.getClientRects().length)
     body.append(

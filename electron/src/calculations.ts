@@ -1,3 +1,4 @@
+import { msg } from './i18n'
 import { changeOrder } from './guidance'
 import { needle, passAt, plan, type Job, type Pattern } from './pattern'
 import { sectionSettings, yarnsFor, type Project, type Section } from './project'
@@ -7,14 +8,14 @@ export type Gauge = [number, number]
 export function swatch(stitches: number, rows: number, width: number, height: number): Gauge {
   const result: Gauge = [(10 * stitches) / width, (10 * rows) / height]
   if (!result.every((x) => Number.isFinite(x) && x >= 0.1 && x <= 1000))
-    throw Error('Check the counts and measured dimensions of your swatch.')
+    throw Error(msg('Check the counts and measured dimensions of your swatch.'))
   return result
 }
 export function convert(stitches: number, rows: number, from: Gauge, to: Gauge) {
   return [Math.round((stitches * to[0]) / from[0]), Math.round((rows * to[1]) / from[1])]
 }
 export function needles(width: number, bed: number) {
-  if (width < 2 || width > bed) throw Error('Choose between 2 and ' + bed + ' working needles.')
+  if (width < 2 || width > bed) throw Error(msg('Choose between 2 and {0} working needles.', bed))
   const start = Math.ceil((bed - width) / 2)
   return needle(start, bed) + ' – ' + needle(start + width - 1, bed)
 }
@@ -23,19 +24,19 @@ export function fitOptions(target: number, tile: number, bed: number): Fit[] {
   const width = Math.round(target)
   if (target > bed + 1e-8)
     throw Error(
-      'This needs ' +
-        Math.ceil(target) +
-        ' needles. Use a narrower panel or split the piece. The bed holds ' +
-        bed +
-        '.',
+      msg(
+        'This needs {0} needles. Use a narrower panel or split the piece. The bed holds {1}.',
+        Math.ceil(target),
+        bed,
+      ),
     )
   needles(width, bed)
   const fits: Fit[] = []
   const copies = Math.floor(width / tile),
     extra = width % tile
   if (extra) {
-    fits.push({ width, copies: copies + 1, padding: 0, label: 'Center crop' })
-    if (copies) fits.push({ width, copies, padding: extra, label: 'Plain edges' })
+    fits.push({ width, copies: copies + 1, padding: 0, label: msg('Center crop') })
+    if (copies) fits.push({ width, copies, padding: extra, label: msg('Plain edges') })
   }
   for (const n of [copies, copies + 1]) {
     if (n && n * tile <= bed && (extra || n === copies))
@@ -43,24 +44,25 @@ export function fitOptions(target: number, tile: number, bed: number): Fit[] {
         width: n * tile,
         copies: n,
         padding: 0,
-        label: n + ' whole ' + (n === 1 ? 'repeat' : 'repeats'),
+        label: n === 1 ? msg('1 whole repeat') : msg('{0} whole repeats', n),
       })
   }
   return fits
 }
 export function centered(width: number, tile: number): Fit {
-  return { width, copies: Math.ceil(width / tile), padding: 0, label: 'Centered' }
+  return { width, copies: Math.ceil(width / tile), padding: 0, label: msg('Centered') }
 }
 
 // Distribute paired edge transfers between straight end sections, never mid-row.
 export function taper(from: number, to: number, rows: number, bed: number): Section[] {
   needles(from, bed)
   needles(to, bed)
-  if (!Number.isInteger(rows) || rows < 1 || rows > 2000) throw Error('Choose 1–2,000 design rows.')
+  if (!Number.isInteger(rows) || rows < 1 || rows > 2000)
+    throw Error(msg('Choose 1–2,000 design rows.'))
   const steps = Math.abs(to - from) / 2
   if (!Number.isInteger(steps))
-    throw Error('Paired shaping needs an even change in width. Adjust one end by a stitch.')
-  if (steps >= rows) throw Error('Allow at least one design row at each width.')
+    throw Error(msg('Paired shaping needs an even change in width. Adjust one end by a stitch.'))
+  if (steps >= rows) throw Error(msg('Allow at least one design row at each width.'))
   return Array.from({ length: steps + 1 }, (_, i) => ({
     through: Math.round(((i + 1) * rows) / (steps + 1)),
     width: from + 2 * i * Math.sign(to - from),
@@ -68,7 +70,7 @@ export function taper(from: number, to: number, rows: number, bed: number): Sect
 }
 export function tileChart(pattern: Pattern, fit: Fit, height: number, mirror: boolean, edge = 0) {
   if (height < 1 || height > 2000 || !Number.isInteger(height))
-    throw Error('Choose 1–2,000 design rows.')
+    throw Error(msg('Choose 1–2,000 design rows.'))
   const tile = pattern.rows[0].length
   const left = Math.floor(fit.padding / 2)
   const trim = Math.floor((tile * fit.copies - fit.width + fit.padding) / 2)
@@ -94,7 +96,7 @@ export function panelProject(
   const ids = new Set(rows.flat())
   const palette = base.colors.map((c) => parseInt(c.slice(1), 16))
   if (new Set([...ids].map((i) => palette[i])).size !== ids.size)
-    throw Error('Give each yarn a distinct color before creating a panel.')
+    throw Error(msg('Give each yarn a distinct color before creating a panel.'))
   const pixels = rows.map((row) => row.map((id) => palette[id]))
   const source = yarnsFor(pixels, base.settings.mode, base.limit)
   const order = source.colors.map((c) => palette.indexOf(parseInt(c.slice(1), 16)))
@@ -131,7 +133,7 @@ export function panelProject(
 // Plan only the rows of each section so the work stays linear in garment area.
 export function sectionWork(pattern: Pattern, sections: Section[], base: Project) {
   if (!['single', 'slip'].includes(base.settings.mode))
-    throw Error('Choose Fair Isle or multicolor slip for shaped single-bed panels.')
+    throw Error(msg('Choose Fair Isle or multicolor slip for shaped single-bed panels.'))
   return sections.map(({ width, through }, i) => {
     const start = i ? sections[i - 1].through : 0
     const part = { ...pattern, rows: pattern.rows.slice(start, through) }
@@ -163,7 +165,7 @@ export function workload(job: Job, start: number, count: number) {
     count > 500000 ||
     (!job.repeat && start + count > job.passCount)
   )
-    throw Error('Choose a run of 1–500,000 passes within the job.')
+    throw Error(msg('Choose a run of 1–500,000 passes within the job.'))
   let changes = 0
   if (job.mode !== 'single') {
     let last = passAt(job, start)!.yarn
@@ -195,7 +197,7 @@ export function yarnBudget(
   meters: number,
   second = 0,
 ) {
-  if (core > stock) throw Error('The empty cone cannot weigh more than the full cone.')
+  if (core > stock) throw Error(msg('The empty cone cannot weigh more than the full cone.'))
   const estimated = (area / sampleArea) * grams
   const required = estimated * (1 + reserve / 100)
   const length = required / (100 / meters + (second ? 100 / second : 0))
@@ -208,13 +210,13 @@ export function yarnBudget(
   }
 }
 export function pickups(slots: number, count: number) {
-  if (count > slots) throw Error('More pickups than edge positions. Check the band gauge.')
+  if (count > slots) throw Error(msg('More pickups than edge positions. Check the band gauge.'))
   return Array.from({ length: count }, (_, i) => Math.floor((i * slots) / count) + 1)
 }
 export function holes(length: number, count: number, width: number, margin: number) {
   const spare = length - 2 * margin - count * width
   if (spare < count - 1)
-    throw Error('Leave at least one stitch or row between openings and room for both margins.')
+    throw Error(msg('Leave at least one stitch or row between openings and room for both margins.'))
   return Array.from({ length: count }, (_, i) => {
     const start =
       1 +
@@ -234,7 +236,9 @@ export function shapingEdges(
 ) {
   if (arm * 2 + opening >= width || neckDepth > depth || (width - opening) % 2)
     throw Error(
-      'Leave space for both shoulders. Check neck depth and use matching odd or even widths for the neck and panel.',
+      msg(
+        'Leave space for both shoulders. Check neck depth and use matching odd or even widths for the neck and panel.',
+      ),
     )
   // Worksheet for a symmetrical upper panel, bottom up. One entry per row.
   return Array.from({ length: depth }, (_, i) => {
@@ -258,7 +262,7 @@ export function transfers(from: number, to: number) {
   const count = Math.abs(to - from)
   const span = to > from ? 1 : 2
   if (!count || count > from - 1 || count * span > from)
-    throw Error('Use different widths and split large changes across several rows.')
+    throw Error(msg('Use different widths and split large changes across several rows.'))
   return Array.from({ length: count }, (_, i) =>
     to > from ? Math.round(((i + 1) * from) / (count + 1)) : Math.floor(((i + 0.5) * from) / count),
   )
@@ -268,7 +272,9 @@ export function transfers(from: number, to: number) {
 export function wedge(width: number, span: number, rows: number) {
   if (span >= width || rows % 2 || rows / 2 > span)
     throw Error(
-      'Use an even row count, one or more stitches per pair and a wedge narrower than the piece.',
+      msg(
+        'Use an even row count, one or more stitches per pair and a wedge narrower than the piece.',
+      ),
     )
   return Array.from({ length: rows / 2 }, (_, i) => {
     const held = Math.round(((i + 1) * span) / (rows / 2))

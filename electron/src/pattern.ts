@@ -1,3 +1,4 @@
+import { msg } from './i18n'
 // Rows are stored in knitting order (bottom first). Yarn IDs are zero-based.
 export type Pattern = { rows: readonly (readonly number[])[]; colors: string[] }
 export type Mode = 'slip' | 'single' | 'classic' | 'circular' | 'middle' | 'pluto'
@@ -71,7 +72,7 @@ export function plan(pattern: Pattern, settings: Settings) {
     n > (mode === 'single' || mode === 'circular' ? 2 : 6) ||
     !['single', 'slip', 'classic', 'middle', 'pluto', 'circular'].includes(mode)
   )
-    throw Error('Check the pattern width, needle position and start row.')
+    throw Error(msg('Check the pattern width, needle position and start row.'))
   // Only slip has a variable number of passes per row. Store one entry per
   // outbound/return pair and a sentinel offset after the last row.
   const pairs = mode === 'slip' ? new Uint16Array(height * n) : undefined
@@ -83,7 +84,7 @@ export function plan(pattern: Pattern, settings: Settings) {
       original.length * copies !== full ||
       original.some((y) => !Number.isInteger(y) || y < 0 || y >= colors.length)
     )
-      throw Error('Invalid stitch data.')
+      throw Error(msg('Invalid stitch data.'))
     // Stitch IDs are immutable. Palette edits change colors, never the rows.
     let row = original
     if (copies !== 1 || mirror || width !== full) {
@@ -106,13 +107,13 @@ export function plan(pattern: Pattern, settings: Settings) {
   })
   const end = settings.end ?? height
   if (!Number.isInteger(end) || end < start || end > height || (end < height && settings.repeat))
-    throw Error('Choose a valid final design row or turn off repeat.')
+    throw Error(msg('Choose a valid final design row or turn off repeat.'))
   const firstPass = starts[start - 1]
   const passCount = starts[end] - firstPass
   const cycleLength = starts[height]
   const resume = settings.resume ?? 0
   if (!Number.isSafeInteger(resume) || resume < 0 || (!settings.repeat && resume >= passCount))
-    throw Error('Choose a pass in this pattern.')
+    throw Error(msg('Choose a pass in this pattern.'))
   return {
     resume,
     end,

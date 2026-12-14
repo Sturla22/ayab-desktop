@@ -1,3 +1,4 @@
+import { msg } from './i18n'
 import { chartCorners, detectCharts, Region } from './detect'
 import { draw } from './fabric'
 import { stitchEditor } from './stitch-editor'
@@ -112,9 +113,13 @@ export function traceDialog(
     button('traceLearn').hidden = card
     button('traceSuggest').hidden = !learning
     button('traceUncertain').hidden = learning || !uncertain.length || apply.disabled
-    button('traceUncertain').textContent = 'Review ' + uncertain.length
+    button('traceUncertain').textContent = msg('Review') + ' ' + uncertain.length
     button('traceLearn').disabled = apply.disabled && !learning
-    button('traceLearn').textContent = learning ? 'Cancel key' : learned ? 'Reset key' : 'Learn key'
+    button('traceLearn').textContent = learning
+      ? msg('Cancel key')
+      : learned
+        ? msg('Reset key')
+        : msg('Learn key')
     button('traceClassify').hidden = !learning
     button('traceClassify').disabled = !learning || !chart.colors.every((_, i) => examples[i])
     element('traceInkLabel').hidden = symbols || card || fabric || colors.value !== '2'
@@ -130,11 +135,15 @@ export function traceDialog(
       element('traceFirstLabel').hidden =
       button('traceTrim').hidden =
         !card
-    button('traceTrim').textContent = trim ? 'Restore joins' : 'Trim joins'
+    button('traceTrim').textContent = trim ? msg('Restore joins') : msg('Trim joins')
     button('snapGrid').hidden = card || fabric || learning
-    button('snapGrid').textContent = snapped ? 'Revert snap' : 'Snap to grid'
+    button('snapGrid').textContent = snapped ? msg('Revert snap') : msg('Snap to grid')
     button('snapGrid').disabled = apply.disabled
-    button('findGrid').textContent = card ? 'Count rows' : fabric ? 'Find stitches' : 'Find grid'
+    button('findGrid').textContent = card
+      ? msg('Count rows')
+      : fabric
+        ? msg('Find stitches')
+        : msg('Find grid')
     colors.disabled = card || !!tile
     for (const el of [
       mode,
@@ -149,15 +158,23 @@ export function traceDialog(
       button('checkRepeat'),
     ])
       el.disabled = !!tile
-    button('extractRepeat').textContent = tile ? 'Restore chart' : 'Extract tile'
-    apply.textContent = tile ? 'Use tile' : 'Use pattern'
+    button('extractRepeat').textContent = tile ? msg('Restore chart') : msg('Extract tile')
+    apply.textContent = tile ? msg('Use tile') : msg('Use pattern')
     element('traceHint').textContent = learning
-      ? 'Select a yarn, then click a matching cell in the original chart. Include a blank if it represents a yarn.'
+      ? msg(
+          'Select a yarn, then click a matching cell in the original chart. Include a blank if it represents a yarn.',
+        )
       : card
-        ? 'Crop to the active columns, excluding side holes. Count the rows before trimming pairs of solid joining rows.'
+        ? msg(
+            'Crop to the active columns, excluding side holes. Count the rows before trimming pairs of solid joining rows.',
+          )
         : fabric
-          ? 'Crop a flat section. Check the texture estimate against your gauge. Folds can hide stitches.'
-          : 'Drag a box around a motif. Move the corners to its outer edges. Retracing resets edits.'
+          ? msg(
+              'Crop a flat section. Check the texture estimate against your gauge. Folds can hide stitches.',
+            )
+          : msg(
+              'Drag a box around a motif. Move the corners to its outer edges. Retracing resets edits.',
+            )
   }
   const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
   function proportions() {
@@ -311,7 +328,7 @@ export function traceDialog(
       } else examples.forEach((p) => highlight(p.x, p.y, '#63f4d1'))
       highlight(selected.x, sourceRow(selected.y), '#ffac23')
     }
-    fit.textContent = focus ? 'Show page' : 'Zoom to crop'
+    fit.textContent = focus ? msg('Show page') : msg('Zoom to crop')
   }
   function resize() {
     if (!photo.parentElement!.clientWidth) return
@@ -354,16 +371,16 @@ export function traceDialog(
     tools()
     editor.reset()
     if (!validCrop(corners)) {
-      message.textContent = 'Move the corners apart so the four sides do not cross.'
+      message.textContent = msg('Move the corners apart so the four sides do not cross.')
       return
     }
     if (!width.validity.valid || !height.validity.valid) {
-      message.textContent = 'Choose 2–' + bed + ' stitches and 1–2,000 rows.'
+      message.textContent = msg('Choose 2–{0} stitches and 1–2,000 rows.', bed)
       return
     }
     const cols = width.valueAsNumber
     if (mode.value === 'fabric' && !gaugeValid()) {
-      message.textContent = 'Enter a positive stitch and row gauge.'
+      message.textContent = msg('Enter a positive stitch and row gauge.')
       return
     }
     uncertain = []
@@ -372,7 +389,7 @@ export function traceDialog(
       const card = cardPattern(chart.rows, trim, first.valueAsNumber || 1)
       first.max = String(card.rows.length)
       if (!first.validity.valid) {
-        message.textContent = 'Choose a first row within the card.'
+        message.textContent = msg('Choose a first row within the card.')
         return
       }
       sourceRow = card.sourceRow
@@ -390,8 +407,12 @@ export function traceDialog(
     message.textContent =
       note ||
       (symbols
-        ? 'Check the symbols against the printed key. Select a yarn to change its color or paint cells.'
-        : 'Choose a yarn and paint to correct stitches. Adjusting the crop or settings resets edits.')
+        ? msg(
+            'Check the symbols against the printed key. Select a yarn to change its color or paint cells.',
+          )
+        : msg(
+            'Choose a yarn and paint to correct stitches. Adjusting the crop or settings resets edits.',
+          ))
   }
   function readChart(templates?: Point[], flagged?: Correction[], suggest?: Point[]) {
     return trace(
@@ -435,23 +456,24 @@ export function traceDialog(
     editor.reset()
     tools()
     showChart(0)
-    message.textContent =
-      'Click an example for yarn 1 on the original. The preview stays binary until you apply the key.'
+    message.textContent = msg(
+      'Click an example for yarn 1 on the original. The preview stays binary until you apply the key.',
+    )
   }
   function teach(p: Point) {
     const cell = cellAt(corners, bend(), width.valueAsNumber, height.valueAsNumber, p, weave)
     if (!cell) return
     const brush = editor.brush
     if (examples.some((v, i) => i !== brush && v.x === cell.x && v.y === cell.y)) {
-      message.textContent = 'That cell already represents another yarn.'
+      message.textContent = msg('That cell already represents another yarn.')
       return
     }
     examples[brush] = cell
     const next = chart.colors.findIndex((_, i) => !examples[i])
     message.textContent =
       next < 0
-        ? 'Key ready. Apply it to classify every cell.'
-        : 'Click an example for yarn ' + (next + 1) + ' on the original.'
+        ? msg('Key ready. Apply it to classify every cell.')
+        : msg('Click an example for yarn {0} on the original.', next + 1)
     tools()
     editor.palette(next >= 0 ? next : brush)
     drawSource()
@@ -466,16 +488,18 @@ export function traceDialog(
     const points: Point[] = []
     const auto = readChart(undefined, undefined, points)
     if (chart.colors.some((_, i) => !points[i])) {
-      message.textContent =
-        'Too few distinct samples. Choose examples by hand or reduce the yarn count.'
+      message.textContent = msg(
+        'Too few distinct samples. Choose examples by hand or reduce the yarn count.',
+      )
       return
     }
     examples = points
     if (mode.value !== 'symbols') chart.colors = auto.colors
     tools()
     showChart(0)
-    message.textContent =
-      'Check the outlined samples. Choose a yarn and click a different example, or apply the key.'
+    message.textContent = msg(
+      'Check the outlined samples. Choose a yarn and click a different example, or apply the key.',
+    )
   })
   on('traceUncertain', () => {
     issues = uncertain.filter((p) => chart.rows[p.y][p.x] !== p.yarn)
@@ -487,8 +511,9 @@ export function traceDialog(
     uncertain = []
     const mapped = readChart(examples, uncertain)
     if (examples.some(({ x, y }, i) => mapped.rows[y][x] !== i)) {
-      message.textContent =
-        'Two examples look identical. Pick clearer cells or adjust the threshold and teach again.'
+      message.textContent = msg(
+        'Two examples look identical. Pick clearer cells or adjust the threshold and teach again.',
+      )
       return
     }
     chart.rows = mapped.rows
@@ -498,7 +523,7 @@ export function traceDialog(
     apply.disabled = false
     tools()
     showChart()
-    message.textContent = 'Key applied. Check unusual marks and paint any corrections.'
+    message.textContent = msg('Key applied. Check unusual marks and paint any corrections.')
     if (uncertain.length) {
       issues = uncertain
       uncertain = []
@@ -518,32 +543,35 @@ export function traceDialog(
     grid.checked = true
     update(
       restoring
-        ? 'Original crop restored.'
-        : 'Check the grid overlay. Revert snap restores the previous crop.',
+        ? msg('Original crop restored.')
+        : msg('Check the grid overlay. Revert snap restores the previous crop.'),
       true,
     )
   })
   on('followFabric', () => {
     if (weave) {
       weave = undefined
-      update('Straight grid restored.')
+      update(msg('Straight grid restored.'))
       return
     }
     weave = followFabric(image, corners, width.valueAsNumber, height.valueAsNumber)
     if (!weave) {
-      message.textContent =
-        'No stable loop texture found. Try a smaller flat section and check the stitch count.'
+      message.textContent = msg(
+        'No stable loop texture found. Try a smaller flat section and check the stitch count.',
+      )
       return
     }
     grid.checked = true
     update(
-      'Grid follows the fabric texture. Check the curves against the photo. Press Follow stitches again to undo.',
+      msg(
+        'Grid follows the fabric texture. Check the curves against the photo. Press Follow stitches again to undo.',
+      ),
     )
   })
   on('fitGauge', () => {
     if (validCrop(corners) && width.validity.valid && gaugeValid()) {
       proportions()
-      update('Rows fitted to the crop and gauge.')
+      update(msg('Rows fitted to the crop and gauge.'))
     }
   })
   on('traceTrim', () => {
@@ -551,8 +579,8 @@ export function traceDialog(
     first.value = '1'
     update(
       trim
-        ? 'Removed pairs of fully punched rows where present. Check the new row count.'
-        : 'Joining rows restored.',
+        ? msg('Removed pairs of fully punched rows where present. Check the new row count.')
+        : msg('Joining rows restored.'),
     )
   })
   for (const el of [curve, paper, ink, invert, first, gaugeX, gaugeY])
@@ -563,8 +591,10 @@ export function traceDialog(
     tools()
     drawSource()
     message.textContent = open
-      ? 'Find a repeat or set its size. Check stitches compares corresponding cells across copies.'
-      : 'Choose a yarn to paint corrections.'
+      ? msg(
+          'Find a repeat or set its size. Check stitches compares corresponding cells across copies.',
+        )
+      : msg('Choose a yarn to paint corrections.')
   }
   on('traceAdjust', () => repeatTab(false))
   on('traceRepeats', () => repeatTab(true))
@@ -574,20 +604,20 @@ export function traceDialog(
     high.value = String(y)
     message.textContent =
       x === output.width && y === output.height
-        ? 'No smaller repeat found. Enter a known repeat size to check it.'
-        : 'Suggested ' +
-          x +
-          ' × ' +
-          y +
-          ' tile. Check for intentional differences before extracting.'
+        ? msg('No smaller repeat found. Enter a known repeat size to check it.')
+        : msg(
+            'Suggested {0} × {1} tile. Check for intentional differences before extracting.',
+            x,
+            y,
+          )
   })
   function validRepeat() {
     if (!across.validity.valid || !high.validity.valid) {
-      message.textContent = 'Choose a repeat size inside the chart.'
+      message.textContent = msg('Choose a repeat size inside the chart.')
       return false
     }
     if (across.valueAsNumber === output.width && high.valueAsNumber === output.height) {
-      message.textContent = 'Find a repeat or enter a smaller width or height.'
+      message.textContent = msg('Find a repeat or enter a smaller width or height.')
       return false
     }
     return true
@@ -598,20 +628,18 @@ export function traceDialog(
     drawSource()
     marker.hidden = !point
     if (!point) {
-      message.textContent = 'Review complete. Choose a yarn to paint any further corrections.'
+      message.textContent = msg('Review complete. Choose a yarn to paint any further corrections.')
       return
     }
     const { x, y, yarn } = point
-    element('reviewCount').textContent = issue + 1 + ' of ' + issues.length
-    element('reviewPosition').textContent =
-      'Column ' +
-      (x + 1) +
-      ' · Row ' +
-      (output.height - y) +
-      ' · Yarn ' +
-      (chart.rows[y][x] + 1) +
-      ' → ' +
-      (yarn + 1)
+    element('reviewCount').textContent = msg('{0} of {1}', issue + 1, issues.length)
+    element('reviewPosition').textContent = msg(
+      'Column {0} · Row {1} · Yarn {2} → {3}',
+      x + 1,
+      output.height - y,
+      chart.rows[y][x] + 1,
+      yarn + 1,
+    )
     Object.assign(marker.style, {
       left: (100 * x) / output.width + '%',
       top: (100 * y) / output.height + '%',
@@ -620,20 +648,23 @@ export function traceDialog(
     })
     marker.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     message.textContent = repeats
-      ? 'Matching stitches are outlined in green. Accept yarn ' +
-        (yarn + 1) +
-        ' or keep this stitch.'
-      : 'Check the highlighted stitch against the original. Accept yarn ' +
-        (yarn + 1) +
-        ' or keep the current yarn.'
+      ? msg(
+          'Matching stitches are outlined in green. Accept yarn {0} or keep this stitch.',
+          yarn + 1,
+        )
+      : msg(
+          'Check the highlighted stitch against the original. Accept yarn {0} or keep the current yarn.',
+          yarn + 1,
+        )
   }
   on('checkRepeat', () => {
     if (!validRepeat()) return
     stopReview()
     issues = checkRepeat(chart.rows, across.valueAsNumber, high.valueAsNumber)
     if (!issues.length) {
-      message.textContent =
-        'No clear outliers. At least three copies with a strong majority are needed.'
+      message.textContent = msg(
+        'No clear outliers. At least three copies with a strong majority are needed.',
+      )
       return
     }
     review()
@@ -653,13 +684,14 @@ export function traceDialog(
     if (tile) {
       chart.rows = tile
       tile = undefined
-      message.textContent = 'Full chart restored.'
+      message.textContent = msg('Full chart restored.')
     } else {
       if (!validRepeat()) return
       tile = chart.rows
       chart.rows = extractRepeat(tile, across.valueAsNumber, high.valueAsNumber)
-      message.textContent =
-        'Previewing the lower-left tile. Restore chart to edit, or use this tile as your pattern.'
+      message.textContent = msg(
+        'Previewing the lower-left tile. Restore chart to edit, or use this tile as your pattern.',
+      )
     }
     tools()
     showChart()
@@ -828,10 +860,12 @@ export function traceDialog(
         : (choices[0] ?? [])
     if (!cols || !rows) {
       message.textContent = fabric
-        ? 'No regular knit texture found. Enter the width and use Fit rows.'
+        ? msg('No regular knit texture found. Enter the width and use Fit rows.')
         : card
-          ? 'No clear hole spacing. Crop to the active columns and enter the row count.'
-          : 'No clear grid. Tighten the crop to the outside edges or enter the stitch and row counts.'
+          ? msg('No clear hole spacing. Crop to the active columns and enter the row count.')
+          : msg(
+              'No clear grid. Tighten the crop to the outside edges or enter the stitch and row counts.',
+            )
       return
     }
     if (mode.value === 'art') {
@@ -845,19 +879,20 @@ export function traceDialog(
     height.value = String(rows)
     grid.checked = true
     update(
-      'Estimated ' +
-        cols +
-        ' stitches by ' +
-        rows +
-        ' rows. ' +
-        (choices.length > 1
-          ? 'Nearby crops also suggest ' +
-            choices
-              .slice(1)
-              .map((size) => size.join(' × '))
-              .join(' or ') +
-            '. Check the overlay.'
-          : 'Check the grid against the original.'),
+      msg(
+        'Estimated {0} stitches by {1} rows. {2}',
+        cols,
+        rows,
+        choices.length > 1
+          ? msg(
+              'Nearby crops also suggest {0}. Check the overlay.',
+              choices
+                .slice(1)
+                .map((size) => size.join(' × '))
+                .join(' ' + msg('or') + ' '),
+            )
+          : msg('Check the grid against the original.'),
+      ),
     )
     return true
   }
@@ -872,22 +907,25 @@ export function traceDialog(
       focus = undefined
       regions ??= detectCharts(image)
       regionList.replaceChildren(
-        new Option(regions.length ? 'Select a chart…' : 'No charts found', ''),
+        new Option(regions.length ? msg('Select a chart…') : msg('No charts found'), ''),
       )
       regions.forEach((r, i) =>
         regionList.add(
-          new Option('Chart ' + (i + 1) + ' · ' + r.w + ' × ' + r.h + ' px', String(i)),
+          new Option(msg('Chart') + ' ' + (i + 1) + ' · ' + r.w + ' × ' + r.h + ' px', String(i)),
         ),
       )
       regionList.disabled = !regions.length
       message.textContent = regions.length
-        ? 'Select a numbered region or crop by hand. Choosing a new region replaces your edits.'
-        : 'Choose Crop by hand to trace a photograph or a single design.'
+        ? msg(
+            'Select a numbered region or crop by hand. Choosing a new region replaces your edits.',
+          )
+        : msg('Choose Crop by hand to trace a photograph or a single design.')
       resize()
     }
     if (name === 'adjust') {
-      message.textContent =
-        'Check the grid against the original. Adjust the corners or counts before correcting stitches.'
+      message.textContent = msg(
+        'Check the grid against the original. Adjust the corners or counts before correcting stitches.',
+      )
       resize()
     }
     if (name === 'knit') {
@@ -901,19 +939,24 @@ export function traceDialog(
       for (const id of [...used].sort((a, b) => a - b)) {
         const yarn = document.createElement('span')
         yarn.style.setProperty('--yarn', chart.colors[id])
-        yarn.textContent = 'Yarn ' + (id + 1) + ' · ' + chart.colors[id]
+        yarn.textContent = msg('Yarn {0} · {1}', id + 1, chart.colors[id])
         palette.append(yarn)
       }
-      element('knitSummary').textContent =
-        w + ' stitches × ' + h + ' rows · ' + used.size + ' yarns'
+      element('knitSummary').textContent = msg(
+        '{0} stitches × {1} rows · {2} yarns',
+        w,
+        h,
+        used.size,
+      )
       draw(
         sample,
         { width: w, height: h, rows: [...chart.rows].reverse(), colors: chart.colors },
         true,
         Math.min(1100 / w, 850 / h),
       )
-      message.textContent =
-        'Check the colors and orientation. This preview does not start a machine.'
+      message.textContent = msg(
+        'Check the colors and orientation. This preview does not start a machine.',
+      )
     }
   }
   function chooseRegion(index: number) {
@@ -930,12 +973,11 @@ export function traceDialog(
     update()
     if (findGrid()) {
       button('snapGrid').click()
-      message.textContent =
-        'Estimated ' +
-        width.value +
-        ' × ' +
-        height.value +
-        '. Check the grid against the photo. Revert snap restores the crop.'
+      message.textContent = msg(
+        'Estimated {0} × {1}. Check the grid against the photo. Revert snap restores the crop.',
+        width.value,
+        height.value,
+      )
     }
     focus = [...corners]
     drawSource()

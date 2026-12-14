@@ -652,6 +652,7 @@ footer strong {
   border-radius: 9px;
 }
 #play {
+  flex-shrink: 0;
   min-width: 181px;
 }
 dialog {
@@ -886,7 +887,7 @@ header button {
     gap: 3px;
   }
   #device {
-    max-width: 150px;
+    max-width: 200px;
     margin: 0;
   }
 }
@@ -969,6 +970,14 @@ dialog .actions,
 }
 #coils {
   grid-template-columns: repeat(8, 1fr);
+}
+dialog .actions button,
+dialog button.full {
+  min-height: var(--target);
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: 6px;
 }
 dialog button:not(.primary, [aria-label]) {
   background: #f1f6f6;
@@ -1893,9 +1902,6 @@ body:has(#station:not([hidden])) footer {
   #edit span,
   #traceFile span {
     display: none;
-  }
-  #device {
-    max-width: 138px;
   }
 }
 #motifLibrary {

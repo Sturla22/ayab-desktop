@@ -1,3 +1,4 @@
+import { msg } from './i18n'
 import { app, BrowserWindow, ipcMain, shell, dialog, powerSaveBlocker } from 'electron'
 import WebSocket from 'ws'
 import { services, flashing, serialPorts } from './services'
@@ -34,7 +35,7 @@ function stop() {
   else if (device?.isOpen) device.drain(() => device.close())
 }
 function start(path: string, pattern: Pattern, settings: Settings, testing: boolean) {
-  if (port || flashing) throw Error('A job is already running.')
+  if (port || flashing) throw Error(msg('A job is already running.'))
   const job = plan(pattern, settings)
   const device = /^wss?:\/\//.test(path)
     ? new WebSocket(path, { handshakeTimeout: 10000 })
@@ -62,7 +63,7 @@ function start(path: string, pattern: Pattern, settings: Settings, testing: bool
   let since = Date.now()
   const report = () => win.webContents.send('progress', driver.status())
   device.on('error', fail)
-  device.on('close', () => fail(Error('Controller disconnected. Stop the carriage.')))
+  device.on('close', () => fail(Error(msg('Controller disconnected. Stop the carriage.'))))
   const receive = (bytes: Buffer) => {
     if (port !== device) return
     try {
@@ -95,7 +96,7 @@ function start(path: string, pattern: Pattern, settings: Settings, testing: bool
         ['info', 'init', 'start', 'select', 'flush', 'testing'].includes(driver.phase) &&
         Date.now() - since > 12000
       )
-        return fail(Error('No reply from the controller. Check the port and API version.'))
+        return fail(Error(msg('No reply from the controller. Check the port and API version.')))
       if (driver.phase === 'info' || driver.phase === 'flush') driver.info()
     }, 500)
   }
@@ -112,7 +113,7 @@ ipcMain.handle(
   'start',
   async (_, path: string, pattern: Pattern, settings: Settings, testing = false) => {
     if (!/^wss?:\/\//.test(path) && !(await serialPorts()).includes(path))
-      throw Error('Refresh ports and choose a connected controller.')
+      throw Error(msg('Refresh ports and choose a connected controller.'))
     start(path, pattern, settings, testing)
   },
 )
@@ -139,7 +140,7 @@ ipcMain.handle('user-guide', async (_, topic: string, locale: string) => {
     })
   }
   const guide = guideWindow
-  const language = require('./catalog.json').strings[0].includes(locale) ? locale : 'en_US'
+  const language = require('./catalog.json').locales.includes(locale) ? locale : 'en_US'
   await guide.loadFile(join(__dirname, language + '.user-guide.html'), { hash: topic })
   if (!guide.isDestroyed()) guide.show()
 })
@@ -181,9 +182,9 @@ app.whenReady().then(() => {
     if (
       port &&
       dialog.showMessageBoxSync(win, {
-        message: 'Disconnect the knitting machine?',
-        detail: 'Stop the carriage before disconnecting.',
-        buttons: ['Stay connected', 'Disconnect'],
+        message: msg('Disconnect the knitting machine?'),
+        detail: msg('Stop the carriage before disconnecting.'),
+        buttons: [msg('Stay connected'), msg('Disconnect')],
         cancelId: 0,
       }) !== 1
     ) {

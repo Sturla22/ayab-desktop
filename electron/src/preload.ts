@@ -7,7 +7,9 @@ const bridge = {
     ipcRenderer.invoke('start', path, p, s, testing),
   command: (code: number, ...args: number[]) => ipcRenderer.invoke('command', code, ...args),
   discover: (): Promise<string[]> => ipcRenderer.invoke('discover'),
-  catalog: (): Promise<{ names: string[]; strings: string[][] }> => ipcRenderer.invoke('catalog'),
+  language: (locale: string): Promise<Record<string, string>> =>
+    ipcRenderer.invoke('language', locale),
+  catalog: (): Promise<{ names: string[]; locales: string[] }> => ipcRenderer.invoke('catalog'),
   history: (): Promise<string[]> => ipcRenderer.invoke('history'),
   initial: (): Promise<string> => ipcRenderer.invoke('initial'),
   image: (path: string): Promise<{ bytes: Uint8Array<ArrayBuffer>; name: string }> =>
@@ -22,9 +24,9 @@ const bridge = {
     available: boolean
   }> => ipcRenderer.invoke('check'),
   download: () => ipcRenderer.invoke('download'),
-  flash: (port: string, choice: string): Promise<string> =>
+  flash: (port: string, choice: string): Promise<boolean> =>
     ipcRenderer.invoke('flash', port, choice),
-  feedback: (title: string, body: string): Promise<string> =>
+  feedback: (title: string, body: string): Promise<{ created: boolean; message: string }> =>
     ipcRenderer.invoke('feedback', title, body),
   stop: (): Promise<void> => ipcRenderer.invoke('stop'),
   userGuide: (topic: string, locale: string): Promise<void> =>

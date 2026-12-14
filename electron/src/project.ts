@@ -1,3 +1,4 @@
+import { msg } from './i18n'
 import { indexPixels, plan, type Mode, type Settings } from './pattern'
 
 export type Section = { through: number; width: number }
@@ -52,11 +53,11 @@ export function sectionsFor(text: string, height: number, bed: number) {
       width > bed
     )
       throw Error(
-        'Enter increasing end rows up to ' +
-          height +
-          ' and widths of 2–' +
-          bed +
-          ' needles, one pair per line.',
+        msg(
+          'Enter increasing end rows up to {0} and widths of 2–{1} needles, one pair per line.',
+          height,
+          bed,
+        ),
       )
     sections.push({ through, width })
   }
@@ -73,7 +74,7 @@ export function sectionSettings(
   const bed = s.machine === 2 ? 112 : 200
   const left = Math.ceil((bed - width) / 2)
   if (width > designWidth * s.copies && ['single', 'slip'].includes(s.mode))
-    throw Error('Increase Repeats to cover ' + width + ' needles before loading this section.')
+    throw Error(msg('Increase Repeats to cover {0} needles before loading this section.', width))
   return {
     ...s,
     start: index ? sections[index - 1].through + 1 : 1,
@@ -90,7 +91,7 @@ function integer(n: number, min: number, max: number) {
 }
 export function validateProject(p: Project, machines: number[]) {
   const invalid = () => {
-    throw Error('Invalid or incompatible AYAB project. Choose an intact version 1 project.')
+    throw Error(msg('Invalid or incompatible AYAB project. Choose an intact version 1 project.'))
   }
   if (
     p?.version !== 1 ||

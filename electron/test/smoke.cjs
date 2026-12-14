@@ -974,7 +974,9 @@ async function calculatorChecks(win, shot, app, profile) {
   await win.click('#forward')
   await win.click('#play')
   await win.click('#okay')
-  assert.match(await win.innerText('#size'), /50 stitches/)
+  await win.waitForFunction(() =>
+    document.getElementById('size').textContent.includes('50 stitches'),
+  )
   assert.match(await win.innerText('#row'), /Row 9/)
   await win.click('#projects')
   await win.click('#undoPanel')
@@ -1062,6 +1064,27 @@ async function guideChecks(app, win) {
     await win.selectOption('#language', locale)
     await win.click('#prefsDone')
     await win.waitForSelector('html[lang="' + locale.replace('_', '-') + '"]')
+    const english = locale.startsWith('en_')
+    assert.equal((await win.textContent('#open')) === 'Open image', english, locale)
+    assert.equal(await win.inputValue('#mode'), 'slip')
+    assert.equal((await win.textContent('#action')) === 'Load yarn 1', english, locale)
+    assert.equal((await win.getAttribute('#notes', 'placeholder')).split('\n').length, 2, locale)
+    assert.equal((await win.getAttribute('#prefs', 'title')) === 'Preferences', english, locale)
+    if (english)
+      assert.equal(
+        await win.textContent('#mode option[value="slip"]'),
+        locale === 'en_GB' ? 'Multicolour slip' : 'Multicolor slip',
+      )
+    if (process.env.SHOT_DIR && ['is_IS', 'de_DE', 'ja_JP'].includes(locale))
+      await win.screenshot({ path: path.join(process.env.SHOT_DIR, 'desktop-' + locale + '.png') })
+    await win.click('#calculate')
+    assert.equal(await win.getAttribute('#calculators', 'data-topic'), 'fit-pattern')
+    assert.equal(
+      (await win.textContent('#calculators nav button:first-of-type')) === 'Fit pattern',
+      english,
+      locale,
+    )
+    await win.keyboard.press('Escape')
     await win.keyboard.press('F1')
     await guide.waitForSelector('html[lang="' + locale.replace('_', '-') + '"] #start.current')
     assert.equal(await guide.locator('nav a').count(), ids.length)

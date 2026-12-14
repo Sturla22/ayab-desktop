@@ -1,3 +1,4 @@
+import { msg, setMessages } from './i18n'
 import { app, ipcMain, shell, dialog, BrowserWindow } from 'electron'
 import { join, basename, resolve } from 'node:path'
 import { Asset, Release, github, unoRelease, downloadUno } from './releases'
@@ -24,7 +25,7 @@ async function history(): Promise<string[]> {
   }
 }
 async function open(path: string) {
-  if (!extension.test(path)) throw Error('Choose a pattern or image file.')
+  if (!extension.test(path)) throw Error(msg('Choose a pattern or image file.'))
   const bytes = /\.(tiff?|cut|stp|pat)$/i.test(path)
     ? (await run(helper, ['convert', path], { encoding: 'buffer', maxBuffer: 16000000 })).stdout
     : await readFile(path)
@@ -86,7 +87,14 @@ export function services(win: BrowserWindow, busy: () => boolean) {
       return { path: p.path, uno, label }
     }),
   )
-  ipcMain.handle('catalog', () => require('./catalog.json'))
+  const catalog = require('./catalog.json')
+  ipcMain.handle('catalog', () => catalog)
+  ipcMain.handle('language', (_, locale: string) => {
+    const messages =
+      catalog.locales.includes(locale) && locale !== 'en_US' ? require('./' + locale + '.json') : {}
+    setMessages(messages)
+    return messages
+  })
   ipcMain.handle('discover', discover)
   ipcMain.handle('history', history)
   ipcMain.handle('initial', () => {
@@ -119,19 +127,25 @@ export function services(win: BrowserWindow, busy: () => boolean) {
         ['issue', 'create', '--repo', desktop, '--title', subject, '--body', content],
         { timeout: 30000, windowsHide: true },
       )
-      return 'Issue created. ' + stdout.trim()
+      return { created: true, message: msg('Issue created. {0}', stdout.trim()) }
     } catch {
       await shell.openExternal(
         issues + '?' + new URLSearchParams({ title: subject, body: content }),
       )
-      return 'Check for an existing issue and review the draft on GitHub before submitting.'
+      return {
+        created: false,
+        message: msg(
+          'Check for an existing issue and review the draft on GitHub before submitting.',
+        ),
+      }
     }
   })
   ipcMain.handle('flash', async (_, port: string, choice: string) => {
     const asset = update
     const board = choice === 'esp32c3' ? 'esp32c3' : 'uno'
-    if (!['uno', 'esp32c3', 'release'].includes(choice)) throw Error('Choose a firmware version.')
-    if (choice === 'release' && !asset) throw Error('Check for firmware updates first.')
+    if (!['uno', 'esp32c3', 'release'].includes(choice))
+      throw Error(msg('Choose a firmware version.'))
+    if (choice === 'release' && !asset) throw Error(msg('Check for firmware updates first.'))
     const release = choice === 'release' ? asset : undefined
     const source = release
       ? 'Uno R3 · ' + release.browser_download_url.split('/').at(-2)
@@ -139,32 +153,34 @@ export function services(win: BrowserWindow, busy: () => boolean) {
         ? 'Uno R3 · 1.0.0'
         : 'ESP32-C3 · 1.11.1'
     const device = (await SerialPort.list()).find((p) => p.path === port)
-    if (!device) throw Error('Select a connected USB port.')
+    if (!device) throw Error(msg('Select a connected USB port.'))
     const knownUno =
       ['2341', '2a03'].includes(device.vendorId?.toLowerCase() ?? '') && device.productId === '0043'
     if (knownUno && board !== 'uno')
-      throw Error('This port belongs to an Uno R3. Choose an Uno image.')
+      throw Error(msg('This port belongs to an Uno R3. Choose an Uno image.'))
     const identity = knownUno
       ? 'Arduino Uno R3'
-      : device.manufacturer?.trim() || 'Unidentified USB board'
-    if (flashing || busy()) throw Error('Disconnect the active job or hardware test first.')
+      : device.manufacturer?.trim() || msg('Unidentified USB board')
+    if (flashing || busy()) throw Error(msg('Disconnect the active job or hardware test first.'))
     flashing = true
     let temp: string | undefined
     try {
       const { response } = await dialog.showMessageBox(win, {
-        message: 'Replace the firmware on ' + port + '?',
+        message: msg('Replace the firmware on {0}?', port),
         detail:
           identity +
           ' · ' +
           port +
-          '\nInstall ' +
-          source +
-          '. Verify the board and keep it connected until flashing completes.',
-        buttons: ['Cancel', 'Flash firmware'],
+          '\n' +
+          msg(
+            'Install {0}. Verify the board and keep it connected until flashing completes.',
+            source,
+          ),
+        buttons: [msg('Cancel'), msg('Flash firmware')],
         defaultId: 0,
         cancelId: 0,
       })
-      if (!response) return 'Cancelled'
+      if (!response) return false
       let file = join(tools, board === 'uno' ? 'uno.hex' : 'esp32c3.bin')
       if (release) {
         const bytes = await downloadUno(release)
@@ -173,7 +189,7 @@ export function services(win: BrowserWindow, busy: () => boolean) {
         await writeFile(file, bytes)
       }
       await run(helper, ['flash', board, port, file], { windowsHide: true })
-      return 'Flashing complete.'
+      return true
     } finally {
       flashing = false
       if (temp) await rm(temp, { recursive: true, force: true })

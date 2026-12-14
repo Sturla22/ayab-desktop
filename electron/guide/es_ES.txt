@@ -16,19 +16,19 @@ En la máquina
 Tu primera muestra
 Prueba un motivo pequeño en pantalla antes de conectar la máquina. Aprenderás dónde consultar el hilo que debes usar, la dirección del carro y la fila actual.
 <strong>Primera muestra</strong>16 puntos × 12 filas<br />Jacquard a dos colores (Fair Isle)<br />La fila 1 está abajo.
-Guarda tu trabajo con <b>Project → Save project file</b>. Al abrir una muestra, esta sustituye al borrador actual.
-Comprueba que en la barra de herramientas superior aparezca <b>Simulation</b>. Si aparece un puerto, haz clic en él, borra la dirección WebSocket, selecciona <b>Simulation</b> y elige <b>Use connection</b>.
-Abre <b>Library → Try a first swatch</b>. Elige <b>Chart</b> para ver cada punto o <b>Fabric</b> para hacerte una idea del aspecto del tejido.
-Pulsa la flecha derecha para avanzar una pasada. Observa el cambio de dirección en la parte inferior. Elige <b>Start simulation</b> o <b>Resume</b> para iniciar la reproducción y <b>Pause</b> para detenerla.
+Guarda tu trabajo con <b>Proyecto → Guardar archivo de proyecto</b>. Al abrir una muestra, esta sustituye al borrador actual.
+Comprueba que en la barra de herramientas superior aparezca <b>Simulación</b>. Si aparece un puerto, haz clic en él, borra la dirección WebSocket, selecciona <b>Simulación</b> y elige <b>Usar conexión</b>.
+Abre <b>Biblioteca → Probar una primera muestra</b>. Elige <b>Gráfico</b> para ver cada punto o <b>Tejido</b> para hacerte una idea del aspecto del tejido.
+Pulsa la flecha derecha para avanzar una pasada. Observa el cambio de dirección en la parte inferior. Elige <b>Iniciar simulación</b> o <b>Reanudar</b> para iniciar la reproducción y <b>Pausa</b> para detenerla.
 Pulsa <b>F1</b> en AYAB para consultar la ayuda de la herramienta que estés usando. Mantén esta ventana junto al diseño. Al abrir la ayuda, la reproducción continúa y el controlador sigue funcionando.
 A continuación, prueba a <a href="#trace">calcar un gráfico impreso</a> o a <a href="#fit-pattern">ajustar un motivo a un panel</a>.
 
 [controls]
 Texto, zoom y atajos de teclado
-Elige <b>Aa</b> en la barra de herramientas principal para ampliar las etiquetas y los controles. Esta guía tiene su propio botón <b>Aa</b>. Con la máquina parada, selecciona <b>Help (?) → Take the tour</b> para conocer los controles paso a paso.
+Elige <b>Aa</b> en la barra de herramientas principal para ampliar las etiquetas y los controles. Esta guía tiene su propio botón <b>Aa</b>. Con la máquina parada, selecciona <b>Ayuda (?) → Iniciar visita guiada</b> para conocer los controles paso a paso.
 <b>100%</b> ajusta el diseño al espacio disponible. Usa <b>+</b> para ver los detalles. Si el motivo es muy alto, la tabla de pasadas puede situarse a su lado.
-<b>Enlarge preview</b>, junto a los botones de zoom, oculta el panel lateral y el de pasadas. Vuelve a pulsarlo para mostrarlos de nuevo.
-<b>Full-screen knitting</b>, junto a los controles inferiores, permite ver mejor el hilo y la dirección desde lejos. Elige <b>Back to design</b> para volver al diseño.
+<b>Ampliar vista previa</b>, junto a los botones de zoom, oculta el panel lateral y el de pasadas. Vuelve a pulsarlo para mostrarlos de nuevo.
+<b>Tejido a pantalla completa</b>, junto a los controles inferiores, permite ver mejor el hilo y la dirección desde lejos. Elige <b>Volver al diseño</b> para volver al diseño.
 En la pantalla de diseño
 Tecla
 Acción
@@ -50,87 +50,87 @@ En el <a href="#editing">editor de puntos</a>, las flechas mueven el cursor y la
 
 [projects]
 Guardar y volver a abrir el trabajo
-Usa <b>Project → Save project file</b> para conservar una copia editable antes de abrir otro diseño. Elige <b>Open project file</b> o arrastra a AYAB el archivo <code>.ayab.json</code> guardado.
+Usa <b>Proyecto → Guardar archivo de proyecto</b> para conservar una copia editable antes de abrir otro diseño. Elige <b>Abrir archivo de proyecto</b> o arrastra a AYAB el archivo <code>.ayab.json</code> guardado.
 ¿Qué archivo conviene conservar?
 Archivo de proyecto
 Incluye la imagen de los puntos, la paleta, los ajustes, la colocación, la densidad de la muestra, las secciones, las etiquetas de los hilos, los guiahílos, las notas por fila y la pasada actual. Conserva la fotografía original por separado.
 Exportación a PNG
 Guarda el gráfico con un píxel por punto, incluidas las repeticiones, el recorte y los reflejos actuales. Úsalo para compartir el diseño o abrirlo en otro editor. Si necesitas las instrucciones, guarda también el proyecto.
 Borrador automático
-El último diseño vuelve a abrirse en este ordenador en modo Simulation, en la última pasada. El historial para deshacer cambios y las modificaciones pendientes de confirmación en un cuadro de diálogo son temporales. La biblioteca de motivos y el inventario de conos se guardan en este ordenador.
-Para retomar una labor a máquina sin terminar, usa <b>Project → Recover last machine session</b>. Consulta <a href="#recovery">Reanudar tras un error</a> antes de volver a conectarte.
+El último diseño vuelve a abrirse en este ordenador en modo Simulación, en la última pasada. El historial para deshacer cambios y las modificaciones pendientes de confirmación en un cuadro de diálogo son temporales. La biblioteca de motivos y el inventario de conos se guardan en este ordenador.
+Para retomar una labor a máquina sin terminar, usa <b>Proyecto → Recuperar la última sesión en la máquina</b>. Consulta <a href="#recovery">Reanudar tras un error</a> antes de volver a conectarte.
 
 [images]
 Abrir una imagen o un ejemplo
-Usa <b>Cargar archivo de imagen</b>, arrastra un archivo al diseño o pega un mapa de bits. En <b>Library</b> encontrarás los motivos incluidos y los archivos recientes.
+Usa <b>Abrir imagen</b>, arrastra un archivo al diseño o pega un mapa de bits. En <b>Biblioteca</b> encontrarás los motivos incluidos y los archivos recientes.
 Si la imagen ya está a escala de puntos, usa un PNG de colores planos. Cada píxel equivale a un punto. La línea inferior de la imagen se convierte en la fila 1.
 Para fotos, archivos JPEG, imágenes demasiado grandes o páginas con varios motivos, usa la herramienta de <a href="#trace">calco</a>. Las herramientas de calco se abren automáticamente con los JPEG y las imágenes demasiado grandes.
 AYAB también abre archivos WebP, GIF, BMP, TIFF, PAT, STP y CUT. Coloca el PAL correspondiente en la misma carpeta que el archivo CUT.
-Utiliza de 2 a 200 puntos de ancho, hasta 112 en la KH-270, y un máximo de 2000 filas de diseño. Si el motivo repetido es muy ancho, extrae primero un solo módulo. Respeta el número de hilos del modo elegido y comprueba el resultado en <b>Chart</b>.
+Utiliza de 2 a 200 puntos de ancho, hasta 112 en la KH-270, y un máximo de 2000 filas de diseño. Si el motivo repetido es muy ancho, extrae primero un solo módulo. Respeta el número de hilos del modo elegido y comprueba el resultado en <b>Gráfico</b>.
 Si desaparecen los detalles finos, comprueba el número de hilos y la imagen original. Los bordes difuminados y la compresión pueden introducir colores adicionales. Usa el <a href="#editing">editor de píxeles</a> para corregir puntos sueltos.
 
 [trace]
 Calcar una foto o un gráfico
-Usa <b>Trace</b> para convertir una imagen en una cuadrícula de puntos en este ordenador. Sigue los cuatro pasos en orden. Conserva la foto original para hacer ajustes más adelante.
-<b>Choose.</b> Elige una zona numerada o <b>Crop by hand</b>. Arrastra las cuatro esquinas hasta los bordes de los puntos. Deja fuera los márgenes de la página, los números de fila y las leyendas. Algunas imágenes se abren directamente en Adjust.
-<b>Adjust.</b> Selecciona uno de los tipos de original que se describen más abajo. Comprueba la cuadrícula en el centro y en las cuatro esquinas. Si se desvía, revisa primero los recuentos de puntos y filas y luego las esquinas. Prueba <b>Even lighting</b> si hay sombras o <b>Page curve</b> si la página está curvada.
-<b>Correct.</b> Revisa los puntos dudosos con <b>Review</b>. Acepta una sugerencia, conserva el punto o <a href="#editing">pinta la corrección</a>. Vuelve a Adjust para trabajar con <a href="#symbols">símbolos y repeticiones</a>.
-<b>Knit.</b> Comprueba la vista previa y la orientación. Elige <b>Use pattern</b> o <b>Use tile</b>. Se abrirá el diseño para que puedas configurarlo sin poner en marcha la máquina.
+Usa <b>Calcar</b> para convertir una imagen en una cuadrícula de puntos en este ordenador. Sigue los cuatro pasos en orden. Conserva la foto original para hacer ajustes más adelante.
+<b>Elegir.</b> Elige una zona numerada o <b>Recortar a mano</b>. Arrastra las cuatro esquinas hasta los bordes de los puntos. Deja fuera los márgenes de la página, los números de fila y las leyendas. Algunas imágenes se abren directamente en Ajustar.
+<b>Ajustar.</b> Selecciona uno de los tipos de original que se describen más abajo. Comprueba la cuadrícula en el centro y en las cuatro esquinas. Si se desvía, revisa primero los recuentos de puntos y filas y luego las esquinas. Prueba <b>Uniformar la iluminación</b> si hay sombras o <b>Curvatura de la página</b> si la página está curvada.
+<b>Corregir.</b> Revisa los puntos dudosos con <b>Revisar</b>. Acepta una sugerencia, conserva el punto o <a href="#editing">pinta la corrección</a>. Vuelve a Ajustar para trabajar con <a href="#symbols">símbolos y repeticiones</a>.
+<b>Tejer.</b> Comprueba la vista previa y la orientación. Elige <b>Usar motivo</b> o <b>Usar motivo base</b>. Se abrirá el diseño para que puedas configurarlo sin poner en marcha la máquina.
 Termina el recorte y el ajuste de la cuadrícula antes de asociar los símbolos a los hilos o pintar. Si vuelves a calcar la imagen, puedes perder esas correcciones.
 Elegir el tipo de original
 Cuadros impresos
-Prueba <b>Find grid</b>. Si el gráfico es muy tenue o muy alto, introduce a mano el número de puntos y filas. Si hay un pequeño desplazamiento, prueba <b>Snap to grid</b> y comprueba cómo se superpone la cuadrícula.
+Prueba <b>Buscar cuadrícula</b>. Si el gráfico es muy tenue o muy alto, introduce a mano el número de puntos y filas. Si hay un pequeño desplazamiento, prueba <b>Ajustar a la cuadrícula</b> y comprueba cómo se superpone la cuadrícula.
 Símbolos del gráfico
 Elige el número de hilos y <a href="#symbols">define la leyenda</a> con ejemplos del propio gráfico.
 Tarjeta perforada
-Deja fuera del recorte los orificios laterales. Comprueba las dimensiones predeterminadas de 24 × 60 y prueba <b>Count rows</b>. Revisa las filas eliminadas por <b>Trim joins</b> antes de indicar la primera fila contando desde abajo.
+Deja fuera del recorte los orificios laterales. Comprueba las dimensiones predeterminadas de 24 × 60 y prueba <b>Contar filas</b>. Revisa las filas eliminadas por <b>Recortar uniones</b> antes de indicar la primera fila contando desde abajo.
 Tejido de punto
-Usa una zona plana y con iluminación uniforme. Introduce la densidad medida y prueba <b>Find stitches</b> o indica un ancho conocido y elige <b>Fit rows</b>. <b>Follow stitches</b> es una función experimental. Revisa a simple vista los pliegues y las filas curvas.
+Usa una zona plana y con iluminación uniforme. Introduce la densidad medida y prueba <b>Buscar puntos</b> o indica un ancho conocido y elige <b>Ajustar filas</b>. <b>Seguir puntos</b> es una función experimental. Revisa a simple vista los pliegues y las filas curvas.
 Ilustración
 Ajusta el ancho y el número de filas a la densidad de tu muestra. Compara la silueta a tamaño final.
 
 [symbols]
 Símbolos y repeticiones
 Definir la leyenda de colores
-Alinea la cuadrícula, selecciona el número de hilos y elige <b>Learn key</b>. Prueba <b>Suggest key</b> para obtener algunos ejemplos iniciales.
+Alinea la cuadrícula, selecciona el número de hilos y elige <b>Definir leyenda</b>. Prueba <b>Sugerir leyenda</b> para obtener algunos ejemplos iniciales.
 Selecciona un hilo y haz clic en una casilla representativa del gráfico. Incluye el fondo. Un punto, una cruz y un cuadrado relleno pueden representar tres hilos distintos.
-Elige <b>Apply key</b>. Compara las casillas resaltadas con el original y usa <b>Accept</b> o <b>Keep</b>.
+Elige <b>Aplicar leyenda</b>. Compara las casillas resaltadas con el original y usa <b>Aceptar</b> o <b>Conservar</b>.
 Extraer un motivo que se repite
-Incluye al menos tres copias para comprobar las variaciones. En <b>Repeats</b>, usa <b>Find repeat</b> o introduce las dimensiones del módulo. <b>Check stitches</b> compara las casillas correspondientes. Examina las diferencias antes de aceptar los cambios. Una variación intencionada puede parecer un error.
-Elige <b>Extract tile</b> para ver una vista previa de la copia inferior izquierda. Usa <b>Restore chart</b> para volver atrás. Comprueba los bordes antes de <a href="#fit-pattern">repetir el módulo a lo ancho de un panel</a>.
-Una tabla de pasadas impresa puede mostrar varias selecciones para una sola fila de diseño. Trace no puede deducir la secuencia de hilos a partir de los números del margen. Para el <a href="#modes">punto deslizado multicolor</a>, usa un gráfico en color del resultado final con un píxel por punto del diseño.
+Incluye al menos tres copias para comprobar las variaciones. En <b>Repeticiones</b>, usa <b>Buscar repetición</b> o introduce las dimensiones del módulo. <b>Comprobar puntos</b> compara las casillas correspondientes. Examina las diferencias antes de aceptar los cambios. Una variación intencionada puede parecer un error.
+Elige <b>Extraer motivo base</b> para ver una vista previa de la copia inferior izquierda. Usa <b>Restaurar gráfico</b> para volver atrás. Comprueba los bordes antes de <a href="#fit-pattern">repetir el módulo a lo ancho de un panel</a>.
+Una tabla de pasadas impresa puede mostrar varias selecciones para una sola fila de diseño. Calcar no puede deducir la secuencia de hilos a partir de los números del margen. Para el <a href="#modes">punto deslizado multicolor</a>, usa un gráfico en color del resultado final con un píxel por punto del diseño.
 
 [editing]
 Editar puntos y motivos
-Elige <b>Edit → Edit pixels</b> para el motivo base o usa <b>Correct</b> en Trace. Selecciona un hilo y haz clic o arrastra para pintar. Haz clic con el botón derecho o Alt + clic en un punto para seleccionar su hilo. El selector de color cuadrado cambia todos los puntos de ese hilo.
+Elige <b>Editar → Editar píxeles</b> para el motivo base o usa <b>Corregir</b> en Calcar. Selecciona un hilo y haz clic o arrastra para pintar. Haz clic con el botón derecho o Alt + clic en un punto para seleccionar su hilo. El selector de color cuadrado cambia todos los puntos de ese hilo.
 Para hacer correcciones precisas, activa el lienzo con Tab. Usa las flechas para desplazarte un punto, las teclas <b>1–6</b> para seleccionar un hilo disponible y la <b>barra espaciadora</b> para pintar. Deshaz un trazo con <b>Ctrl + Z</b>.
 Reutilizar parte de un diseño
-Elige <b>Select</b>. Marca dos esquinas opuestas con dos clics o desplázate con las flechas y pulsa la barra espaciadora en cada esquina.
-Elige <b>Copy</b> o <b>Move</b> y marca la esquina superior izquierda del destino. Move rellena la zona original con el hilo 1. <b>Tile design</b> repite la selección hasta los bordes.
-Para usar la selección en otro proyecto, elige <b>My motifs</b>, ponle un nombre y elige <b>Save selection</b>. En el otro diseño, asigna cada color guardado a un hilo, elige <b>Place motif</b> y marca la esquina superior izquierda del motivo.
-<b>Apply edits</b> modifica la imagen base antes de aplicar las repeticiones y los reflejos. Los cambios en la imagen borran las asignaciones de hilos, las notas por fila y las secciones de la prenda. Primero <a href="#projects">guarda una copia del proyecto</a>.
+Elige <b>Seleccionar</b>. Marca dos esquinas opuestas con dos clics o desplázate con las flechas y pulsa la barra espaciadora en cada esquina.
+Elige <b>Copiar</b> o <b>Mover</b> y marca la esquina superior izquierda del destino. Mover rellena la zona original con el hilo 1. <b>Repetir selección</b> repite la selección hasta los bordes.
+Para usar la selección en otro proyecto, elige <b>Mis motivos</b>, ponle un nombre y elige <b>Guardar selección</b>. En el otro diseño, asigna cada color guardado a un hilo, elige <b>Colocar motivo</b> y marca la esquina superior izquierda del motivo.
+<b>Aplicar cambios</b> modifica la imagen base antes de aplicar las repeticiones y los reflejos. Los cambios en la imagen borran las asignaciones de hilos, las notas por fila y las secciones de la prenda. Primero <a href="#projects">guarda una copia del proyecto</a>.
 
 [placement]
 Agujas y colocación
-Selecciona primero tu modelo Brother. Lee de izquierda a derecha el intervalo verde que aparece bajo <b>Needle bed</b>. El intervalo <b>L12 – R12</b> abarca 24 agujas, con L1 y R1 juntas en el centro.
-Elige <b>Advanced</b> para ajustar las repeticiones horizontales, el desplazamiento y el reflejo. Las repeticiones colocan copias una junto a otra. El desplazamiento mueve el dibujo. Comprueba la vista previa después de reflejar un texto o un motivo asimétrico.
-Abre los controles deslizantes junto a <b>Needle bed</b>. Elige la alineación o activa <b>Set working needles</b> y ajusta ambos extremos. Un intervalo estrecho puede recortar el motivo. En los modos de doble fontura, las agujas laterales pueden tejer el fondo.
-Ajusta <b>Fila de inicio</b> contando desde abajo. <b>Repeat continuously</b> repite el motivo en vertical después de la primera ejecución y desactiva la fila de parada. Desactiva esta opción para una sección con aumentos o disminuciones.
+Selecciona primero tu modelo Brother. Lee de izquierda a derecha el intervalo verde que aparece bajo <b>Fontura</b>. El intervalo <b>L12 – R12</b> abarca 24 agujas, con L1 y R1 juntas en el centro.
+Elige <b>Opciones avanzadas</b> para ajustar las repeticiones horizontales, el desplazamiento y el reflejo. Las repeticiones colocan copias una junto a otra. El desplazamiento mueve el dibujo. Comprueba la vista previa después de reflejar un texto o un motivo asimétrico.
+Abre los controles deslizantes junto a <b>Fontura</b>. Elige la alineación o activa <b>Definir agujas en trabajo</b> y ajusta ambos extremos. Un intervalo estrecho puede recortar el motivo. En los modos de doble fontura, las agujas laterales pueden tejer el fondo.
+Ajusta <b>Fila de inicio</b> contando desde abajo. <b>Repetir continuamente</b> repite el motivo en vertical después de la primera ejecución y desactiva la fila de parada. Desactiva esta opción para una sección con aumentos o disminuciones.
 Si el motivo es demasiado ancho, usa la herramienta para <a href="#fit-pattern">ajustar el motivo</a> y compara opciones más estrechas. Comprueba que el ancho mostrado coincida con las agujas que están realmente en trabajo.
 
 [swatch-gauge]
 Densidad de la muestra
-La densidad indica a AYAB cuántos puntos y filas de diseño caben en una longitud determinada. Pulsa el icono de la calculadora junto a <b>Edit</b> o elige <b>Project → Calculators</b>. Selecciona centímetros o pulgadas. Sustituye los valores de ejemplo antes de calcular el tamaño de una prenda.
+La densidad indica a AYAB cuántos puntos y filas de diseño caben en una longitud determinada. Pulsa el icono de la calculadora junto a <b>Editar</b> o elige <b>Proyecto → Calculadoras</b>. Selecciona centímetros o pulgadas. Sustituye los valores de ejemplo antes de calcular el tamaño de una prenda.
 Teje una muestra con el mismo hilo, tensión y modo de tejido que usarás para la prenda. Lávala y bloquéala como harás con la pieza terminada.
 Coloca marcas alejadas de los bordes y cuenta los puntos y las <b>filas de diseño</b> entre ellas. Mide el ancho y el alto entre las mismas marcas. En punto deslizado multicolor, varias pasadas pueden formar una sola fila de diseño.
-Introduce las cuatro medidas en <b>Swatch gauge</b>. Comprueba el tamaño previsto y elige <b>Apply gauge</b>. El proyecto y la vista previa Fabric ya usan tus medidas.
+Introduce las cuatro medidas en <b>Densidad de la muestra</b>. Comprueba el tamaño previsto y elige <b>Aplicar densidad</b>. El proyecto y la vista previa Tejido ya usan tus medidas.
 <b>Ejemplo.</b> Una zona marcada de 20 cm de ancho y 20 cm de alto con 56 puntos y 72 filas de diseño da una densidad de 28 puntos y 36 filas de diseño por cada 10 cm. La vista en pulgadas usa como referencia 4 pulgadas, algo más de 10 cm.
 Usa la <a href="#yarn-cones">muestra entera</a> para estimar el peso del hilo. El rectángulo interior sirve para medir la densidad.
 
 [fit-pattern]
 Ajustar un motivo
 Decide cómo terminará el motivo en los bordes del panel. Parte del ancho final del panel, incluidos los márgenes de costura, y de la <a href="#swatch-gauge">densidad medida</a>.
-Introduce el ancho en <b>Panel width</b>. Comprueba el número de puntos en <b>Repeat stitches</b>. La repetición empieza a la izquierda de la imagen base. Si el motivo está en el centro de una página, <a href="#symbols">extrae primero el módulo</a>.
+Introduce el ancho en <b>Ancho del panel</b>. Comprueba el número de puntos en <b>Puntos por repetición</b>. La repetición empieza a la izquierda de la imagen base. Si el motivo está en el centro de una página, <a href="#symbols">extrae primero el módulo</a>.
 Elige un resultado para ver el tamaño real, el intervalo de agujas y los bordes en la vista previa. Para bordes lisos, selecciona el hilo del borde. El límite de la fontura depende de la máquina seleccionada.
 Ejemplo para un panel de 42 cm
 Con un motivo de ocho puntos y una densidad de 28 puntos por cada 10 cm, el ancho deseado equivale a 117,6 puntos. Compara las opciones.
@@ -150,29 +150,29 @@ Ancho
 120
 42,86 cm
 Conservar el resultado
-<b>Save panel</b> crea un proyecto editable aparte. Tras la confirmación, <b>Open panel</b> sustituye al borrador actual y abre el panel en modo Simulation. Revisa las etiquetas, la posición de las notas y los números de los hilos. Para deshacer la última sustitución, usa <b>Project → Restore project before calculator</b> antes de cerrar AYAB o crear otro panel.
-<b>Save worksheet</b> descarga una página HTML que puedes abrir e imprimir. Guarda la ficha para consultar los datos introducidos después de cerrar las calculadoras.
+<b>Guardar panel</b> crea un proyecto editable aparte. Tras la confirmación, <b>Abrir panel</b> sustituye al borrador actual y abre el panel en modo Simulación. Revisa las etiquetas, la posición de las notas y los números de los hilos. Para deshacer la última sustitución, usa <b>Proyecto → Restaurar el proyecto anterior al cálculo</b> antes de cerrar AYAB o crear otro panel.
+<b>Guardar ficha</b> descarga una página HTML que puedes abrir e imprimir. Guarda la ficha para consultar los datos introducidos después de cerrar las calculadoras.
 
 [convert-pattern]
 Convertir un patrón
 Adapta las medidas de una pieza tejida a mano en plano a la densidad de tu máquina. Si la prenda original se teje en redondo, calcula primero el ancho de los paneles y los márgenes de costura.
 Introduce la densidad de la muestra a máquina para el tejido que vayas a hacer. Usa la misma longitud de referencia para el patrón original.
-Elige <b>Hand pattern counts</b> e introduce la densidad, los puntos y las filas originales. Elige <b>Finished dimensions</b> si ya conoces el ancho y el alto. Con <b>Machine counts</b> puedes comprobar el tamaño de una pieza existente.
+Elige <b>Puntos y filas del patrón a mano</b> e introduce la densidad, los puntos y las filas originales. Elige <b>Medidas finales</b> si ya conoces el ancho y el alto. Con <b>Puntos y filas a máquina</b> puedes comprobar el tamaño de una pieza existente.
 Compara las medidas deseadas con las que resultan del redondeo. Revisa la vista previa antes de guardar un panel. AYAB repite y recorta el dibujo actual para cubrir la pieza nueva.
 Con 24 puntos y 30 filas por cada 10 cm, 96 puntos × 60 filas miden 40 × 20 cm. Con una nueva densidad de 28 puntos y 36 filas de diseño por cada 10 cm, usa 112 puntos × 72 filas de diseño.
 Convierte por separado cada sección con aumentos o disminuciones. Tendrás que interpretar las instrucciones del patrón original sobre los puntos. Consulta <a href="#shape-a-piece">Dar forma a una pieza</a>.
 
 [shape-a-piece]
 Dar forma a una pieza
-Para una manga centrada, elige <b>Paired edge changes</b>. Introduce el número inicial y final de puntos y las filas de diseño disponibles tras descontar el puño y los tramos rectos. La diferencia entre los dos números de puntos debe ser par.
+Para una manga centrada, elige <b>Aumentos o disminuciones simétricos</b>. Introduce el número inicial y final de puntos y las filas de diseño disponibles tras descontar el puño y los tramos rectos. La diferencia entre los dos números de puntos debe ser par.
 Ejemplo de manga
 Para pasar de 48 a 56 puntos en 40 filas de diseño, aumenta un punto a cada lado después de las filas 8, 16, 24 y 32. Los cinco anchos son de 48, 50, 52, 54 y 56 puntos. Cada sección puede requerir un número distinto de pasadas.
-Comprueba la ficha y guarda el panel. Abre el panel y practica la primera sección en modo Simulation.
+Comprueba la ficha y guarda el panel. Abre el panel y practica la primera sección en modo Simulación.
 En la máquina, termina la última pasada de tejido de la sección. Confirma que has terminado y haz los aumentos o disminuciones a mano. Vuelve a conectar el controlador cada vez que cambie el intervalo de agujas.
-Elige <b>Next section</b>, comprueba la nueva fila y el intervalo de agujas, vuelve a conectarte y sigue la nueva indicación de selección.
-Para personalizar la secuencia, usa <b>Project → Plan garment sections</b>. Cada línea indica la última fila de diseño seguida del ancho centrado. Para las dos primeras secciones del ejemplo, escribe <code>8 48</code> y luego <code>16 50</code> en la línea siguiente. Comprueba que el dibujo cubra la sección más ancha.
+Elige <b>Siguiente sección</b>, comprueba la nueva fila y el intervalo de agujas, vuelve a conectarte y sigue la nueva indicación de selección.
+Para personalizar la secuencia, usa <b>Proyecto → Planificar secciones de la prenda</b>. Cada línea indica la última fila de diseño seguida del ancho centrado. Para las dos primeras secciones del ejemplo, escribe <code>8 48</code> y luego <code>16 50</code> en la línea siguiente. Comprueba que el dibujo cubra la sección más ancha.
 Fichas para operaciones manuales
-<b>Across one row</b> numera los puntos originales desde la izquierda, antes de las transferencias. <b>Short-row wedge</b> indica los totales acumulados de agujas en espera y en trabajo por cada par de filas de punto jersey liso. Consulta el manual de la máquina para hacer las transferencias, dejar agujas en espera y cambiar de sentido.
+<b>En una fila</b> numera los puntos originales desde la izquierda, antes de las transferencias. <b>Cuña de vueltas cortas</b> indica los totales acumulados de agujas en espera y en trabajo por cada par de filas de punto jersey liso. Consulta el manual de la máquina para hacer las transferencias, dejar agujas en espera y cambiar de sentido.
 
 [garments]
 Prendas
@@ -180,7 +180,7 @@ Empieza con una <a href="#swatch-gauge">muestra bloqueada</a>. Introduce los lar
 Jersey de hombro caído
 Introduce el contorno de pecho, la holgura total y el margen de costura de cada borde. Para un contorno de 96 cm y 8 cm de holgura, hacen falta dos paneles iguales de 52 cm cada uno antes de añadir los márgenes de costura.
 Introduce el largo del cuerpo, la abertura del cuello y las medidas del puño y de la manga. Incluye la holgura en el contorno de la parte superior del brazo. Comprueba que el cuello se estire lo suficiente para pasar la cabeza y anota cualquier ajuste del puño necesario para los aumentos simétricos.
-Elige <b>Body × 2</b> y <b>Save panel</b>. Elige <b>Sleeve × 2</b> y guarda el panel de la manga por separado. Guarda la ficha para consultar las uniones de los hombros y la profundidad de las sisas. Teje dos copias de cada pieza.
+Elige <b>Cuerpo × 2</b> y <b>Guardar panel</b>. Elige <b>Manga × 2</b> y guarda el panel de la manga por separado. Guarda la ficha para consultar las uniones de los hombros y la profundidad de las sisas. Teje dos copias de cada pieza.
 Une los hombros, deja en los laterales las aberturas indicadas para las mangas, monta las mangas y cose los costados y la parte inferior de las mangas.
 Gorro o bufanda
 El gorro fruncido se teje en plano en un solo panel. Introduce el contorno de cabeza, la holgura, el margen de costura y el alto. Cose los laterales entre sí y frunce la parte superior. Para una bufanda, introduce el ancho y el largo finales. Comprueba el ajuste, el acabado de los bordes y la densidad real con una muestra.
@@ -189,11 +189,11 @@ El gorro fruncido se teje en plano en un solo panel. Introduce el contorno de ca
 Hilos y conos
 Calcula el hilo necesario a partir de una muestra representativa del mismo tejido. Mide y pesa la muestra entera. Incluye las hebras flotantes y el tejido del revés y excluye el hilo de desecho.
 Elige la sección actual, todas las secciones guardadas si las hay o un rectángulo personalizado. Introduce el número de piezas y un porcentaje adicional de reserva.
-Introduce el ancho y el alto de la muestra. Elige <b>Whole sample</b> para indicar un único peso. Para labores de varios colores usa <b>Each yarn separately</b> e indica cuánto peso ha perdido cada cono al tejer la muestra. Un valor de cero excluye el hilo del cálculo.
+Introduce el ancho y el alto de la muestra. Elige <b>Muestra entera</b> para indicar un único peso. Para labores de varios colores usa <b>Cada hilo por separado</b> e indica cuánto peso ha perdido cada cono al tejer la muestra. Un valor de cero excluye el hilo del cálculo.
 Introduce los metros por cada 100 g, el peso del cono con el hilo y el peso del cono vacío. Compara la cantidad necesaria con el hilo que tienes disponible.
 Con una muestra de 20 × 20 cm que pesa 16 g, se estiman 80 g para una pieza de 40 × 50 cm. Con un 10 % adicional, reserva 88 g. Un cono de 150 g que pesa 50 g vacío contiene 100 g de hilo. Sobrarán unos 12 g.
 Guardar un cono
-Despliega <b>My cones</b>, pon un nombre al cono y elige <b>Save cone</b>. Vuelve a cargarlo antes de actualizar su peso. Las existencias se guardan en este ordenador. Pesa el cono de nuevo después de tejer, ya que AYAB no descuenta el hilo automáticamente.
+Despliega <b>Mis conos</b>, pon un nombre al cono y elige <b>Guardar cono</b>. Vuelve a cargarlo antes de actualizar su peso. Las existencias se guardan en este ordenador. Pesa el cono de nuevo después de tejer, ya que AYAB no descuenta el hilo automáticamente.
 Si tejes con dos hebras juntas, introduce su peso conjunto en la muestra y los metros por cada 100 g de cada una. Necesitas la longitud indicada para cada hebra. Comprueba cada cono por separado.
 
 [knitting-time]
@@ -209,7 +209,7 @@ Tapetas y botones
 Mide el borde después del bloqueo y cuenta desde un extremo las posiciones disponibles para recoger puntos. Introduce el largo deseado de la tapeta y su densidad de puntos, que puede diferir de la del cuerpo.
 Para una tapeta de 40 cm a 24 puntos por cada 10 cm, recoge 96 puntos. Si hay 120 posiciones en el borde, usa cuatro de cada cinco. Sigue la lista de posiciones que debes saltarte contando desde la posición 1.
 Distribuir los ojales
-Introduce el número de botones, el ancho de ojal que hayas probado y los márgenes. Selecciona <b>Needles</b> para distribuir los ojales a lo ancho de la fontura o <b>Rows</b> para distribuirlos a lo largo. Lee los intervalos desde la izquierda o desde abajo, respectivamente. Comprueba la alineación del punto elástico y prueba el ojal con el botón que vayas a usar.
+Introduce el número de botones, el ancho de ojal que hayas probado y los márgenes. Selecciona <b>Agujas</b> para distribuir los ojales a lo ancho de la fontura o <b>Filas</b> para distribuirlos a lo largo. Lee los intervalos desde la izquierda o desde abajo, respectivamente. Comprueba la alineación del punto elástico y prueba el ojal con el botón que vayas a usar.
 
 [neck-arms]
 Escote y sisas
@@ -239,45 +239,45 @@ Classic, Middle-Colors-Twice, Heart of Pluto y Circular usan secuencias de pasad
 
 [yarns]
 Hilos, hebras flotantes y notas
-Elige <b>Plan yarns</b> para comprobar el número de pasadas, los cambios de hilo y cualquier reducción del número de colores. En el modo de punto deslizado, los colores se numeran según su orden de aparición desde la esquina inferior izquierda del motivo base.
+Elige <b>Planificar hilos</b> para comprobar el número de pasadas, los cambios de hilo y cualquier reducción del número de colores. En el modo de punto deslizado, los colores se numeran según su orden de aparición desde la esquina inferior izquierda del motivo base.
 Pon a los hilos nombres fáciles de reconocer en la máquina y añade etiquetas para los guiahílos si te resultan útiles. Revisa el orden después de editar el diseño o generar un panel nuevo.
 Activa la vista de hebras flotantes para localizar los tramos largos. En una sola fontura, las barras rojas indican intervalos de al menos seis puntos entre dos usos del mismo hilo. Comprueba por separado las hebras que recorren los bordes.
-Escribe una nota por fila de diseño, empezando por el número de fila seguido de un espacio. Prueba con <code>8 Revisar ambos bordes</code>. Elige <b>Speak changes and row notes</b> para recibir avisos de voz. Termina con <b>Apply plan</b>.
-Ensaya los cambios en modo Simulation. Los avisos usan una voz en inglés disponible en el ordenador o, en su defecto, una señal sonora. Si no oyes nada, comprueba <b>Preferencias → Modo silencioso</b> y el volumen del ordenador.
+Escribe una nota por fila de diseño, empezando por el número de fila seguido de un espacio. Prueba con <code>8 Revisar ambos bordes</code>. Elige <b>Leer en voz alta los cambios y las notas por fila</b> para recibir avisos de voz. Termina con <b>Aplicar plan</b>.
+Ensaya los cambios en modo Simulación. Los avisos usan una voz en el idioma seleccionado disponible en el ordenador o, en su defecto, una señal sonora. Si no oyes nada, comprueba <b>Preferencias → Modo silencioso</b> y el volumen del ordenador.
 
 [connect]
 Conexión y prueba por USB
 Empieza con el carro parado. Cierra Qt Desktop, los monitores de puerto serie y cualquier otro programa que use el controlador. AYAB Electron requiere la versión 6 de la API.
-Abre el menú de conexión en la barra de herramientas superior. En simulación lleva la etiqueta <b>Simulation</b>. Conecta el cable USB y espera a que aparezca el puerto.
-Para usar el USB, borra la dirección WebSocket. Elige el puerto correcto y pulsa <b>Check selected controller</b>. La etiqueta Uno es una pista. Verifica las versiones de la API y del firmware que se muestran. Si solo está conectada la placa, las lecturas de los sensores pueden fluctuar.
-Termina la prueba. Si hace falta, vuelve a abrir el menú de conexión, elige el puerto y pulsa <b>Use connection</b>. La máquina sigue parada después de seleccionar el puerto.
-Para un controlador Wi-Fi compatible, usa <b>Find Wi-Fi controllers</b> o introduce su dirección WebSocket. Para volver a practicar, borra la dirección, selecciona <b>Simulation</b> y elige <b>Use connection</b>.
+Abre el menú de conexión en la barra de herramientas superior. En simulación lleva la etiqueta <b>Simulación</b>. Conecta el cable USB y espera a que aparezca el puerto.
+Para usar el USB, borra la dirección WebSocket. Elige el puerto correcto y pulsa <b>Comprobar el controlador seleccionado</b>. La etiqueta Uno es una pista. Verifica las versiones de la API y del firmware que se muestran. Si solo está conectada la placa, las lecturas de los sensores pueden fluctuar.
+Termina la prueba. Si hace falta, vuelve a abrir el menú de conexión, elige el puerto y pulsa <b>Usar conexión</b>. La máquina sigue parada después de seleccionar el puerto.
+Para un controlador Wi-Fi compatible, usa <b>Buscar controladores Wi-Fi</b> o introduce su dirección WebSocket. Para volver a practicar, borra la dirección, selecciona <b>Simulación</b> y elige <b>Usar conexión</b>.
 ¿No aparece ningún puerto o no hay respuesta?
 Prueba un cable USB que permita transferir datos y comprueba qué entrada desaparece al desconectar la placa en reposo. Si aparece un puerto pero falla la prueba, verifica el acceso al puerto y el firmware instalado. Evita reprogramar una placa solo para identificarla.
 
 [knitting]
 Seguir la labor en la máquina
 Aún falta verificar el tejido en la máquina. Empieza con una pequeña pieza de prueba. Consulta el manual de la máquina para la preparación, el enhebrado y los ajustes mecánicos. La labor continúa al abrir la ayuda.
-Practica en modo <b>Simulation</b>. Comprueba el modelo, el <a href="#modes">modo</a>, el intervalo de agujas, la fila inicial, el lado del carro y los hilos. Prepara la máquina y <a href="#connect">elige el controlador</a>.
-Selecciona <b>Start knitting</b>. Revisa el mensaje de confirmación y sigue las indicaciones de calibración. El primer recorrido del carro selecciona las agujas para la primera pasada de tejido.
+Practica en modo <b>Simulación</b>. Comprueba el modelo, el <a href="#modes">modo</a>, el intervalo de agujas, la fila inicial, el lado del carro y los hilos. Prepara la máquina y <a href="#connect">elige el controlador</a>.
+Selecciona <b>Empezar a tejer</b>. Revisa el mensaje de confirmación y sigue las indicaciones de calibración. El primer recorrido del carro selecciona las agujas para la primera pasada de tejido.
 Sigue la indicación de la parte inferior para saber qué hilo y dirección usar ahora. En cada pasada de tejido, la máquina prepara la siguiente selección. Las agujas recién seleccionadas corresponden a la próxima pasada.
-Completa la última pasada en la máquina antes de elegir <b>Finish last pass</b> y confirmar. Si la labor se detiene en un cambio de ancho, pasa a la <a href="#shape-a-piece">sección siguiente</a> después de dar forma a la pieza.
-Para ampliar la pantalla, elige <b>Full-screen knitting</b>. Si algo va mal, detén el carro antes de desconectarte. Sigue las instrucciones de <a href="#recovery">Reanudar tras un error</a>.
+Completa la última pasada en la máquina antes de elegir <b>Terminar última pasada</b> y confirmar. Si la labor se detiene en un cambio de ancho, pasa a la <a href="#shape-a-piece">sección siguiente</a> después de dar forma a la pieza.
+Para ampliar la pantalla, elige <b>Tejido a pantalla completa</b>. Si algo va mal, detén el carro antes de desconectarte. Sigue las instrucciones de <a href="#recovery">Reanudar tras un error</a>.
 
 [recovery]
 Reanudar tras un error
 <b>Detén primero el carro.</b> Observa el tejido, las agujas, el lado del carro y el hilo. AYAB registra la última posición comunicada, pero no puede saber si se ha formado un punto.
-Usa <b>Recover</b> tras una desconexión. Si has abierto otro diseño, elige <b>Project → Recover last machine session</b>. El proyecto se abre en modo Simulation. La primera selección de una nueva sesión en la máquina sustituye al punto de recuperación guardado.
+Usa <b>Recuperar</b> tras una desconexión. Si has abierto otro diseño, elige <b>Proyecto → Recuperar la última sesión en la máquina</b>. El proyecto se abre en modo Simulación. La primera selección de una nueva sesión en la máquina sustituye al punto de recuperación guardado.
 Identifica la última pasada tejida por completo. Si has deshecho puntos, elige la primera pasada que tengas que volver a tejer. Es posible que la siguiente selección ya se vea en las agujas.
-Usa <b>Previous pass</b>, <b>Start of row</b>, <b>Next pass</b> o introduce un número de pasada. Compara la vista previa con la última pasada terminada y comprueba el hilo y el lado del carro para reanudar la labor.
-Elige <b>Use this pass</b>. Selecciona el controlador si hace falta, confirma la reanudación y sigue las indicaciones de selección. Si el lado indicado no coincide con la posición del carro, detente y vuelve a comprobarlo.
+Usa <b>Pasada anterior</b>, <b>Inicio de la fila</b>, <b>Pasada siguiente</b> o introduce un número de pasada. Compara la vista previa con la última pasada terminada y comprueba el hilo y el lado del carro para reanudar la labor.
+Elige <b>Usar esta pasada</b>. Selecciona el controlador si hace falta, confirma la reanudación y sigue las indicaciones de selección. Si el lado indicado no coincide con la posición del carro, detente y vuelve a comprobarlo.
 Si has terminado la pasada de tejido 12 y no has deshecho nada, elige 13. Si has deshecho los puntos de la pasada 12, elige 12. Estos números cuentan las pasadas desde el inicio de la labor, no las filas de diseño.
 
 [updates]
 Actualizaciones y comentarios
 La guía y las calculadoras funcionan sin conexión. Para buscar actualizaciones y publicar en GitHub necesitas conexión a Internet.
 Aplicación de escritorio y firmware
-Elige <b>Tools → Check for updates</b>. <b>Get Electron</b> abre la página de descarga de la aplicación de escritorio para instalarla manualmente. Puedes desactivar <b>Check GitHub at startup</b> en Preferences. Electron usa sus propios ajustes y puede seguir instalado junto a Qt Desktop. Solo una aplicación a la vez puede usar el controlador.
-La instalación del firmware es una operación independiente que sustituye el programa de la placa seleccionada. Verifica el modelo de placa, el puerto USB y el firmware elegido antes de confirmar <b>Flash firmware</b>. La imagen para Uno R3 es incompatible con Uno R4. En Linux se necesita avrdude para instalar el firmware en una Uno.
+Elige <b>Herramientas → Buscar actualizaciones</b>. <b>Descargar Electron</b> abre la página de descarga de la aplicación de escritorio para instalarla manualmente. Puedes desactivar <b>Buscar actualizaciones en GitHub al iniciar</b> en Preferencias. Electron usa sus propios ajustes y puede seguir instalado junto a Qt Desktop. Solo una aplicación a la vez puede usar el controlador.
+La instalación del firmware es una operación independiente que sustituye el programa de la placa seleccionada. Verifica el modelo de placa, el puerto USB y el firmware elegido antes de confirmar <b>Instalar firmware</b>. La imagen para Uno R3 es incompatible con Uno R4. En Linux se necesita avrdude para instalar el firmware en una Uno.
 Informar de un problema
-Abre <b>Feedback</b>. Describe los pasos, qué esperabas y qué ocurrió. Revisa en la vista previa los datos opcionales de la máquina. <b>Create public issue</b> puede publicar directamente mediante GitHub CLI si has iniciado sesión o abrir un borrador en el navegador. Omite la información privada.
+Abre <b>Comentarios</b>. Describe los pasos, qué esperabas y qué ocurrió. Revisa en la vista previa los datos opcionales de la máquina. <b>Crear incidencia pública</b> puede publicar directamente mediante GitHub CLI si has iniciado sesión o abrir un borrador en el navegador. Omite la información privada.

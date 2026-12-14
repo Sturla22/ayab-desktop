@@ -1,3 +1,4 @@
+import { msg } from './i18n'
 const steps = [
   {
     target: '.typeSize',
@@ -81,13 +82,21 @@ export function setupTour(offer: boolean) {
     const step = steps[i]
     spot.hidden = back.hidden = !step
     back.disabled = i === 0
-    get('tourCount').textContent = step ? `Step ${i + 1} of ${steps.length}` : 'Quick tour'
-    get('tourTitle').textContent = step?.title ?? 'Welcome to AYAB'
-    get('tourTip').textContent =
-      step?.tip ??
-      'Find your way from a pattern to your first practice pass. Use Next and Back or the arrow keys. You can leave at any time and replay the tour from Help.'
-    get('tourSkip').textContent = step ? 'Skip tour' : 'Maybe later'
-    next.textContent = !step ? 'Start tour' : i === steps.length - 1 ? 'Finish' : 'Next'
+    get('tourCount').textContent = step
+      ? msg('Step {0} of {1}', i + 1, steps.length)
+      : msg('Quick tour')
+    get('tourTitle').textContent = step ? msg(step.title) : msg('Welcome to AYAB')
+    get('tourTip').textContent = step
+      ? msg(step.tip)
+      : msg(
+          'Find your way from a pattern to your first practice pass. Use Next and Back or the arrow keys. You can leave at any time and replay the tour from Help.',
+        )
+    get('tourSkip').textContent = step ? msg('Skip tour') : msg('Maybe later')
+    next.textContent = !step
+      ? msg('Start tour')
+      : i === steps.length - 1
+        ? msg('Finish')
+        : msg('Next')
     if (!tour.open) {
       enlarged = aside.hidden
       scrollTop = aside.scrollTop

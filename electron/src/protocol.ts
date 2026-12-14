@@ -1,3 +1,4 @@
+import { msg } from './i18n'
 import { Job, mask, passAt } from './pattern'
 
 // API 6 extension on this fork. Older R3/R4 firmware ignores the high
@@ -83,7 +84,7 @@ export class Controller {
   }
   command(code: number, ...args: number[]) {
     if (this.phase !== 'test' || !Number.isInteger(code) || code < 0x25 || code > 0x2f)
-      throw Error('Open a hardware test first.')
+      throw Error(msg('Open a hardware test first.'))
     this.send(frame([code, ...args]))
   }
   info() {
@@ -124,15 +125,16 @@ export class Controller {
     const job = this.job
     if (packet.length < 2) return
     if (type === 0x84 && packet.length >= 10) {
-      const carriage = ['Knit', 'Lace', 'Garter', 'Knit 270'][packet[7]] ?? 'Waiting for carriage'
-      this.sensors =
-        carriage +
-        ' · ' +
-        packet[8] +
-        ' · Hall ' +
-        (packet[3] * 256 + packet[4]) +
-        ' / ' +
-        (packet[5] * 256 + packet[6])
+      const carriage =
+        [msg('Knit'), msg('Lace'), msg('Garter'), msg('Knit 270')][packet[7]] ??
+        msg('Waiting for carriage')
+      this.sensors = msg(
+        '{0} · {1} · Hall {2} / {3}',
+        carriage,
+        packet[8],
+        packet[3] * 256 + packet[4],
+        packet[5] * 256 + packet[6],
+      )
     }
     if (type === 0xee && this.testing)
       this.result = (
@@ -140,9 +142,9 @@ export class Controller {
       ).slice(-4000)
     if (type === 0x84 && this.testing && n === 1) return
     if ((type === 0xc5 || type === 0xc1 || type === 0xc4 || type === 0x84) && n !== 0)
-      throw Error('Controller error 0x' + n.toString(16) + '. Stop and check the machine.')
+      throw Error(msg('Controller error 0x{0}. Stop and check the machine.', n.toString(16)))
     if (type === 0xc3 && this.phase === 'info') {
-      if (n !== 6 || packet.length < 5) throw Error('This machine needs AYAB API 6.')
+      if (n !== 6 || packet.length < 5) throw Error(msg('This machine needs AYAB API 6.'))
       const suffix = Buffer.from(packet.slice(5, 21)).toString().split('\0')[0]
       this.version = packet.slice(2, 5).join('.') + (suffix ? '-' + suffix : '')
       this.phase = 'init'
@@ -156,9 +158,10 @@ export class Controller {
       this.direction = packet[9] === 1 ? 1 : -1
       if (job.selectionDirection && job.selectionDirection !== this.direction)
         throw Error(
-          'Wrong side for recovery. Reconnect and make the selection pass from the ' +
-            (job.selectionDirection === 1 ? 'left' : 'right') +
-            '.',
+          msg(
+            'Wrong side for recovery. Reconnect and make the selection pass from the {0}.',
+            msg(job.selectionDirection === 1 ? 'left' : 'right'),
+          ),
         )
       this.phase = 'start'
       this.write([1, job.left, job.right, job.flags | requested])
@@ -171,11 +174,11 @@ export class Controller {
         this.formats = packet[2]
       this.phase = 'select'
     } else if (type === 0x82 && ['select', 'knit', 'flush'].includes(this.phase)) {
-      if (packet[2]) throw Error('The controller reported a row error.')
+      if (packet[2]) throw Error(msg('The controller reported a row error.'))
       if (n === ((this.line + 1) & 255) && (job.repeat || this.line + job.resume < job.passCount))
         this.line++
       else if (this.line < 0 || n !== (this.line & 255))
-        throw Error('Unexpected pass request. Stop and restart the job.')
+        throw Error(msg('Unexpected pass request. Stop and restart the job.'))
       const passIndex = job.resume + this.line
       const pass = passAt(job, passIndex)
       // Slip selects the same needles on both traverses. Cache only that

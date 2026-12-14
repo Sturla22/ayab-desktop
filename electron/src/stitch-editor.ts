@@ -1,3 +1,4 @@
+import { msg } from './i18n'
 import { motifs } from './motifs'
 import { paintTargets, placement, selection, Selection } from './stitch-tools'
 import type { Chart, Point } from './trace'
@@ -68,7 +69,7 @@ export function stitchEditor(name: string, direct = false) {
     'click',
     () => {
       select()
-      hint.textContent = 'Selection cleared.'
+      hint.textContent = msg('Selection cleared.')
     },
     options,
   )
@@ -80,8 +81,8 @@ export function stitchEditor(name: string, direct = false) {
       if (!active) operation = 'select'
       button('selectArea').ariaPressed = String(!active)
       hint.textContent = active
-        ? 'Select a yarn to paint.'
-        : 'Click two opposite corners, or drag across the motif. Select again to cancel.'
+        ? msg('Select a yarn to paint.')
+        : msg('Click two opposite corners, or drag across the motif. Select again to cancel.')
     },
     options,
   )
@@ -91,9 +92,10 @@ export function stitchEditor(name: string, direct = false) {
       () => {
         operation = op
         hint.textContent =
-          'Choose the top left destination. ' +
-          (op === 'move' ? 'The old area will use yarn 1. ' : '') +
-          'Clear selection cancels.'
+          msg('Choose the top left destination.') +
+          ' ' +
+          (op === 'move' ? msg('The old area will use yarn 1.') + ' ' : '') +
+          msg('Clear selection cancels.')
       },
       options,
     )
@@ -105,9 +107,11 @@ export function stitchEditor(name: string, direct = false) {
         stamp = rows
         operation = 'stamp'
         button('clearArea').disabled = false
-        hint.textContent = 'Choose the top left stitch to place the motif. Clear selection cancels.'
+        hint.textContent = msg(
+          'Choose the top left stitch to place the motif. Clear selection cancels.',
+        )
       }).catch(() => {
-        hint.textContent = 'Could not open the motif library.'
+        hint.textContent = msg('Could not open the motif library.')
       })
     },
     options,
@@ -116,7 +120,7 @@ export function stitchEditor(name: string, direct = false) {
     const region = stamp ? { ...p, w: stamp[0].length, h: stamp.length } : area
     if (!region) return
     if (op !== 'tile' && (p.x + region.w > output.width || p.y + region.h > output.height)) {
-      hint.textContent = 'The motif would not fit. Pick a destination further left or higher.'
+      hint.textContent = msg('The motif would not fit. Pick a destination further left or higher.')
       return
     }
     const changes = placement(chart.rows, region, p, op, stamp)
@@ -127,8 +131,8 @@ export function stitchEditor(name: string, direct = false) {
     }
     select(op === 'tile' ? region : { ...region, ...p })
     hint.textContent = changes.length
-      ? 'Motif applied. Undo restores the previous stitches.'
-      : 'These stitches already match.'
+      ? msg('Motif applied. Undo restores the previous stitches.')
+      : msg('These stitches already match.')
   }
   button('tileArea').addEventListener(
     'click',
@@ -141,38 +145,39 @@ export function stitchEditor(name: string, direct = false) {
     if (operation === 'select') {
       if (!anchor) {
         anchor = p
-        hint.textContent = 'Now choose the opposite corner.'
+        hint.textContent = msg('Now choose the opposite corner.')
       } else {
         select(selection(anchor, p))
-        hint.textContent =
-          area!.w +
-          ' × ' +
-          area!.h +
-          ' selected. Copy or move it, tile the whole design, or repeat strokes at this spacing.'
+        hint.textContent = msg(
+          '{0} × {1} selected. Copy or move it, tile the whole design, or repeat strokes at this spacing.',
+          area!.w,
+          area!.h,
+        )
       }
     } else if (operation) place(operation, p)
   }
   dialog.classList.remove('choosing', 'finishing')
   dialog.classList.toggle('painting', direct)
   el('traceName').textContent = name
-  el('traceTitle').textContent = direct ? 'Edit pixels' : 'Trace a pattern'
-  apply.textContent = direct ? 'Apply edits' : 'Use pattern'
+  el('traceTitle').textContent = direct ? msg('Edit pixels') : msg('Trace a pattern')
+  apply.textContent = direct ? msg('Apply edits') : msg('Use pattern')
   apply.disabled = false
   el('traceMarker').hidden = true
   grid.checked = direct
   const expand = button('expandPaint')
   expand.hidden = direct
   expand.ariaPressed = 'false'
-  expand.textContent = 'Enlarge painting'
+  expand.textContent = msg('Enlarge painting')
   function setPainting(large: boolean) {
     if (dialog.classList.contains('painting') === large) return
     dialog.classList.toggle('painting', large)
     if (!large) clearTools()
     expand.ariaPressed = String(large)
-    expand.textContent = large ? 'Show original' : 'Enlarge painting'
+    expand.textContent = large ? msg('Show original') : msg('Enlarge painting')
     if (large)
-      hint.textContent =
-        'Click or drag to paint. Use arrow keys to move, 1–6 to select a yarn and Space to paint.'
+      hint.textContent = msg(
+        'Click or drag to paint. Use arrow keys to move, 1–6 to select a yarn and Space to paint.',
+      )
   }
   const cursor = el('pixelCursor'),
     position = el('pixelPosition')
@@ -181,12 +186,12 @@ export function stitchEditor(name: string, direct = false) {
     selected = p
     cursor.hidden = !p
     position.textContent = p
-      ? 'Column ' +
-        (p.x + 1) +
-        ' · Row ' +
-        (output.height - p.y) +
-        ' · Yarn ' +
-        (chart.rows[p.y][p.x] + 1)
+      ? msg(
+          'Column {0} · Row {1} · Yarn {2}',
+          p.x + 1,
+          output.height - p.y,
+          chart.rows[p.y][p.x] + 1,
+        )
       : ''
     if (!p) return
     Object.assign(cursor.style, {
@@ -296,9 +301,14 @@ export function stitchEditor(name: string, direct = false) {
         dot = document.createElement('i')
       dot.style.background = color
       b.ariaPressed = String(brush === i)
-      b.append(dot, display.symbols ? ['Blank', 'Dot', 'Cross', 'Fill'][i] : String(i + 1))
+      b.append(
+        dot,
+        display.symbols ? [msg('Blank'), msg('Dot'), msg('Cross'), msg('Fill')][i] : String(i + 1),
+      )
       if (display.examples?.[i]) b.dataset.learned = 'yes'
-      b.title = (display.examples ? 'Teach example for yarn ' : 'Paint with yarn ') + b.textContent
+      b.title =
+        (display.examples ? msg('Teach example for yarn') + ' ' : msg('Paint with yarn') + ' ') +
+        b.textContent
       b.onclick = () => {
         brush = i
         for (const swatch of yarns.querySelectorAll('button[aria-pressed]'))
@@ -309,7 +319,7 @@ export function stitchEditor(name: string, direct = false) {
     })
     const picker = document.createElement('input')
     picker.type = 'color'
-    picker.title = 'Change all stitches in the selected yarn'
+    picker.title = msg('Change all stitches in the selected yarn')
     picker.ariaLabel = picker.title
     picker.value = chart.colors[brush]
     picker.onchange = () => {
@@ -320,7 +330,7 @@ export function stitchEditor(name: string, direct = false) {
     yarns.append(picker)
     if (!display.locked && chart.colors.length < (display.limit ?? 0)) {
       const add = document.createElement('button')
-      add.textContent = '+ Yarn'
+      add.textContent = msg('+ Yarn')
       add.onclick = () => {
         const color = ['#ffffff', '#000000', '#ba4741', '#33866e', '#e6a928', '#5560ad'].find(
           (c) => !chart.colors.includes(c),
@@ -536,8 +546,9 @@ export function stitchEditor(name: string, direct = false) {
 
 export async function editPixels(pattern: Pattern, name: string, limit: number) {
   const editor = stitchEditor(name, true)
-  el('traceMessage').textContent =
-    'Right-click to pick a yarn. Use arrows to move, 1–6 to choose yarn and Space to paint. Applying edits clears row notes.'
+  el('traceMessage').textContent = msg(
+    'Right-click to pick a yarn. Use arrows to move, 1–6 to choose yarn and Space to paint. Applying edits clears row notes.',
+  )
   const chart = { rows: pattern.rows.map((row) => [...row]).reverse(), colors: [...pattern.colors] }
   editor.show(chart, { limit })
   const result = await editor.result

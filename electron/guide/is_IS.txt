@@ -16,19 +16,19 @@ Við prjónavélina
 Fyrsta prjónaprufan
 Prófaðu lítið mynstur á skjánum áður en þú tengir prjónavélina. Þannig sérðu hvar þú finnur upplýsingar um garn, stefnu vagnsins og umferðina sem þú ert að prjóna.
 <strong>Fyrsta prjónaprufan</strong>16 lykkjur × 12 umferðir<br />Tvílitt Fair Isle-mynstur<br />Fyrsta umferðin er neðst.
-Vistaðu verkið með <b>Project → Save project file</b>. Prufan kemur í stað uppkastsins þegar þú opnar hana.
-Athugaðu hvort <b>Simulation</b> sé valið á efstu tækjastikunni. Ef þar sést tengi skaltu opna valmyndina, hreinsa WebSocket-slóðina, velja <b>Simulation</b> og svo <b>Use connection</b>.
-Opnaðu <b>Library → Try a first swatch</b>. Veldu <b>Chart</b> til að sjá hverja lykkju eða <b>Fabric</b> til að sjá hvernig prjónið gæti litið út.
-Ýttu á hægri örina til að færa vagninn eina ferð áfram. Taktu eftir stefnubreytingunni neðst. Veldu <b>Start simulation</b> eða <b>Resume</b> til að keyra hermunina og <b>Pause</b> til að gera hlé.
+Vistaðu verkið með <b>Verkefni → Vista verkefnisskrá</b>. Prufan kemur í stað uppkastsins þegar þú opnar hana.
+Athugaðu hvort <b>Hermun</b> sé valið á efstu tækjastikunni. Ef þar sést tengi skaltu opna valmyndina, hreinsa WebSocket-slóðina, velja <b>Hermun</b> og svo <b>Nota tengingu</b>.
+Opnaðu <b>Safn → Prófa fyrstu prjónaprufu</b>. Veldu <b>Mynstur</b> til að sjá hverja lykkju eða <b>Prjónles</b> til að sjá hvernig prjónið gæti litið út.
+Ýttu á hægri örina til að færa vagninn eina ferð áfram. Taktu eftir stefnubreytingunni neðst. Veldu <b>Hefja hermun</b> eða <b>Halda áfram</b> til að keyra hermunina og <b>Hlé</b> til að gera hlé.
 Ýttu á <b>F1</b> í AYAB til að fá hjálp við verkfærið sem þú notar. Hafðu gluggann við hlið mynstursins. Hermun og stýring halda áfram þótt þú opnir hjálpina.
 Prófaðu næst að <a href="#trace">lesa inn prentað mynstur</a> eða <a href="#fit-pattern">laga mynstur að breidd stykkis</a>.
 
 [controls]
 Letur, stækkun og flýtilyklar
-Veldu <b>Aa</b> á aðaltækjastikunni til að stækka letur og stjórntæki. Handbókin er með eigin <b>Aa</b>-hnapp. Þegar vélin og hermunin eru í hvíld geturðu valið <b>Help (?) → Take the tour</b> til að fá leiðsögn um forritið.
+Veldu <b>Aa</b> á aðaltækjastikunni til að stækka letur og stjórntæki. Handbókin er með eigin <b>Aa</b>-hnapp. Þegar vélin og hermunin eru í hvíld geturðu valið <b>Hjálp (?) → Hefja leiðsögn</b> til að fá leiðsögn um forritið.
 <b>100%</b> lagar mynstrið að glugganum. Ýttu á <b>+</b> til að sjá smáatriði. Ferðataflan getur færst til hliðar við hátt mynstur.
-<b>Enlarge preview</b> við hlið stækkunarhnappanna felur hliðargluggann og ferðatöfluna. Ýttu aftur til að birta þau.
-Með <b>Full-screen knitting</b> neðst á skjánum sérðu betur úr fjarlægð hvaða garn á að nota og í hvaða átt á að prjóna. Veldu <b>Back to design</b> til að fara til baka.
+<b>Stækka forskoðun</b> við hlið stækkunarhnappanna felur hliðargluggann og ferðatöfluna. Ýttu aftur til að birta þau.
+Með <b>Prjóna á öllum skjánum</b> neðst á skjánum sérðu betur úr fjarlægð hvaða garn á að nota og í hvaða átt á að prjóna. Veldu <b>Aftur í hönnun</b> til að fara til baka.
 Á hönnunarskjánum
 Lykill
 Aðgerð
@@ -50,7 +50,7 @@ Afturkalla eða endurtaka breytingu á mynd
 
 [projects]
 Vista verk og opna aftur
-Veldu <b>Project → Save project file</b> til að vista afrit sem þú getur breytt áður en þú opnar nýtt mynstur. Veldu <b>Open project file</b> eða dragðu vistuðu <code>.ayab.json</code>-skrána inn í AYAB.
+Veldu <b>Verkefni → Vista verkefnisskrá</b> til að vista afrit sem þú getur breytt áður en þú opnar nýtt mynstur. Veldu <b>Opna verkefnisskrá</b> eða dragðu vistuðu <code>.ayab.json</code>-skrána inn í AYAB.
 Hvaða skrá á ég að geyma?
 Verkefnisskrá
 Geymir lykkjumynd, liti, stillingar, staðsetningu, prjónfestu, hluta stykkis, garnheiti, garnleiðara, athugasemdir við umferðir og stöðu í ferðatöflu. Geymdu upprunalegu ljósmyndina sér.
@@ -58,79 +58,79 @@ Flytja út PNG
 Vistar mynstrið með einum mynddíl á lykkju, með endurtekningum, skurði og speglun eins og þau eru stillt. Þannig geturðu deilt mynstrinu eða opnað það í öðrum ritli. Vistaðu líka verkefnið ef þú þarft leiðbeiningarnar.
 Sjálfvirk vistun uppkasts
 Síðasta mynstur og vagnferð opnast aftur í hermun á þessari tölvu. Breytingasaga og óstaðfestar breytingar í gluggum eru tímabundnar. Mynstursafn og birgðir af garnkeilum eru geymd á tölvunni.
-Ef verki á vélinni er ólokið skaltu velja <b>Project → Recover last machine session</b>. Lestu <a href="#recovery">Byrja aftur eftir mistök</a> áður en þú tengist á ný.
+Ef verki á vélinni er ólokið skaltu velja <b>Verkefni → Endurheimta síðustu vinnulotu á vél</b>. Lestu <a href="#recovery">Byrja aftur eftir mistök</a> áður en þú tengist á ný.
 
 [images]
 Opna mynd eða sýnishorn
-Veldu <b>Hlaðið myndskrá</b>, dragðu skrá á hönnunarsvæðið eða límdu inn punktamynd. Í <b>Library</b> eru meðfylgjandi mynstur og nýlegar skrár.
+Veldu <b>Opna mynd</b>, dragðu skrá á hönnunarsvæðið eða límdu inn punktamynd. Í <b>Safn</b> eru meðfylgjandi mynstur og nýlegar skrár.
 Ef myndin er þegar í réttri lykkjustærð skaltu nota PNG-mynd með hreinum litum. Hver mynddíll er ein lykkja. Neðsta línan verður fyrsta umferð.
-Veldu <a href="#trace">Trace</a> fyrir ljósmyndir, JPEG-myndir, of stórar teikningar eða síðu með mörgum mynstrum. JPEG-myndir og of stórar myndir opnast þar sjálfkrafa.
+Veldu <a href="#trace">Lesa inn</a> fyrir ljósmyndir, JPEG-myndir, of stórar teikningar eða síðu með mörgum mynstrum. JPEG-myndir og of stórar myndir opnast þar sjálfkrafa.
 AYAB opnar líka WebP-, GIF-, BMP-, TIFF-, PAT-, STP- og CUT-skrár. Settu samsvarandi PAL-skrá í sömu möppu og CUT-skrána.
-Breiddin getur verið 2–200 lykkjur, þó mest 112 á KH-270. Hæðin getur verið allt að 2.000 mynsturumferðir. Taktu eina mynstureiningu úr breiðri mynd fyrst. Gættu að hámarksfjölda garnlita í valinni prjónaðferð og skoðaðu niðurstöðuna í <b>Chart</b>.
-Ef smáatriði hverfa skaltu skoða litafjöldann og frummyndina. Mjúkar útlínur og myndþjöppun geta bætt litum við. Lagaðu einstakar lykkjur með <a href="#editing">Edit pixels</a>.
+Breiddin getur verið 2–200 lykkjur, þó mest 112 á KH-270. Hæðin getur verið allt að 2.000 mynsturumferðir. Taktu eina mynstureiningu úr breiðri mynd fyrst. Gættu að hámarksfjölda garnlita í valinni prjónaðferð og skoðaðu niðurstöðuna í <b>Mynstur</b>.
+Ef smáatriði hverfa skaltu skoða litafjöldann og frummyndina. Mjúkar útlínur og myndþjöppun geta bætt litum við. Lagaðu einstakar lykkjur með <a href="#editing">Breyta lykkjum</a>.
 
 [trace]
 Lesa inn ljósmynd eða mynsturteikningu
-Með <b>Trace</b> breytirðu mynd í lykkjurúður á tölvunni þinni. Farðu í gegnum skrefin fjögur í réttri röð. Geymdu frummyndina ef þú vilt breyta henni síðar.
-<b>Choose.</b> Veldu númerað svæði eða <b>Crop by hand</b>. Dragðu hornin fjögur að brúnum mynstursins. Slepptu spássíum, umferðarnúmerum og táknskýringum. Sumar myndir opnast beint í Adjust.
-<b>Adjust.</b> Veldu gerð frummyndar hér að neðan. Athugaðu rúðunetið í miðjunni og í öllum hornum. Ef það skekkist skaltu fyrst athuga fjölda lykkja og umferða, svo hornin. Prófaðu <b>Even lighting</b> við skuggum eða <b>Page curve</b> ef blaðið er bogið.
-<b>Correct.</b> Skoðaðu óvissar lykkjur með <b>Review</b>. Samþykktu tillögu, haltu lykkjunni eða <a href="#editing">litaðu hana handvirkt</a>. Farðu aftur í Adjust fyrir <a href="#symbols">tákn og endurtekningar</a>.
-<b>Knit.</b> Skoðaðu forskoðunina og hvernig mynstrið snýr. Veldu <b>Use pattern</b> eða <b>Use tile</b>. Mynstrið opnast til undirbúnings án þess að vélin fari í gang.
+Með <b>Lesa inn</b> breytirðu mynd í lykkjurúður á tölvunni þinni. Farðu í gegnum skrefin fjögur í réttri röð. Geymdu frummyndina ef þú vilt breyta henni síðar.
+<b>Velja.</b> Veldu númerað svæði eða <b>Skera handvirkt</b>. Dragðu hornin fjögur að brúnum mynstursins. Slepptu spássíum, umferðarnúmerum og táknskýringum. Sumar myndir opnast beint í Stilla.
+<b>Stilla.</b> Veldu gerð frummyndar hér að neðan. Athugaðu rúðunetið í miðjunni og í öllum hornum. Ef það skekkist skaltu fyrst athuga fjölda lykkja og umferða, svo hornin. Prófaðu <b>Jafna lýsingu</b> við skuggum eða <b>Sveigja síðu</b> ef blaðið er bogið.
+<b>Leiðrétta.</b> Skoðaðu óvissar lykkjur með <b>Yfirfara</b>. Samþykktu tillögu, haltu lykkjunni eða <a href="#editing">litaðu hana handvirkt</a>. Farðu aftur í Stilla fyrir <a href="#symbols">tákn og endurtekningar</a>.
+<b>Prjóna.</b> Skoðaðu forskoðunina og hvernig mynstrið snýr. Veldu <b>Nota mynstur</b> eða <b>Nota einingu</b>. Mynstrið opnast til undirbúnings án þess að vélin fari í gang.
 Ljúktu við að skera myndina og stilla rúðunetið áður en þú kennir forritinu tákn eða litar lykkjur. Ný myndgreining getur yfirskrifað leiðréttingarnar.
 Veldu gerð frummyndar
 Prentaðar litarúður
-Prófaðu <b>Find grid</b>. Ef mynstrið er dauft eða mjög hátt skaltu slá inn fjöldann handvirkt. Prófaðu <b>Snap to grid</b> við litlu fráviki og skoðaðu hvernig netið fellur að myndinni.
+Prófaðu <b>Finna rúðunet</b>. Ef mynstrið er dauft eða mjög hátt skaltu slá inn fjöldann handvirkt. Prófaðu <b>Festa við rúðunet</b> við litlu fráviki og skoðaðu hvernig netið fellur að myndinni.
 Mynsturtákn
 Veldu fjölda garnlita og <a href="#symbols">kenndu forritinu táknin</a> með dæmum úr mynstrinu.
 Gataspjald
-Skerðu hliðargötin frá. Athugaðu sjálfgefnu stærðina 24 × 60 og prófaðu <b>Count rows</b>. Skoðaðu hvaða umferðir <b>Trim joins</b> fjarlægði áður en þú velur fyrstu umferð neðan frá.
+Skerðu hliðargötin frá. Athugaðu sjálfgefnu stærðina 24 × 60 og prófaðu <b>Telja umferðir</b>. Skoðaðu hvaða umferðir <b>Fjarlægja samskeyti</b> fjarlægði áður en þú velur fyrstu umferð neðan frá.
 Prjónles
-Veldu flatt svæði í jafnri lýsingu. Sláðu inn mælda prjónfestu og prófaðu <b>Find stitches</b> eða gefðu upp þekkta breidd og veldu <b>Fit rows</b>. <b>Follow stitches</b> er á tilraunastigi. Skoðaðu sérstaklega fellingar og bognar umferðir.
+Veldu flatt svæði í jafnri lýsingu. Sláðu inn mælda prjónfestu og prófaðu <b>Finna lykkjur</b> eða gefðu upp þekkta breidd og veldu <b>Laga umferðir</b>. <b>Fylgja lykkjum</b> er á tilraunastigi. Skoðaðu sérstaklega fellingar og bognar umferðir.
 Teikning
 Stilltu breidd og umferðafjölda eftir prjónfestunni. Berðu útlínurnar saman við frummyndina í endanlegri stærð.
 
 [symbols]
 Tákn og endurtekningar
 Kenna forritinu hvað litirnir tákna
-Stilltu rúðunetið, veldu fjölda garnlita og svo <b>Learn key</b>. Prófaðu <b>Suggest key</b> til að fá tillögur að fyrstu dæmunum.
+Stilltu rúðunetið, veldu fjölda garnlita og svo <b>Læra tákn</b>. Prófaðu <b>Leggja til tákn</b> til að fá tillögur að fyrstu dæmunum.
 Veldu garn og smelltu á dæmigerða rúðu í mynstrinu. Taktu bakgrunninn með. Punktur, kross og fyllt rúða geta táknað hvert sitt garn.
-Veldu <b>Apply key</b>. Berðu auðkenndu rúðurnar saman við frummyndina og veldu <b>Accept</b> eða <b>Keep</b>.
+Veldu <b>Nota tákn</b>. Berðu auðkenndu rúðurnar saman við frummyndina og veldu <b>Samþykkja</b> eða <b>Halda</b>.
 Taka út eina mynstureiningu
-Taktu að minnsta kosti þrjár endurtekningar með til að bera saman. Í <b>Repeats</b> velurðu <b>Find repeat</b> eða slærð inn stærð einingarinnar. <b>Check stitches</b> ber saman samsvarandi rúður. Skoðaðu frávik áður en þú samþykkir breytingar. Viljandi tilbrigði geta litið út eins og villa.
-Veldu <b>Extract tile</b> til að forskoða eininguna neðst til vinstri. Veldu <b>Restore chart</b> til að fara til baka. Skoðaðu brúnirnar áður en þú <a href="#fit-pattern">endurtekur mynstrið yfir stykkið</a>.
-Prentuð ferðatafla getur sýnt mörg nálavöl fyrir eina mynsturumferð. Trace getur ekki ráðið garnröðina af tölum á spássíu. Fyrir <a href="#modes">marglitt prjón með óprjónuðum lykkjum</a> þarftu litamynd af fullbúnu mynstri með einum mynddíl á lykkju.
+Taktu að minnsta kosti þrjár endurtekningar með til að bera saman. Í <b>Endurtekningar</b> velurðu <b>Finna endurtekningu</b> eða slærð inn stærð einingarinnar. <b>Athuga lykkjur</b> ber saman samsvarandi rúður. Skoðaðu frávik áður en þú samþykkir breytingar. Viljandi tilbrigði geta litið út eins og villa.
+Veldu <b>Taka út einingu</b> til að forskoða eininguna neðst til vinstri. Veldu <b>Endurheimta mynstur</b> til að fara til baka. Skoðaðu brúnirnar áður en þú <a href="#fit-pattern">endurtekur mynstrið yfir stykkið</a>.
+Prentuð ferðatafla getur sýnt mörg nálavöl fyrir eina mynsturumferð. Lesa inn getur ekki ráðið garnröðina af tölum á spássíu. Fyrir <a href="#modes">marglitt prjón með óprjónuðum lykkjum</a> þarftu litamynd af fullbúnu mynstri með einum mynddíl á lykkju.
 
 [editing]
 Breyta lykkjum og mynstureiningum
-Veldu <b>Edit → Edit pixels</b> fyrir grunnmynstrið eða <b>Correct</b> í Trace. Veldu garn og smelltu eða dragðu til að lita. Hægrismelltu eða Alt-smelltu á lykkju til að velja garnið hennar. Ferhyrnda litavalið breytir öllum lykkjum úr því garni.
+Veldu <b>Breyta → Breyta lykkjum</b> fyrir grunnmynstrið eða <b>Leiðrétta</b> í Lesa inn. Veldu garn og smelltu eða dragðu til að lita. Hægrismelltu eða Alt-smelltu á lykkju til að velja garnið hennar. Ferhyrnda litavalið breytir öllum lykkjum úr því garni.
 Ýttu á Tab til að virkja teiknisvæðið fyrir nákvæma vinnu. Færðu þig um eina lykkju með örvunum, veldu garn með <b>1–6</b> og litaðu með <b>bilslánni</b>. Afturkallaðu strok með <b>Ctrl + Z</b>.
 Nota hluta mynsturs aftur
-Veldu <b>Select</b>. Smelltu á tvö mótlæg horn eða færðu þig með örvunum og ýttu á bilslána við hvort horn.
-Veldu <b>Copy</b> eða <b>Move</b> og merktu efra vinstra horn nýja svæðisins. Move fyllir gamla svæðið með garni 1. <b>Tile design</b> endurtekur valið út að brúnum.
-Til að nota valið í öðru verkefni velurðu <b>My motifs</b>, gefur því nafn og velur <b>Save selection</b>. Í nýja mynstrinu pararðu hvern vistaðan lit við garn, velur <b>Place motif</b> og merkir efra vinstra hornið.
-<b>Apply edits</b> breytir grunnmyndinni áður en hún er endurtekin og spegluð. Við breytingar á mynd falla út garnúthlutanir, athugasemdir við umferðir og skipting í hluta. <a href="#projects">Vistaðu afrit af verkefninu</a> fyrst.
+Veldu <b>Velja</b>. Smelltu á tvö mótlæg horn eða færðu þig með örvunum og ýttu á bilslána við hvort horn.
+Veldu <b>Afrita</b> eða <b>Færa</b> og merktu efra vinstra horn nýja svæðisins. Færa fyllir gamla svæðið með garni 1. <b>Fylla með vali</b> endurtekur valið út að brúnum.
+Til að nota valið í öðru verkefni velurðu <b>Mín mynstur</b>, gefur því nafn og velur <b>Vista val</b>. Í nýja mynstrinu pararðu hvern vistaðan lit við garn, velur <b>Staðsetja mynstur</b> og merkir efra vinstra hornið.
+<b>Nota breytingar</b> breytir grunnmyndinni áður en hún er endurtekin og spegluð. Við breytingar á mynd falla út garnúthlutanir, athugasemdir við umferðir og skipting í hluta. <a href="#projects">Vistaðu afrit af verkefninu</a> fyrst.
 
 [placement]
 Nálar og staðsetning
-Veldu fyrst rétta Brother-vél. Lestu græna bilið undir <b>Needle bed</b> frá vinstri til hægri. <b>L12 – R12</b> nær yfir 24 nálar. L1 og R1 mætast í miðjunni.
-Veldu <b>Advanced</b> til að endurtaka mynstur á breiddina, hliðra því eða spegla. Endurtekningar raða eintökum hlið við hlið. Hliðrun færir myndina til. Skoðaðu forskoðunina eftir að þú speglar texta eða ósamhverft mynstur.
-Opnaðu stillingarnar við <b>Needle bed</b>. Veldu hvernig á að stilla mynstrinu upp eða virkjaðu <b>Set working needles</b> og stilltu báða enda. Mjótt nálabil getur skorið af mynstrinu. Við prjón á tveimur beðum geta nálarnar til hliðanna prjónað bakgrunn.
-Stilltu <b>Byrja umferð</b> neðan frá. <b>Repeat continuously</b> endurtekur mynstrið upp á við eftir fyrstu yfirferð og slekkur á lokaumferð. Slökktu á þessu þegar þú mótar stykki í hlutum.
-Ef mynstrið er of breitt skaltu bera saman mjórri kosti í <a href="#fit-pattern">Fit pattern</a>. Gakktu úr skugga um að breiddin á skjánum passi við nálarnar sem eru í notkun.
+Veldu fyrst rétta Brother-vél. Lestu græna bilið undir <b>Nálabeð</b> frá vinstri til hægri. <b>L12 – R12</b> nær yfir 24 nálar. L1 og R1 mætast í miðjunni.
+Veldu <b>Ítarlegt</b> til að endurtaka mynstur á breiddina, hliðra því eða spegla. Endurtekningar raða eintökum hlið við hlið. Hliðrun færir myndina til. Skoðaðu forskoðunina eftir að þú speglar texta eða ósamhverft mynstur.
+Opnaðu stillingarnar við <b>Nálabeð</b>. Veldu hvernig á að stilla mynstrinu upp eða virkjaðu <b>Velja nálar í vinnu</b> og stilltu báða enda. Mjótt nálabil getur skorið af mynstrinu. Við prjón á tveimur beðum geta nálarnar til hliðanna prjónað bakgrunn.
+Stilltu <b>Byrjunarumferð</b> neðan frá. <b>Endurtaka stöðugt</b> endurtekur mynstrið upp á við eftir fyrstu yfirferð og slekkur á lokaumferð. Slökktu á þessu þegar þú mótar stykki í hlutum.
+Ef mynstrið er of breitt skaltu bera saman mjórri kosti í <a href="#fit-pattern">Laga mynstur að stykki</a>. Gakktu úr skugga um að breiddin á skjánum passi við nálarnar sem eru í notkun.
 
 [swatch-gauge]
 Prjónfesta
-Prjónfestan segir AYAB hve margar lykkjur og mynsturumferðir rúmast á tilteknu máli. Smelltu á reiknivélarmerkið við <b>Edit</b> eða veldu <b>Project → Calculators</b>. Veldu sentímetra eða tommur. Settu inn þína prjónfestu í stað sýnidæmisins áður en þú reiknar út stærð flíkur.
+Prjónfestan segir AYAB hve margar lykkjur og mynsturumferðir rúmast á tilteknu máli. Smelltu á reiknivélarmerkið við <b>Breyta</b> eða veldu <b>Verkefni → Reiknivélar</b>. Veldu sentímetra eða tommur. Settu inn þína prjónfestu í stað sýnidæmisins áður en þú reiknar út stærð flíkur.
 Prjónaðu prufu með sama garni, stillingu á þéttleika og prjónaðferð og þú ætlar að nota í flíkina. Þvoðu og leggðu prufuna til þerris í réttu formi eins og fullbúna flík.
 Teldu lykkjur og <b>mynsturumferðir</b> milli merkja innan við jaðrana. Mældu breidd og hæð milli sömu merkja. Í marglitu prjóni með óprjónuðum lykkjum getur ein mynsturumferð tekið margar vagnferðir.
-Sláðu inn mælingarnar fjórar í <b>Swatch gauge</b>. Athugaðu áætlaða stærð og veldu <b>Apply gauge</b>. Verkefnið og forskoðunin í Fabric nota nú þínar mælingar.
+Sláðu inn mælingarnar fjórar í <b>Prjónfesta</b>. Athugaðu áætlaða stærð og veldu <b>Nota prjónfestu</b>. Verkefnið og forskoðunin í Prjónles nota nú þínar mælingar.
 <b>Dæmi.</b> Á merktu svæði sem er 20 cm á breidd og 20 cm á hæð eru 56 lykkjur og 72 mynsturumferðir. Það gefur 28 lykkjur og 36 mynsturumferðir á 10 cm. Í tommustillingu er miðað við 4 tommur sem eru aðeins meira en 10 cm.
 Notaðu <a href="#yarn-cones">alla prufuna</a> til að áætla garnþyngd. Mælda svæðið innan merkjanna gefur prjónfestuna.
 
 [fit-pattern]
 Laga mynstur að stykki
 Veldu hvernig mynstrið á að enda við jaðrana. Miðaðu við endanlega breidd stykkisins með saumförum og <a href="#swatch-gauge">mælda prjónfestu</a>.
-Sláðu inn breidd í <b>Panel width</b>. Athugaðu lykkjufjölda í <b>Repeat stitches</b>. Endurtekningin hefst vinstra megin á grunnmyndinni. Ef mynstrið er á miðri síðu þarftu fyrst að <a href="#symbols">taka mynstureininguna út</a>.
+Sláðu inn breidd í <b>Breidd stykkis</b>. Athugaðu lykkjufjölda í <b>Lykkjur í einingu</b>. Endurtekningin hefst vinstra megin á grunnmyndinni. Ef mynstrið er á miðri síðu þarftu fyrst að <a href="#symbols">taka mynstureininguna út</a>.
 Veldu niðurstöðu til að sjá raunverulega stærð, nálabil og jaðra. Veldu jaðargarn ef jaðrarnir eiga að vera einlitir. Hámarksbreidd nálabeðsins fer eftir vélinni sem þú valdir.
 Dæmi um 42 cm breitt stykki
 Ef mynstureiningin er átta lykkjur og prjónfestan 28 lykkjur á 10 cm er markmiðið 117,6 lykkjur. Berðu kostina saman.
@@ -150,29 +150,29 @@ Bæta þremur einlitum lykkjum hvorum megin við 14 endurtekningar
 120
 42,86 cm
 Geyma niðurstöðuna
-<b>Save panel</b> býr til sérstakt verkefni sem þú getur breytt. <b>Open panel</b> skiptir um uppkast eftir staðfestingu og opnar stykkið í hermun. Athugaðu heiti, staðsetningu athugasemda og garnnúmer aftur. Með <b>Project → Restore project before calculator</b> geturðu afturkallað síðustu skipti áður en þú lokar AYAB eða býrð til annað stykki.
-<b>Save worksheet</b> vistar HTML-síðu sem þú getur opnað og prentað. Geymdu vinnublaðið ef þú vilt sjá gildin aftur eftir að þú lokar reiknivélunum.
+<b>Vista stykki</b> býr til sérstakt verkefni sem þú getur breytt. <b>Opna stykki</b> skiptir um uppkast eftir staðfestingu og opnar stykkið í hermun. Athugaðu heiti, staðsetningu athugasemda og garnnúmer aftur. Með <b>Verkefni → Endurheimta verkefni fyrir útreikning</b> geturðu afturkallað síðustu skipti áður en þú lokar AYAB eða býrð til annað stykki.
+<b>Vista vinnublað</b> vistar HTML-síðu sem þú getur opnað og prentað. Geymdu vinnublaðið ef þú vilt sjá gildin aftur eftir að þú lokar reiknivélunum.
 
 [convert-pattern]
 Umreikna uppskrift
 Lagaðu stærð eins stykkis sem prjónað er fram og til baka eftir handprjónauppskrift að prjónfestu vélarinnar. Ef flíkin er prjónuð í hring samkvæmt uppskrift skaltu reikna út breidd stykkja og saumför fyrst.
 Sláðu inn prjónfestu vélarinnar fyrir það prjón sem þú ætlar að nota. Miðaðu við sömu lengd í upprunalegu uppskriftinni.
-Veldu <b>Hand pattern counts</b> og sláðu inn upphaflega prjónfestu, lykkju- og umferðafjölda. Veldu <b>Finished dimensions</b> ef þú veist breidd og hæð. Með <b>Machine counts</b> geturðu athugað stærð stykkis sem þegar er til.
+Veldu <b>Handprjónauppskrift</b> og sláðu inn upphaflega prjónfestu, lykkju- og umferðafjölda. Veldu <b>Lokamál</b> ef þú veist breidd og hæð. Með <b>Vélprjón</b> geturðu athugað stærð stykkis sem þegar er til.
 Berðu óskamálin saman við afrúnnuð mál. Skoðaðu forskoðunina áður en þú vistar stykkið. AYAB endurtekur núverandi mynd og sker af henni til að fylla nýja stykkið.
 Við 24 lykkjur og 30 umferðir á 10 cm gefa 96 lykkjur × 60 umferðir 40 × 20 cm. Með nýrri prjónfestu, 28 lykkjum og 36 mynsturumferðum á 10 cm, þarf 112 lykkjur × 72 mynsturumferðir.
 Reiknaðu hvern hluta sérstaklega við mótun. Þú þarft áfram að túlka leiðbeiningar uppskriftarinnar um prjónið. Sjá <a href="#shape-a-piece">Móta stykki</a>.
 
 [shape-a-piece]
 Móta stykki
-Veldu <b>Paired edge changes</b> fyrir ermi á miðju nálabeði. Sláðu inn lykkjufjölda í upphafi og lok og fjölda mynsturumferða þegar stroff og beinir kaflar hafa verið dregin frá. Mismunur á lykkjufjölda þarf að vera slétt tala.
+Veldu <b>Breyta báðum jöðrum</b> fyrir ermi á miðju nálabeði. Sláðu inn lykkjufjölda í upphafi og lok og fjölda mynsturumferða þegar stroff og beinir kaflar hafa verið dregin frá. Mismunur á lykkjufjölda þarf að vera slétt tala.
 Dæmi um ermi
 Til að fara úr 48 í 56 lykkjur á 40 mynsturumferðum skaltu auka út um eina lykkju hvorum megin eftir umferðir 8, 16, 24 og 32. Breiddirnar fimm eru 48, 50, 52, 54 og 56 lykkjur. Fjöldi vagnferða getur verið ólíkur milli hluta.
 Farðu yfir vinnublaðið og vistaðu stykkið. Opnaðu það og æfðu fyrsta hlutann í hermun.
 Ljúktu síðustu prjónferð hlutans á vélinni. Staðfestu að henni sé lokið og mótaðu stykkið í höndunum. Tengjast þarf stýringunni aftur í hvert sinn sem nálabilið breytist.
-Veldu <b>Next section</b>, athugaðu nýja umferð og nálabil, tengstu aftur og fylgdu fyrirmælum um nýtt nálaval.
-Veldu <b>Project → Plan garment sections</b> til að skipuleggja hlutana handvirkt. Í hverri línu kemur síðasta mynsturumferð og svo breiddin miðað við miðju beðsins. Fyrir fyrstu tvo hlutana hér að ofan slærðu inn <code>8 48</code> og svo <code>16 50</code> í næstu línu. Gættu þess að myndin nái yfir breiðasta hlutann.
+Veldu <b>Næsti hluti</b>, athugaðu nýja umferð og nálabil, tengstu aftur og fylgdu fyrirmælum um nýtt nálaval.
+Veldu <b>Verkefni → Skipuleggja hluta flíkur</b> til að skipuleggja hlutana handvirkt. Í hverri línu kemur síðasta mynsturumferð og svo breiddin miðað við miðju beðsins. Fyrir fyrstu tvo hlutana hér að ofan slærðu inn <code>8 48</code> og svo <code>16 50</code> í næstu línu. Gættu þess að myndin nái yfir breiðasta hlutann.
 Vinnublöð fyrir handvirka mótun
-<b>Across one row</b> númerar upphaflegar lykkjur frá vinstri áður en þær eru fluttar. <b>Short-row wedge</b> sýnir heildarfjölda lykkja í bið og í vinnu fyrir hverjar tvær umferðir í sléttu prjóni. Fylgdu handbók vélarinnar um flutning lykkja, biðstöðu og snúninga.
+<b>Í einni umferð</b> númerar upphaflegar lykkjur frá vinstri áður en þær eru fluttar. <b>Fleygur með styttum umferðum</b> sýnir heildarfjölda lykkja í bið og í vinnu fyrir hverjar tvær umferðir í sléttu prjóni. Fylgdu handbók vélarinnar um flutning lykkja, biðstöðu og snúninga.
 
 [garments]
 Flíkur
@@ -180,7 +180,7 @@ Byrjaðu með <a href="#swatch-gauge">þvegna og mótaða prjónaprufu</a>. Slá
 Peysa með niðurfelldum öxlum
 Sláðu inn brjóstmál, heildarhreyfivídd og saumfar við hvorn jaðar. Ef brjóstmálið er 96 cm og hreyfivíddin 8 cm þurfa tvö jafnbreið stykki að vera 52 cm hvort áður en saumför bætast við.
 Sláðu inn sídd bols og mál á hálsmáli, stroffi og ermum. Reiknaðu hreyfivídd með í upphandleggsmáli. Athugaðu hvort hálsmálið teygist yfir höfuðið og hvort laga þurfi stroffið að útaukningum báðum megin.
-Veldu <b>Body × 2</b> og <b>Save panel</b>. Veldu <b>Sleeve × 2</b> og vistaðu ermina sér. Geymdu vinnublaðið fyrir axlasauma og dýpt handvegs. Prjónaðu tvö eintök af hvoru stykki.
+Veldu <b>Bolur × 2</b> og <b>Vista stykki</b>. Veldu <b>Ermi × 2</b> og vistaðu ermina sér. Geymdu vinnublaðið fyrir axlasauma og dýpt handvegs. Prjónaðu tvö eintök af hvoru stykki.
 Saumaðu axlir saman, skildu eftir opin fyrir ermarnar á hliðunum samkvæmt málum, festu ermarnar og saumaðu hliðar og undir ermunum.
 Húfa eða trefill
 Húfan er prjónuð fram og til baka. Sláðu inn höfuðmál, hreyfivídd, saumfar og hæð. Saumaðu hliðarnar saman og dragðu toppinn saman. Fyrir trefil slærðu inn endanlega breidd og lengd. Athugaðu stærð, frágang jaðra og prjónfestu með prufu.
@@ -189,11 +189,11 @@ Húfan er prjónuð fram og til baka. Sláðu inn höfuðmál, hreyfivídd, saum
 Garn og keilur
 Áætlaðu garnþörf út frá dæmigerðri prufu af sama prjóni. Mældu og vigtaðu alla prufuna. Hafðu lausa þræði á röngunni og bakhlið með en slepptu aukagarni sem fjarlægt er.
 Veldu núverandi hluta, alla vistaða hluta ef þeir eru til eða rétthyrning að eigin vali. Sláðu inn fjölda stykkja og prósentu til vara.
-Sláðu inn breidd og hæð prufunnar. Veldu <b>Whole sample</b> fyrir eina heildarþyngd. Fyrir litamynstur velurðu <b>Each yarn separately</b> og slærð inn hve mikið hver keila léttist við prjónið. Garni með gildið núll er sleppt úr áætluninni.
+Sláðu inn breidd og hæð prufunnar. Veldu <b>Öll prufan</b> fyrir eina heildarþyngd. Fyrir litamynstur velurðu <b>Hvert garn fyrir sig</b> og slærð inn hve mikið hver keila léttist við prjónið. Garni með gildið núll er sleppt úr áætluninni.
 Sláðu inn metra á hver 100 g, þyngd keilunnar með garninu og þyngd tómu keilunnar. Berðu garnþörfina saman við nýtilegar birgðir.
 Ef 20 × 20 cm prufa vegur 16 g þarf um 80 g í 40 × 50 cm stykki. Með 10% til vara þarf 88 g. Á 150 g keilu með 50 g kjarna eru 100 g af garni og þá verða um 12 g eftir.
 Geyma upplýsingar um keilu
-Opnaðu <b>My cones</b>, gefðu keilunni nafn og veldu <b>Save cone</b>. Sæktu hana aftur áður en þú uppfærir þyngdina. Birgðir eru vistaðar á þessari tölvu. Vigtaðu aftur eftir prjón því AYAB dregur notað garn ekki sjálfkrafa frá.
+Opnaðu <b>Mínar keilur</b>, gefðu keilunni nafn og veldu <b>Vista keilu</b>. Sæktu hana aftur áður en þú uppfærir þyngdina. Birgðir eru vistaðar á þessari tölvu. Vigtaðu aftur eftir prjón því AYAB dregur notað garn ekki sjálfkrafa frá.
 Ef þú prjónar með tvo þræði saman skaltu slá inn samanlagða þyngd þeirra í prufunni og metrafjölda á 100 g fyrir hvorn þráð. Þú þarft sýnda lengd af hvorum þræði. Athugaðu hvora keilu fyrir sig.
 
 [knitting-time]
@@ -209,7 +209,7 @@ Kantar og hnappar
 Mældu jaðarinn eftir þvott og mótun og teldu frá öðrum enda hvar hægt er að taka upp lykkjur. Sláðu inn fyrirhugaða lengd kantsins og prjónfestu hans. Hún getur verið önnur en á bolnum.
 Fyrir 40 cm kant með 24 lykkjum á 10 cm tekurðu upp 96 lykkjur. Ef þú hefur 120 staði á jaðrinum notarðu fjóra af hverjum fimm. Fylgdu listanum yfir staði sem á að sleppa og teldu frá 1.
 Staðsetja hnappagöt
-Sláðu inn hnappafjölda, prófaða breidd hnappagata og bil frá endum. Veldu <b>Needles</b> fyrir göt þvert yfir beðið eða <b>Rows</b> fyrir göt eftir endilöngu stykkinu. Lestu bilin frá vinstri í fyrra tilvikinu og neðan frá í því síðara. Athugaðu hvernig götin falla að stroffinu og prófaðu með hnappinum sem þú ætlar að nota.
+Sláðu inn hnappafjölda, prófaða breidd hnappagata og bil frá endum. Veldu <b>Nálar</b> fyrir göt þvert yfir beðið eða <b>Umferðir</b> fyrir göt eftir endilöngu stykkinu. Lestu bilin frá vinstri í fyrra tilvikinu og neðan frá í því síðara. Athugaðu hvernig götin falla að stroffinu og prófaðu með hnappinum sem þú ætlar að nota.
 
 [neck-arms]
 Hálsmál og handvegir
@@ -239,45 +239,45 @@ Classic, Middle-Colors-Twice, Heart of Pluto og Circular nota ólíka röð vagn
 
 [yarns]
 Garn, lausir þræðir og athugasemdir
-Veldu <b>Plan yarns</b> til að skoða fjölda vagnferða, garnskipti og hvort litum hafi verið fækkað. Í slip-prjóni eru litir númeraðir í þeirri röð sem þeir birtast fyrst, talið frá neðra vinstra horni grunnmynstursins.
+Veldu <b>Garnáætlun</b> til að skoða fjölda vagnferða, garnskipti og hvort litum hafi verið fækkað. Í slip-prjóni eru litir númeraðir í þeirri röð sem þeir birtast fyrst, talið frá neðra vinstra horni grunnmynstursins.
 Gefðu garninu heiti sem þú þekkir við vélina og merktu garnleiðara ef það hjálpar. Athugaðu röðina aftur eftir breytingar eða þegar þú býrð til nýtt stykki.
 Skoðaðu lausa þræði á röngunni í forskoðuninni. Rauð strik sýna bil sem eru að minnsta kosti sex lykkjur milli þess sem sama garn er notað á einu beði. Athugaðu þræði við jaðrana sérstaklega.
-Skrifaðu eina athugasemd fyrir hverja mynsturumferð. Byrjaðu á númeri hennar og bili. Prófaðu <code>8 Athuga báða jaðra</code>. Veldu <b>Speak changes and row notes</b> ef þú vilt fá upplesnar ábendingar. Ljúktu með <b>Apply plan</b>.
-Æfðu skiptin í hermun. Forritið notar enska rödd á tölvunni ef hún er til staðar, annars hljóðmerki. Ef ekkert heyrist skaltu athuga <b>Forstillingar → Hljóðlaus stilling</b> og hljóðstyrk tölvunnar.
+Skrifaðu eina athugasemd fyrir hverja mynsturumferð. Byrjaðu á númeri hennar og bili. Prófaðu <code>8 Athuga báða jaðra</code>. Veldu <b>Lesa upp garnskipti og athugasemdir við umferðir</b> ef þú vilt fá upplesnar ábendingar. Ljúktu með <b>Nota áætlun</b>.
+Æfðu skiptin í hermun. Forritið notar rödd á völdu tungumáli á tölvunni ef hún er til staðar, annars hljóðmerki. Ef ekkert heyrist skaltu athuga <b>Stillingar → Hljóðlaus stilling</b> og hljóðstyrk tölvunnar.
 
 [connect]
 Tengja og prófa USB
 Hafðu vagninn kyrran. Lokaðu Qt Desktop, forritum sem vakta raðtengi og öðrum forritum sem nota stýringuna. AYAB Electron gerir ráð fyrir API 6.
-Opnaðu tengivalmyndina á efstu tækjastikunni. Í hermun er hún merkt <b>Simulation</b>. Tengdu USB-snúruna og fylgstu með hvaða tengi birtist.
-Hreinsaðu WebSocket-slóðina fyrir USB. Veldu rétt tengi og <b>Check selected controller</b>. Merkingin Uno er vísbending. Athugaðu API og útgáfu fastbúnaðar sem stýringin tilkynnir. Mæligildi frá ótengdum skynjarainngöngum á beru borði geta sveiflast.
-Ljúktu prófuninni. Opnaðu tengivalmyndina aftur ef þarf, veldu tengið og <b>Use connection</b>. Val á tengi setur prjónið ekki í gang.
-Fyrir samhæfa Wi-Fi-stýringu velurðu <b>Find Wi-Fi controllers</b> eða slærð inn WebSocket-slóð hennar. Til að æfa aftur hreinsarðu slóðina, velur <b>Simulation</b> og svo <b>Use connection</b>.
+Opnaðu tengivalmyndina á efstu tækjastikunni. Í hermun er hún merkt <b>Hermun</b>. Tengdu USB-snúruna og fylgstu með hvaða tengi birtist.
+Hreinsaðu WebSocket-slóðina fyrir USB. Veldu rétt tengi og <b>Athuga valda stýringu</b>. Merkingin Uno er vísbending. Athugaðu API og útgáfu fastbúnaðar sem stýringin tilkynnir. Mæligildi frá ótengdum skynjarainngöngum á beru borði geta sveiflast.
+Ljúktu prófuninni. Opnaðu tengivalmyndina aftur ef þarf, veldu tengið og <b>Nota tengingu</b>. Val á tengi setur prjónið ekki í gang.
+Fyrir samhæfa Wi-Fi-stýringu velurðu <b>Finna Wi-Fi-stýringar</b> eða slærð inn WebSocket-slóð hennar. Til að æfa aftur hreinsarðu slóðina, velur <b>Hermun</b> og svo <b>Nota tengingu</b>.
 Ekkert tengi eða ekkert svar?
 Prófaðu USB-snúru sem flytur gögn og athugaðu hvaða tengi hverfur þegar þú tekur borðið úr sambandi á meðan það er í hvíld. Ef tengið birtist en prófun mistekst skaltu athuga aðgang að tenginu og uppsettan fastbúnað. Settu ekki nýjan fastbúnað á borð eingöngu til að bera kennsl á það.
 
 [knitting]
 Fylgjast með prjóninu
 Enn á eftir að sannreyna prjón á vél. Byrjaðu á lítilli prufu. Fylgdu handbók vélarinnar við uppsetningu, íþræðingu og stillingar á vélbúnaði. Prjónið heldur áfram þótt þú opnir hjálpina.
-Æfðu í <b>Simulation</b>. Athugaðu vélargerð, <a href="#modes">prjónaðferð</a>, nálabil, byrjunarumferð, hvorum megin vagninn er og garn. Gerðu vélina tilbúna og <a href="#connect">veldu stýringuna</a>.
-Veldu <b>Start knitting</b>. Farðu yfir staðfestinguna og fylgdu fyrirmælum um kvörðun. Í fyrstu ferð yfir beðið eru nálar valdar fyrir fyrstu prjónferðina.
+Æfðu í <b>Hermun</b>. Athugaðu vélargerð, <a href="#modes">prjónaðferð</a>, nálabil, byrjunarumferð, hvorum megin vagninn er og garn. Gerðu vélina tilbúna og <a href="#connect">veldu stýringuna</a>.
+Veldu <b>Hefja prjón</b>. Farðu yfir staðfestinguna og fylgdu fyrirmælum um kvörðun. Í fyrstu ferð yfir beðið eru nálar valdar fyrir fyrstu prjónferðina.
 Fylgdu leiðbeiningum neðst á skjánum um garn og stefnu fyrir þessa ferð. Í hverri prjónferð undirbýr vélin næsta nálaval. Nývöldu nálarnar eru fyrir næstu ferð.
-Ljúktu síðustu ferðinni á vélinni áður en þú velur <b>Finish last pass</b> og staðfestir. Ef breyta á breiddinni núna skaltu móta stykkið og velja <a href="#shape-a-piece">Next section</a>.
-Veldu <b>Full-screen knitting</b> til að fá stærri skjámynd. Ef eitthvað fer úrskeiðis skaltu stöðva vagninn áður en þú rýfur tenginguna. Fylgdu kaflanum <a href="#recovery">Byrja aftur eftir mistök</a>.
+Ljúktu síðustu ferðinni á vélinni áður en þú velur <b>Ljúka síðustu ferð</b> og staðfestir. Ef breyta á breiddinni núna skaltu móta stykkið og velja <a href="#shape-a-piece">Næsti hluti</a>.
+Veldu <b>Prjóna á öllum skjánum</b> til að fá stærri skjámynd. Ef eitthvað fer úrskeiðis skaltu stöðva vagninn áður en þú rýfur tenginguna. Fylgdu kaflanum <a href="#recovery">Byrja aftur eftir mistök</a>.
 
 [recovery]
 Byrja aftur eftir mistök
 <b>Stöðvaðu vagninn fyrst.</b> Skoðaðu prjónið, nálarnar og garnið og athugaðu hvorum megin vagninn er. AYAB skráir síðustu tilkynntu stöðu en getur ekki greint hvort lykkja hafi myndast.
-Veldu <b>Recover</b> eftir tengirof. Ef þú opnaðir annað mynstur skaltu velja <b>Project → Recover last machine session</b>. Verkefnið opnast í hermun. Við fyrsta nálaval í nýrri vinnulotu á vélinni er fyrri endurheimtarstaða yfirskrifuð.
+Veldu <b>Endurheimta</b> eftir tengirof. Ef þú opnaðir annað mynstur skaltu velja <b>Verkefni → Endurheimta síðustu vinnulotu á vél</b>. Verkefnið opnast í hermun. Við fyrsta nálaval í nýrri vinnulotu á vélinni er fyrri endurheimtarstaða yfirskrifuð.
 Finndu síðustu prjónferð sem var að fullu lokið. Ef þú raktir upp skaltu velja fyrstu ferðina sem þarf að prjóna aftur. Næsta nálaval getur þegar sést á beðinu.
-Veldu <b>Previous pass</b>, <b>Start of row</b> eða <b>Next pass</b> eða sláðu inn ferðanúmer. Berðu forskoðunina saman við síðustu loknu ferð og athugaðu garn og stöðu vagnsins fyrir endurræsingu.
-Veldu <b>Use this pass</b>. Veldu stýringu ef þarf, staðfestu endurræsingu og fylgdu fyrirmælum um nálaval. Ef vagninn er hinum megin við það sem skjárinn segir skaltu stoppa og athuga aftur.
+Veldu <b>Fyrri ferð</b>, <b>Upphaf umferðar</b> eða <b>Næsta ferð</b> eða sláðu inn ferðanúmer. Berðu forskoðunina saman við síðustu loknu ferð og athugaðu garn og stöðu vagnsins fyrir endurræsingu.
+Veldu <b>Nota þessa ferð</b>. Veldu stýringu ef þarf, staðfestu endurræsingu og fylgdu fyrirmælum um nálaval. Ef vagninn er hinum megin við það sem skjárinn segir skaltu stoppa og athuga aftur.
 Ef þú laukst prjónferð 12 og hefur ekkert rakið upp velurðu 13. Ef þú raktir upp lykkjurnar úr ferð 12 velurðu 12. Númerin telja ferðir frá upphafi verksins. Mynsturumferðir eru taldar sérstaklega.
 
 [updates]
 Uppfærslur og ábendingar
 Handbókin og reiknivélarnar virka án nettengingar. Leita þarf á netinu að nýjum útgáfum og tengjast til að senda á GitHub.
 Forrit og fastbúnaður
-Veldu <b>Tools → Check for updates</b>. <b>Get Electron</b> opnar niðurhal á forritinu sem þú setur svo upp. Þú getur slökkt á <b>Check GitHub at startup</b> í stillingum. Electron notar eigin stillingar og getur verið uppsett samhliða Qt Desktop. Aðeins eitt forrit í einu getur notað stýringuna.
-Uppsetning fastbúnaðar er sérstök aðgerð sem skiptir um forrit á völdu borði. Athugaðu borðgerð, USB-tengi og val á fastbúnaði áður en þú staðfestir <b>Flash firmware</b>. Fastbúnaður fyrir Uno R3 passar ekki á Uno R4. Í Linux þarf avrdude fyrir uppsetningu á Uno.
+Veldu <b>Verkfæri → Leita að uppfærslum</b>. <b>Sækja Electron</b> opnar niðurhal á forritinu sem þú setur svo upp. Þú getur slökkt á <b>Leita á GitHub við ræsingu</b> í stillingum. Electron notar eigin stillingar og getur verið uppsett samhliða Qt Desktop. Aðeins eitt forrit í einu getur notað stýringuna.
+Uppsetning fastbúnaðar er sérstök aðgerð sem skiptir um forrit á völdu borði. Athugaðu borðgerð, USB-tengi og val á fastbúnaði áður en þú staðfestir <b>Setja upp fastbúnað</b>. Fastbúnaður fyrir Uno R3 passar ekki á Uno R4. Í Linux þarf avrdude fyrir uppsetningu á Uno.
 Tilkynna vandamál
-Opnaðu <b>Feedback</b>. Lýstu skrefunum, hverju þú bjóst við og hvað gerðist. Skoðaðu vélaupplýsingarnar sem hægt er að láta fylgja. <b>Create public issue</b> getur birt tilkynningu beint með GitHub CLI ef þú hefur skráð þig inn eða opnað uppkast í vafranum. Slepptu einkaupplýsingum.
+Opnaðu <b>Ábendingar</b>. Lýstu skrefunum, hverju þú bjóst við og hvað gerðist. Skoðaðu vélaupplýsingarnar sem hægt er að láta fylgja. <b>Birta opinbert mál</b> getur birt tilkynningu beint með GitHub CLI ef þú hefur skráð þig inn eða opnað uppkast í vafranum. Slepptu einkaupplýsingum.
