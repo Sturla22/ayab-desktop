@@ -1,7 +1,7 @@
 {
   "name": "ayab-electron",
   "productName": "AYAB Electron",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Pattern design and machine knitting with AYAB controllers",
   "author": "AYAB contributors",
   "license": "GPL-3.0-or-later",

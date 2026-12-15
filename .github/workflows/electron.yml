@@ -36,15 +36,17 @@ jobs:
       - run: npm run package
       - name: Exercise packaged app
         if: runner.os == 'Linux'
-        run: APP_BINARY="$PWD/release/0.2.0/linux-unpacked/ayab-electron" xvfb-run -a npm run smoke
+        run: |
+          version=$(node -p "require('./package.json').version")
+          APP_BINARY="$PWD/release/$version/linux-unpacked/ayab-electron" xvfb-run -a npm run smoke
       - uses: actions/upload-artifact@v4
         with:
           name: electron-${{ runner.os }}
           if-no-files-found: error
           path: |
-            electron/release/0.2.0/*.AppImage
-            electron/release/0.2.0/*.exe
-            electron/release/0.2.0/*.zip
+            electron/release/*/*.AppImage
+            electron/release/*/*.exe
+            electron/release/*/*.zip
 
   uno-r4:
     runs-on: ubuntu-latest
